@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор оценки риска развития сепсиса в акушерстве</title>
+    <meta name="description" content="Онлайн-калькулятор для оценки риска сепсиса у беременных и родильниц: mSIRS, EMIP, omqSOFA, MEOWS, SOS, ВКН">
+    <meta name="theme-color" content="#2196F3">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🩺</text></svg>">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        :root {
+            --primary: #2196F3; --primary-dark: #1976D2; --danger: #f44336;
+            --warning: #ff9800; --success: #4CAF50; --gray: #f5f5f5; --border: #ddd;
+            --text: #333; --card-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); color: var(--text); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1300px; margin: 0 auto; background: white; border-radius: 16px; box-shadow: var(--card-shadow); overflow: hidden; }
+        header { background: linear-gradient(to right, var(--primary), var(--primary-dark)); color: white; padding: 24px 32px; text-align: center; }
+        h1 { font-size: 28px; margin-bottom: 8px; }
+        .subtitle { opacity: 0.9; font-size: 16px; }
+        .nav-link { display: inline-block; margin-top: 8px; color: white; text-decoration: underline; font-size: 14px; opacity: 0.9; }
+        .main-content { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; padding: 24px; }
+        @media (max-width: 768px) { .main-content { grid-template-columns: 1fr; } }
+        .input-section, .results-section { background: var(--gray); border-radius: 12px; padding: 24px; }
+        h2 { color: var(--primary-dark); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--border); font-size: 22px; }
+        h3.section-title {
+            grid-column: 1 / -1; color: var(--primary-dark); font-size: 15px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.5px; margin: 18px 0 4px; padding-top: 10px;
+            border-top: 1px dashed var(--border);
+        }
+        h3.section-title:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+        .input-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+        .input-group { display: flex; flex-direction: column; }
+        label { margin-bottom: 6px; font-weight: 500; font-size: 14px; color: #555; }
+        input, select {
+            padding: 12px 16px; border: 2px solid var(--border); border-radius: 8px; font-size: 16px;
+            transition: all 0.3s; background: white;
+        }
+        input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1); }
+        .critical { border-color: var(--danger) !important; background-color: rgba(244, 67, 54, 0.05); }
+        .warning { border-color: var(--warning) !important; background-color: rgba(255, 152, 0, 0.05); }
+        .normal { border-color: var(--success) !important; }
+        .unit { font-size: 12px; color: #777; margin-top: 4px; }
+        .scale-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 20px; }
+        .scale-card {
+            background: white; border-radius: 10px; padding: 20px; box-shadow: var(--card-shadow);
+            border-top: 4px solid var(--primary); transition: transform 0.3s;
+        }
+        .scale-card:hover { transform: translateY(-4px); }
+        .scale-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .scale-name { font-weight: 600; font-size: 18px; color: var(--primary-dark); }
+        .score-container { text-align: right; }
+        .score { font-size: 32px; font-weight: 700; color: var(--primary); line-height: 1; }
+        .params-count { font-size: 12px; color: #666; margin-top: 4px; }
+        .risk-indicator { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 14px; font-weight: 600; margin-top: 8px; }
+        .low-risk { background-color: rgba(76, 175, 80, 0.2); color: var(--success); }
+        .high-risk { background-color: rgba(244, 67, 54, 0.2); color: var(--danger); }
+        .medium-risk { background-color: rgba(255, 152, 0, 0.2); color: var(--warning); }
+        .interpretation { margin-top: 12px; font-size: 14px; line-height: 1.5; color: #555; }
+        .triggered-list { margin-top: 10px; font-size: 13px; color: #444; background: #fafafa; border-radius: 6px; padding: 10px 12px; }
+        .triggered-list ul { margin: 4px 0 0 18px; }
+        footer { text-align: center; padding: 20px; font-size: 14px; color: #666; border-top: 1px solid var(--border); }
+        .reset-btn {
+            background: var(--warning); color: white; border: none; padding: 12px 24px; border-radius: 8px;
+            cursor: pointer; font-size: 16px; font-weight: 600; margin-top: 20px; width: 100%; transition: background 0.3s;
+        }
+        .reset-btn:hover { background: #e68900; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Программа скрининга сепсиса в акушерстве</h1>
+            <p class="subtitle">Единый ввод параметров — автоматический расчёт по mSIRS, EMIP, omqSOFA, MEOWS, SOS и ВКН</p>
+            <a class="nav-link" href="nice-RST.html">Калькулятор NICE-RST</a>  <a class="nav-link" href="poster_obstetric_sepsis_A5.pdf"> Постер SEPSIS </a>
+        </header>
+
+        <div class="main-content">
+            <section class="input-section">
+                <h2>Введите параметры пациентки</h2>
+                <div class="input-grid" id="inputFields"></div>
+                <button class="reset-btn" onclick="resetAll()">Сбросить все значения</button>
+            </section>
+
+            <section class="results-section">
+                <h2>Результаты оценки риска</h2>
+                <div class="scale-cards" id="scaleCards"></div>
+            </section>
+        </div>
+
+        <footer>
+            <p>Калькулятор на основе известных шкал оценки риска сепсиса у беременных и родильниц. Необходима консультация специалиста.</p>
+            <p>MEOWS адаптирована по: Cole MF. A modified early obstetric warning system. British Journal of Midwifery. 2014;22(12):862-868. 
+                EMIP — по: O'Regan C, et al. Development of a novel bedside index for the early identification of severe maternal infection. Eur J Obstet Gynecol Reprod Biol. 2019;235:26-29. 
+                </p>
+        </footer>
+    </div>
+
+    <script>
+        const parameters = [
+            { section: 'Витальные показатели', id: 'temp', label: 'Температура тела', unit: '°C', type: 'number', step: '0.1', min: '20', max: '45' },
+            { id: 'sbp', label: 'АД систолическое', unit: 'мм рт.ст.', type: 'number', min: '0', max: '300' },
+            { id: 'dbp', label: 'АД диастолическое', unit: 'мм рт.ст.', type: 'number', min: '0', max: '200' },
+            { id: 'hr', label: 'ЧСС', unit: 'уд/мин', type: 'number', min: '0', max: '300' },
+            { id: 'rr', label: 'ЧД', unit: '/мин', type: 'number', min: '0', max: '100' },
+            { id: 'spo2', label: 'SpO₂', unit: '%', type: 'number', min: '0', max: '100' },
+            { id: 'crt', label: 'ВКН', unit: 'сек', type: 'number', step: '0.1', min: '0', max: '20' },
+            { id: 'wbc', label: 'Лейкоциты', unit: '×10⁹/л', type: 'number', step: '0.1', min: '0', max: '100' },
+            { id: 'bands', label: 'Юные нейтрофилы', unit: '%', type: 'number', min: '0', max: '100' },
+            { id: 'lactate', label: 'Лактат', unit: 'ммоль/л', type: 'number', step: '0.1', min: '0', max: '20' },
+            {
+                id: 'mental', label: 'Ментальный статус', type: 'select',
+                options: [ { value: 'alert', label: 'Сознание ясное' }, { value: 'not_alert', label: 'Сознание нарушено' } ]
+            },
+            {
+                id: 'o2_therapy', label: 'Кислородная потребность', type: 'select',
+                options: [
+                    { value: 'air', label: 'Нет (атмосферный воздух)' },
+                    { value: 'supplemental', label: 'Да (любой дополнительный O₂)' }
+                ]
+            },
+            { section: 'MEOWS: дополнительные параметры', id: 'pain', label: 'Боль (клиническая оценка)', type: 'select',
+                options: [ { value: 'normal', label: 'Обычная/ожидаемая' }, { value: 'abnormal', label: 'Аномальная/неожиданная' } ]
+            },
+            { id: 'lochia', label: 'Выделения (антенатальные/лохии)', type: 'select',
+                options: [ { value: 'normal', label: 'Нормальные' }, { value: 'abnormal', label: 'Аномальные' } ]
+            },
+            { id: 'proteinuria', label: 'Протеинурия (тест-полоска)', type: 'select',
+                options: [
+                    { value: 'none', label: 'Отсутствует/следы' },
+                    { value: 'plus', label: '+' },
+                    { value: 'plusplus', label: '++ и более' }
+                ]
+            }
+        ];
+
+        const scales = [
+            { id: 'sirs', name: 'mSIRS', totalParams: 4, calculate: calculateSIRS },
+            { id: 'emip', name: 'EMIP', totalParams: 4, calculate: calculateEMIP },
+            { id: 'omqsofa', name: 'omqSOFA', totalParams: 3, calculate: calculateOmqSOFA },
+            { id: 'meows', name: 'MEOWS', totalParams: 10, calculate: calculateMEOWS },
+            { id: 'sos', name: 'SOS', totalParams: 8, calculate: calculateSOS },
+            { id: 'crt', name: 'ВКН', totalParams: 1, calculate: calculateCRT }
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            generateInputFields();
+            generateScaleCards();
+            updateAllCalculations();
+        });
+
+        function generateInputFields() {
+            const container = document.getElementById('inputFields');
+            parameters.forEach(param => {
+                if (param.section) {
+                    const h3 = document.createElement('h3');
+                    h3.className = 'section-title';
+                    h3.textContent = param.section;
+                    container.appendChild(h3);
+                }
+                const div = document.createElement('div');
+                div.className = 'input-group';
+                const label = document.createElement('label');
+                label.textContent = param.label;
+                label.htmlFor = param.id;
+                div.appendChild(label);
+
+                if (param.type === 'select') {
+                    const select = document.createElement('select');
+                    select.id = param.id;
+                    const placeholder = document.createElement('option');
+                    placeholder.value = '';
+                    placeholder.textContent = '';
+                    select.appendChild(placeholder);
+                    param.options.forEach(opt => {
+                        const option = document.createElement('option');
+                        option.value = opt.value;
+                        option.textContent = opt.label;
+                        select.appendChild(option);
+                    });
+                    select.value = '';
+                    select.addEventListener('change', updateAllCalculations);
+                    div.appendChild(select);
+                } else {
+                    const input = document.createElement('input');
+                    input.type = param.type;
+                    input.id = param.id;
+                    input.step = param.step || '1';
+                    input.min = param.min || '0';
+                    if (param.max) input.max = param.max;
+                    input.value = '';
+                    input.addEventListener('input', updateAllCalculations);
+                    div.appendChild(input);
+                }
+
+                if (param.unit) {
+                    const unit = document.createElement('div');
+                    unit.className = 'unit';
+                    unit.textContent = param.unit;
+                    div.appendChild(unit);
+                }
+                container.appendChild(div);
+            });
+        }
+
+        function generateScaleCards() {
+            const container = document.getElementById('scaleCards');
+            scales.forEach(scale => {
+                const card = document.createElement('div');
+                card.className = 'scale-card';
+                card.id = `card-${scale.id}`;
+                card.innerHTML = `
+                    <div class="scale-header">
+                        <div class="scale-name">${scale.name}</div>
+                        <div class="score-container">
+                            <div class="score" id="score-${scale.id}">0</div>
+                            <div class="params-count" id="params-${scale.id}">0/${scale.totalParams}</div>
+                        </div>
+                    </div>
+                    <div class="risk-indicator" id="risk-${scale.id}">Не рассчитано</div>
+                    <div class="interpretation" id="interpretation-${scale.id}">Введите данные пациентки</div>
+                    <div id="extra-${scale.id}"></div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function updateAllCalculations() {
+            const values = getInputValues();
+            updateInputStyles(values);
+            scales.forEach(scale => {
+                const result = scale.calculate(values);
+                updateScaleCard(scale.id, result);
+            });
+        }
+
+        function getInputValues() {
+            const values = {};
+            parameters.forEach(param => {
+                const element = document.getElementById(param.id);
+                if (param.type === 'select') {
+                    values[param.id] = element.value === '' ? null : element.value;
+                } else {
+                    const val = parseFloat(element.value);
+                    values[param.id] = isNaN(val) ? null : val;
+                }
+            });
+            return values;
+        }
+
+        function updateInputStyles(values) {
+            parameters.forEach(param => {
+                if (param.type === 'number') {
+                    const element = document.getElementById(param.id);
+                    const value = values[param.id];
+                    element.classList.remove('critical', 'warning', 'normal');
+                    if (value !== null) {
+                        if (param.id === 'temp') {
+                            if (value > 38.5 || value < 36) element.classList.add('critical');
+                            else if (value > 37.5 || value < 36.5) element.classList.add('warning');
+                            else element.classList.add('normal');
+                        } else if (param.id === 'hr') {
+                            if (value > 130 || value < 50) element.classList.add('critical');
+                            else if (value > 100 || value < 60) element.classList.add('warning');
+                            else element.classList.add('normal');
+                        } else if (param.id === 'sbp') {
+                            if (value < 90 || value > 160) element.classList.add('critical');
+                            else if (value < 100 || value > 140) element.classList.add('warning');
+                            else element.classList.add('normal');
+                        } else if (param.id === 'rr') {
+                            if (value > 25 || value < 10) element.classList.add('critical');
+                            else if (value > 20 || value < 12) element.classList.add('warning');
+                            else element.classList.add('normal');
+                        } else if (param.id === 'crt') {
+                            if (value >= 3.5) element.classList.add('critical');
+                            else element.classList.add('normal');
+                        } else if (param.id === 'lactate') {
+                            if (value > 4) element.classList.add('critical');
+                            else if (value >= 2) element.classList.add('warning');
+                            else element.classList.add('normal');
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateScaleCard(scaleId, result) {
+            document.getElementById(`score-${scaleId}`).textContent = result.score;
+            document.getElementById(`params-${scaleId}`).textContent = `${result.usedParams}/${result.totalParams}`;
+            const riskElement = document.getElementById(`risk-${scaleId}`);
+            riskElement.textContent = result.risk;
+            riskElement.className = 'risk-indicator ' + result.riskClass;
+            document.getElementById(`interpretation-${scaleId}`).textContent = result.interpretation;
+
+            const extra = document.getElementById(`extra-${scaleId}`);
+            extra.innerHTML = '';
+            if (result.triggeredHigh && result.triggeredHigh.length) {
+                let html = '<div class="triggered-list"><ul>';
+                result.triggeredHigh.forEach(t => html += `<li>${t}</li>`);
+                html += '</ul></div>';
+                extra.innerHTML = html;
+            }
+        }
+
+        function calculateSIRS(values) {
+            let score = 0, usedParams = 0;
+            if (values.temp !== null) { usedParams++; if (values.temp >= 38 || values.temp < 36) score++; }
+            if (values.hr !== null) { usedParams++; if (values.hr > 110) score++; }
+            if (values.rr !== null) { usedParams++; if (values.rr > 24) score++; }
+            if (values.wbc !== null || values.bands !== null) {
+                usedParams++;
+                if ((values.wbc !== null && (values.wbc > 15 || values.wbc < 4)) || (values.bands !== null && values.bands > 10)) score++;
+    }
+            const risk = score >= 2 ? 'Высокий риск' : 'Низкий риск';
+            const riskClass = score >= 2 ? 'high-risk' : 'low-risk';
+            const interpretation = score >= 2 ? 'Пациентка соответствует критериям mSIRS' : 'Пациентка не соответствует критериям mSIRS';
+            return { score, usedParams, totalParams: 4, risk, riskClass, interpretation };
+        }
+
+        // EMIP (Early Maternal Infection Prompts) — O'Regan et al., EJOGRB 2019
+        function calculateEMIP(values) {
+            let score = 0, usedParams = 0;
+            const triggered = [];
+            if (values.rr !== null) {
+                usedParams++;
+                if (values.rr >= 20) { score++; triggered.push(`ЧДД ${values.rr}/мин (≥20)`); }
+            }
+            if (values.temp !== null) {
+                usedParams++;
+                if (values.temp >= 37.5) { score++; triggered.push(`Температура ${values.temp}°C (≥37.5)`); }
+            }
+            if (values.hr !== null) {
+                usedParams++;
+                if (values.hr >= 100) { score++; triggered.push(`ЧСС ${values.hr} уд/мин (≥100)`); }
+            }
+            if (values.sbp !== null) {
+                usedParams++;
+                if (values.sbp <= 100) { score++; triggered.push(`САД ${values.sbp} мм рт.ст. (≤100)`); }
+            }
+            const risk = score === 0 ? 'Норма' : 'Настораживающий результат';
+            const riskClass = score >= 3 ? 'high-risk' : (score >= 1 ? 'medium-risk' : 'low-risk');
+            const interpretation = score >= 1
+                ? `Выявлено ${score} из 4 признаков EMIP — показана клиническая оценка на предмет тяжёлой инфекции. Индекс-подсказка (не диагностический порог): в исследовании ≥1 признак был положителен у 91.3% женщин с подтверждённой тяжёлой инфекцией.`
+                : 'Ни один из 4 признаков EMIP не выявлен, однако при клиническом подозрении на инфекцию отрицательный EMIP не исключает диагноз.';
+            return { score, usedParams, totalParams: 4, risk, riskClass, interpretation, triggeredHigh: triggered };
+        }
+
+        function calculateOmqSOFA(values) {
+            let score = 0, usedParams = 0;
+            if (values.sbp !== null) { usedParams++; if (values.sbp < 90) score++; }
+            if (values.rr !== null) { usedParams++; if (values.rr > 25) score++; }
+            if (values.mental) { usedParams++; if (values.mental === 'not_alert') score++; }
+            const risk = score >= 2 ? 'Высокий риск' : 'Низкий риск';
+            const riskClass = score >= 2 ? 'high-risk' : 'low-risk';
+            const interpretation = score >= 2 ? 'Показана госпитализация в ОРИТ' : 'Требуется наблюдение';
+            return { score, usedParams, totalParams: 3, risk, riskClass, interpretation };
+        }
+
+        function calculateMEOWS(values) {
+            let score = 0, usedParams = 0;
+            const triggered = [];
+            let maxSingle = 0;
+
+            function add(points, label) {
+                score += points;
+                if (points > maxSingle) maxSingle = points;
+                if (points > 0) triggered.push(`${label} (+${points})`);
+            }
+
+            if (values.rr !== null) {
+                usedParams++;
+                if (values.rr < 12) add(3, `ЧДД ${values.rr}/мин (<12)`);
+                else if (values.rr <= 20) add(0, '');
+                else if (values.rr <= 25) add(2, `ЧДД ${values.rr}/мин (21–25)`);
+                else add(3, `ЧДД ${values.rr}/мин (>25)`);
+            }
+            if (values.spo2 !== null) {
+                usedParams++;
+                if (values.spo2 < 92) add(3, `SpO₂ ${values.spo2}% (<92)`);
+                else if (values.spo2 <= 95) add(2, `SpO₂ ${values.spo2}% (92–95)`);
+                else add(0, '');
+            }
+            if (values.o2_therapy !== null) {
+                usedParams++;
+                if (values.o2_therapy === 'supplemental') add(2, 'Кислородная потребность: да');
+            }
+            if (values.temp !== null) {
+                usedParams++;
+                if (values.temp < 36) add(3, `Температура ${values.temp}°C (<36)`);
+                else if (values.temp <= 37.2) add(0, '');
+                else if (values.temp <= 37.7) add(2, `Температура ${values.temp}°C (37.3–37.7)`);
+                else add(3, `Температура ${values.temp}°C (>37.7)`);
+            }
+            if (values.sbp !== null) {
+                usedParams++;
+                if (values.sbp < 90) add(3, `САД ${values.sbp} мм рт.ст. (<90)`);
+                else if (values.sbp <= 140) add(0, '');
+                else if (values.sbp <= 150) add(1, `САД ${values.sbp} мм рт.ст. (141–150)`);
+                else if (values.sbp <= 160) add(2, `САД ${values.sbp} мм рт.ст. (151–160)`);
+                else add(3, `САД ${values.sbp} мм рт.ст. (>160)`);
+            }
+            if (values.dbp !== null) {
+                usedParams++;
+                if (values.dbp <= 90) add(0, '');
+                else if (values.dbp <= 100) add(1, `ДАД ${values.dbp} мм рт.ст. (91–100)`);
+                else if (values.dbp <= 110) add(2, `ДАД ${values.dbp} мм рт.ст. (101–110)`);
+                else add(3, `ДАД ${values.dbp} мм рт.ст. (>110)`);
+            }
+            if (values.hr !== null) {
+                usedParams++;
+                if (values.hr < 50) add(3, `ЧСС ${values.hr} уд/мин (<50)`);
+                else if (values.hr <= 60) add(2, `ЧСС ${values.hr} уд/мин (50–60)`);
+                else if (values.hr <= 100) add(0, '');
+                else if (values.hr <= 110) add(1, `ЧСС ${values.hr} уд/мин (101–110)`);
+                else if (values.hr <= 120) add(2, `ЧСС ${values.hr} уд/мин (111–120)`);
+                else add(3, `ЧСС ${values.hr} уд/мин (>120)`);
+            }
+            if (values.mental) {
+                usedParams++;
+                if (values.mental === 'not_alert') add(3, 'Уровень сознания: V/P/U (не Alert)');
+            }
+            if (values.pain) {
+                usedParams++;
+                if (values.pain === 'abnormal') add(3, 'Боль аномальная/неожиданная');
+            }
+            if (values.lochia) {
+                usedParams++;
+                if (values.lochia === 'abnormal') add(3, 'Выделения/лохии аномальные');
+            }
+            if (values.proteinuria) {
+                usedParams++;
+                if (values.proteinuria === 'plus') add(2, 'Протеинурия +');
+                else if (values.proteinuria === 'plusplus') add(3, 'Протеинурия ++ и более');
+            }
+
+            let risk, riskClass, interpretation;
+            if (score >= 7) {
+                risk = 'Высокий риск (красный путь)';
+                riskClass = 'high-risk';
+                interpretation = `Суммарный балл MEOWS = ${score}. Немедленный вызов среднего/старшего врача-акушера и анестезиолога, рассмотреть вызов экстренной бригады, непрерывный мониторинг, рассмотреть ОРИТ.`;
+            } else if (score >= 5 || maxSingle === 3) {
+                risk = 'Средний риск (жёлтый путь)';
+                riskClass = 'medium-risk';
+                interpretation = `Суммарный балл MEOWS = ${score}${maxSingle===3 && score<5 ? ' (любой единичный параметр = 3 приравнивается к жёлтому пути)' : ''}. Немедленный осмотр среднего врача, увеличение частоты наблюдений до ежечасных, рассмотреть анестезиолога.`;
+            } else if (score >= 1) {
+                risk = 'Низкий риск (зелёный путь)';
+                riskClass = 'low-risk';
+                interpretation = `Суммарный балл MEOWS = ${score}. Немедленный осмотр акушеркой/медсестрой, решение о частоте наблюдений.`;
+            } else {
+                risk = 'Норма (зелёный путь)';
+                riskClass = 'low-risk';
+                interpretation = 'Суммарный балл MEOWS = 0. Продолжить стандартные наблюдения каждые 4 часа.';
+            }
+            interpretation += ' Всегда учитывать вероятность сепсиса и преэклампсии.';
+
+            return { score, usedParams, totalParams: 10, risk, riskClass, interpretation, triggeredHigh: triggered };
+        }
+
+        function calculateSOS(values) {
+            let score = 0, usedParams = 0;
+            if (values.temp !== null) {
+                usedParams++;
+                if (values.temp > 40.9 || values.temp < 30) score += 4;
+                else if ((values.temp >= 39 && values.temp <= 40.9) || (values.temp >= 30 && values.temp <= 31.9)) score += 3;
+                else if (values.temp >= 32 && values.temp <= 33.9) score += 2;
+                else if ((values.temp >= 38.5 && values.temp <= 38.9) || (values.temp >= 34 && values.temp <= 35.9)) score += 1;
+            }
+            if (values.hr !== null) {
+                usedParams++;
+                if (values.hr > 179) score += 4;
+                else if (values.hr >= 150 && values.hr <= 179) score += 3;
+                else if (values.hr >= 130 && values.hr <= 149) score += 2;
+                else if (values.hr >= 120 && values.hr <= 129) score += 1;
+            }
+            if (values.rr !== null) {
+                usedParams++;
+                if (values.rr > 49 || values.rr <= 5) score += 4;
+                else if (values.rr >= 35 && values.rr <= 49) score += 3;
+                else if (values.rr >= 6 && values.rr <= 9) score += 2;
+                else if ((values.rr >= 25 && values.rr <= 34) || (values.rr >= 10 && values.rr <= 11)) score += 1;
+            }
+            if (values.sbp !== null) {
+                usedParams++;
+                if (values.sbp < 70) score += 4;
+                else if (values.sbp >= 70 && values.sbp <= 90) score += 2;
+            }
+            if (values.spo2 !== null) {
+                usedParams++;
+                if (values.spo2 < 85) score += 4;
+                else if (values.spo2 >= 85 && values.spo2 <= 89) score += 3;
+                else if (values.spo2 >= 90 && values.spo2 <= 91) score += 1;
+            }
+            if (values.wbc !== null) {
+                usedParams++;
+                if (values.wbc > 39.9 || values.wbc < 1) score += 4;
+                else if ((values.wbc >= 25 && values.wbc <= 39.9) || (values.wbc >= 1 && values.wbc <= 2.9)) score += 2;
+                else if ((values.wbc >= 17 && values.wbc <= 24.9) || (values.wbc >= 3 && values.wbc <= 5.6)) score += 1;
+            }
+            if (values.bands !== null) { usedParams++; if (values.bands >= 10) score += 2; }
+            if (values.lactate !== null) { usedParams++; if (values.lactate >= 4) score += 2; }
+
+            const risk = score >= 6 ? 'Высокий риск' : 'Низкий риск';
+            const riskClass = score >= 6 ? 'high-risk' : 'low-risk';
+            const interpretation = score >= 6 ? 'Показана госпитализация в ОРИТ' : 'Риск сепсиса низкий';
+            return { score, usedParams, totalParams: 8, risk, riskClass, interpretation };
+        }
+
+        function calculateCRT(values) {
+            let score = 0, usedParams = 0;
+            if (values.crt !== null) { usedParams++; if (values.crt >= 3.5) score = 1; }
+            const risk = score === 1 ? 'Патология' : 'Норма';
+            const riskClass = score === 1 ? 'high-risk' : 'low-risk';
+            const interpretation = score === 1 ? 'ВКН увеличено' : 'ВКН в пределах нормы';
+            return { score, usedParams, totalParams: 1, risk, riskClass, interpretation };
+        }
+
+        function resetAll() {
+            parameters.forEach(param => {
+                const element = document.getElementById(param.id);
+                if (param.type === 'select') {
+                    element.value = '';
+                } else {
+                    element.value = '';
+                    element.classList.remove('critical', 'warning', 'normal');
+                }
+            });
+            updateAllCalculations();
+        }
+    </script>
+</body>
+</html>

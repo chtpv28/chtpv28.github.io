@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор дефицита калия</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            line-height: 1.6;
+            color: #1f2933;
+            max-width: 880px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #f6fbff 0%, #e6f7ff 45%, #e8f9f2 100%);
+            min-height: 100vh;
+        }
+        
+        .calculator-container {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+            padding: 30px;
+            margin-top: 20px;
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            backdrop-filter: blur(6px);
+        }
+        
+        h2 {
+            color: #111827;
+            border-bottom: 2px solid #93c5fd;
+            padding-bottom: 10px;
+            margin-bottom: 25px;
+            font-size: 1.9rem;
+        }
+        
+        h3 {
+            color: #1f2933;
+            margin-top: 25px;
+            margin-bottom: 12px;
+        }
+        
+        h4 {
+            color: #1f2933;
+            margin-bottom: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1f2933;
+        }
+        
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1.5px solid #dbeafe;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+            background: #ffffff;
+            color: #111827;
+        }
+        
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #60a5fa;
+            box-shadow: 0 0 0 4px rgba(96, 165, 250, 0.18);
+            background: #fdfefe;
+        }
+        
+        button {
+            background: #3a7bd5;
+            color: white;
+            border: none;
+            padding: 13px 24px;
+            font-size: 16px;
+            border-radius: 999px;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 10px;
+            box-shadow: 0 6px 18px rgba(58, 123, 213, 0.28);
+        }
+        
+        button:hover {
+            background: #2f6fc7;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 24px rgba(58, 123, 213, 0.34);
+        }
+        
+        .results {
+            background: #f9fcff;
+            border-radius: 16px;
+            padding: 22px;
+            margin-top: 30px;
+            border: 1px solid #dbeafe;
+            display: none;
+        }
+        
+        .warning {
+            background: #fff7e6;
+            border: 1px solid #fde3a7;
+            color: #8a5a00;
+            padding: 16px;
+            border-radius: 12px;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .error-box {
+            margin-top: 20px;
+            background: #fdecea;
+            border: 1px solid #f5c6cb;
+            color: #842029;
+            padding: 16px;
+            border-radius: 12px;
+            display: none;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #eef8ff 0%, #f2fcf8 100%);
+            border-radius: 14px;
+            padding: 16px;
+            margin: 20px 0;
+            border: 1px solid #d6eefc;
+        }
+        
+        .formula {
+            background: #f8fafc;
+            padding: 14px 16px;
+            border-radius: 12px;
+            font-family: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+            font-size: 14px;
+            margin: 10px 0;
+            color: #334155;
+            border: 1px solid #e5eef8;
+        }
+        
+        .result-item {
+            margin-bottom: 15px;
+            padding: 14px 16px;
+            background: white;
+            border-radius: 12px;
+            border: 1px solid #e6eef7;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+        }
+        
+        .result-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #0f172a;
+            margin: 5px 0;
+        }
+        
+        .unit {
+            color: #64748b;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        ul {
+            color: #334155;
+        }
+
+        li + li {
+            margin-top: 6px;
+        }
+
+        .note-box {
+            margin-top: 40px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 14px;
+            border: 1px solid #e6eef7;
+        }
+        
+        @media (min-width: 768px) {
+            .input-row {
+                display: flex;
+                gap: 20px;
+            }
+            
+            .input-group {
+                flex: 1;
+            }
+            
+            button {
+                width: auto;
+                min-width: 320px;
+            }
+        }
+
+        @media (max-width: 767px) {
+            body {
+                padding: 14px;
+            }
+
+            .calculator-container {
+                padding: 20px;
+                border-radius: 16px;
+            }
+
+            h2 {
+                font-size: 1.5rem;
+            }
+
+            .result-value {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <h2>Калькулятор дефицита калия</h2>
+
+        <div class="input-row">
+            <div class="input-group">
+                <label for="weight">Масса тела пациента (кг):</label>
+                <input id="weight" type="number" value="70" min="1" max="300" step="0.5">
+                <span style="font-size: 0.9em; color: #666; font-weight: normal; margin-left: 10px;">
+                        (при ИМТ>35 корректировать массу тела)
+                    </span>
+            </div>
+
+            <div class="input-group">
+                <label for="patientLevel">Уровень калия (ммоль/л):</label>
+                <input id="patientLevel" type="number" value="3.5" step="0.1" min="1" max="10">
+                <span style="font-size: 0.9em; color: #666; font-weight: normal; margin-left: 10px;">
+                        (целевой уровень: 5.0 ммоль/л)
+                    </span>
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label for="solution">Раствор для коррекции:</label>
+            <select id="solution">
+                <option value="4" selected>4% раствор KCl (коэффициент: 1.8)</option>
+                <option value="7.5">7.5% раствор KCl (коэффициент: 1.0)</option>
+            </select>
+        </div>
+
+        <button id="calculateBtn">Рассчитать дефицит и объем коррекции</button>
+
+        <div id="errorBox" class="error-box">
+            <h4 style="margin-top: 0;">Ошибка ввода</h4>
+            <p id="errorText"></p>
+        </div>
+
+        <div id="results" class="results">
+            <h3>Результаты расчета</h3>
+
+            <div class="result-item">
+                <div>Дефицит калия:</div>
+                <div class="result-value"><span id="deficitValue"></span> <span class="unit">ммоль</span></div>
+            </div>
+
+            <div class="result-item">
+                <div id="volumeLabel">Объем раствора:</div>
+                <div class="result-value"><span id="volumeValue"></span> <span class="unit">мл</span></div>
+            </div>
+
+            <div class="info-box">
+                <h4>Рекомендации по инфузии</h4>
+                <p>Рекомендуемая продолжительность: <strong><span id="infusionTime"></span> час(ов)</strong></p>
+                <p>Средняя расчетная скорость: <strong><span id="recommendedRate"></span> ммоль/ч</strong></p>
+                <p>Предельная скорость: <strong>не более <span id="maxRate"></span> ммоль/ч</strong></p>
+                <p>Ориентировочная максимальная суточная доза: <strong><span id="dailyLimit"></span> ммоль</strong></p>
+            </div>
+
+            <div id="warningBox" class="warning">
+                <h4 style="margin-top: 0;">Предупреждения</h4>
+                <div id="warningList"></div>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <h4>Формулы расчета</h4>
+                <div class="formula">
+                    Дефицит (ммоль) = Масса × 0.2 × (5 - K<sub>пациента</sub>)
+                </div>
+                <div class="formula">
+                    Объем (мл) = Дефицит × Коэффициент раствора
+                </div>
+                <div style="margin-top: 10px; font-size: 0.9em; color: #666;">
+                    <p>Коэффициенты: 7.5% KCl = 1.0; 4% KCl = 1.8</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="note-box">
+            <h4>Важные замечания</h4>
+            <ul style="padding-left: 20px;">
+                <li>Все расчеты носят рекомендательный характер</li>
+                <li>Расчёт ориентирован на взрослых с сохранной функцией почек</li>
+                <li>Не превышать суточную дозу 3 ммоль/кг/сут</li>
+                <li>Скорость инфузии не должна превышать 20 ммоль/ч</li>
+                <li>При гипокалиемии менее 2.5 ммоль/л требуется срочная коррекция. Не вводить инсулин!</li>
+                <li>Обязателен контроль уровня калия каждые 4-6 часов</li>
+                <li>Учитывать сопутствующую терапию и функцию почек</li>
+                <li>При наличии почечной недостаточности дозу необходимо снижать</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const POTASSIUM_TARGET = 5.0;
+        const MAX_INFUSION_RATE = 20;
+        const MAX_DAILY_DOSE_PER_KG = 3;
+
+        const SOLUTIONS = {
+            '4': { label: '4% раствор KCl', coefficient: 1.8 },
+            '7.5': { label: '7.5% раствор KCl', coefficient: 1.0 }
+        };
+
+        const weightInput = document.getElementById('weight');
+        const patientLevelInput = document.getElementById('patientLevel');
+        const solutionSelect = document.getElementById('solution');
+        const calculateBtn = document.getElementById('calculateBtn');
+
+        const resultsBox = document.getElementById('results');
+        const errorBox = document.getElementById('errorBox');
+        const errorText = document.getElementById('errorText');
+        const warningBox = document.getElementById('warningBox');
+        const warningList = document.getElementById('warningList');
+
+        const deficitValue = document.getElementById('deficitValue');
+        const volumeLabel = document.getElementById('volumeLabel');
+        const volumeValue = document.getElementById('volumeValue');
+        const infusionTime = document.getElementById('infusionTime');
+        const recommendedRate = document.getElementById('recommendedRate');
+        const maxRate = document.getElementById('maxRate');
+        const dailyLimit = document.getElementById('dailyLimit');
+
+        function formatNumber(value, digits = 2) {
+            return Number(value).toFixed(digits);
+        }
+
+        function isValidNumber(value) {
+            return Number.isFinite(value) && value > 0;
+        }
+
+        function calculatePotassiumDeficit(weight, potassiumLevel) {
+            const deficit = weight * 0.2 * (POTASSIUM_TARGET - potassiumLevel);
+            return Math.max(0, deficit);
+        }
+
+        function calculateSolutionVolume(deficit, coefficient) {
+            return deficit * coefficient;
+        }
+
+        function calculateDailyDoseLimit(weight) {
+            return weight * MAX_DAILY_DOSE_PER_KG;
+        }
+
+        function calculateInfusionPlan(deficit) {
+            const hours = Math.max(1, Math.ceil(deficit / MAX_INFUSION_RATE));
+            const rate = deficit / hours;
+            return {
+                maxRate: MAX_INFUSION_RATE,
+                infusionTime: hours,
+                recommendedRate: rate
+            };
+        }
+
+        function validateInputs(weight, potassiumLevel) {
+            if (!isValidNumber(weight)) {
+                return 'Введите корректную массу тела.';
+            }
+
+            if (!isValidNumber(potassiumLevel)) {
+                return 'Введите корректный уровень калия.';
+            }
+
+            if (weight < 1 || weight > 300) {
+                return 'Масса тела должна быть в диапазоне 1–300 кг.';
+            }
+
+            if (potassiumLevel < 1 || potassiumLevel > 10) {
+                return 'Уровень калия должен быть в диапазоне 1.0–10.0 ммоль/л.';
+            }
+
+            return '';
+        }
+
+        function buildWarnings(weight, potassiumLevel, deficit, dailyDoseLimitValue, infusionPlan) {
+            const warnings = [];
+
+            if (potassiumLevel >= POTASSIUM_TARGET) {
+                warnings.push('Уровень калия уже соответствует целевому или превышает его. Внутривенная коррекция по данному расчету не требуется.');
+            }
+
+            if (deficit > dailyDoseLimitValue) {
+                warnings.push('Рассчитанный дефицит превышает максимальную суточную дозу. Необходимо проводить коррекцию дробно с повторной оценкой уровня калия.');
+            }
+
+            if (potassiumLevel < 2.5) {
+                warnings.push('Критически низкий уровень калия. Требуются срочная коррекция, мониторинг ЭКГ и стационарное наблюдение. Не вводить инсулин!');
+            }
+
+            if (infusionPlan.recommendedRate < 1 && deficit > 0) {
+                warnings.push('Расчетная скорость введения менее 1 ммоль/ч. При клинической возможности можно рассмотреть менее интенсивную или пероральную коррекцию.');
+            }
+
+            if (weight < 30 || weight > 250) {
+                warnings.push('Проверьте корректность введенной массы тела перед интерпретацией результата.');
+            }
+
+            return warnings;
+        }
+
+        function showError(message) {
+            errorText.textContent = message;
+            errorBox.style.display = 'block';
+            resultsBox.style.display = 'none';
+        }
+
+        function hideError() {
+            errorText.textContent = '';
+            errorBox.style.display = 'none';
+        }
+
+        function renderWarnings(warnings) {
+            warningList.innerHTML = '';
+
+            if (!warnings.length) {
+                warningBox.style.display = 'none';
+                return;
+            }
+
+            warnings.forEach((warning) => {
+                const p = document.createElement('p');
+                p.style.margin = '8px 0';
+                p.textContent = '⚠️ ' + warning;
+                warningList.appendChild(p);
+            });
+
+            warningBox.style.display = 'block';
+        }
+
+        function handleCalculate() {
+            const weight = Number(weightInput.value);
+            const potassiumLevel = Number(patientLevelInput.value);
+            const solutionKey = solutionSelect.value;
+            const solution = SOLUTIONS[solutionKey];
+
+            const validationError = validateInputs(weight, potassiumLevel);
+            if (validationError) {
+                showError(validationError);
+                return;
+            }
+
+            hideError();
+
+            const deficit = calculatePotassiumDeficit(weight, potassiumLevel);
+            const volume = calculateSolutionVolume(deficit, solution.coefficient);
+            const dailyDoseLimitValue = calculateDailyDoseLimit(weight);
+            const infusionPlan = calculateInfusionPlan(deficit);
+            const warnings = buildWarnings(weight, potassiumLevel, deficit, dailyDoseLimitValue, infusionPlan);
+
+            deficitValue.textContent = formatNumber(deficit);
+            volumeLabel.textContent = 'Объем ' + solution.label + ':';
+            volumeValue.textContent = formatNumber(volume);
+            infusionTime.textContent = infusionPlan.infusionTime;
+            recommendedRate.textContent = formatNumber(infusionPlan.recommendedRate, 1);
+            maxRate.textContent = infusionPlan.maxRate;
+            dailyLimit.textContent = formatNumber(dailyDoseLimitValue, 1);
+
+            renderWarnings(warnings);
+            resultsBox.style.display = 'block';
+        }
+
+        calculateBtn.addEventListener('click', handleCalculate);
+    </script>
+</body>
+</html>

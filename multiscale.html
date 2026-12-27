@@ -1,0 +1,1697 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#e6007e">
+<title>Сепсис в акушерстве — скрининг</title>
+
+<style>
+:root {
+  --pink:#e6007e;
+  --navy:#2e4050;
+  --line:#dfe2e5;
+  --muted:#64707a;
+  --pale:#f3f4f5;
+  --red:#b12640;
+  --amber:#8a5a00;
+  --green:#276545;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  background:#fff;
+  color:#292d32;
+  font:15px/1.5 Arial,Helvetica,sans-serif;
+}
+
+button,input,select { font:inherit; }
+
+button,a,input,select {
+  -webkit-tap-highlight-color:transparent;
+}
+
+.page {
+  max-width:1440px;
+  margin:auto;
+  padding:28px 32px;
+}
+
+.masthead {
+  display:grid;
+  grid-template-columns:260px 1fr;
+  gap:28px;
+}
+
+.brand {
+  padding:28px 22px;
+  background:var(--pink);
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+
+.brand strong {
+  font-size:44px;
+  line-height:1.1;
+}
+
+.brand span {
+  font-size:21px;
+  font-weight:700;
+  margin-top:8px;
+}
+
+.heading { align-self:center; }
+
+.eyebrow {
+  font-size:12px;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  color:var(--pink);
+  font-weight:700;
+}
+
+h1 {
+  font-size:36px;
+  text-transform:uppercase;
+  line-height:1.15;
+  color:var(--navy);
+  margin:10px 0;
+}
+
+h1 span { color:var(--pink); }
+
+.heading p {
+  color:var(--muted);
+  margin:0;
+}
+
+.intro {
+  border-bottom:7px solid var(--pink);
+  padding-bottom:20px;
+  margin:22px 0 0;
+}
+
+.toolbar {
+  display:flex;
+  gap:14px;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  padding:18px 0;
+}
+
+.links {
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.button {
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:4px;
+  padding:9px 13px;
+  cursor:pointer;
+  text-decoration:none;
+  color:var(--navy);
+  font-size:12px;
+  font-weight:700;
+}
+
+.button:hover {
+  border-color:var(--pink);
+  color:var(--pink);
+}
+
+.primary {
+  background:var(--pink);
+  color:white;
+  border-color:var(--pink);
+}
+
+.primary:hover {
+  background:#c3006b;
+  color:white;
+}
+
+button:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+  outline:3px solid var(--pink);
+  outline-offset:3px;
+}
+
+.progress {
+  font-size:12px;
+  color:var(--muted);
+}
+
+progress {
+  width:100px;
+  height:6px;
+  margin-left:10px;
+  accent-color:var(--pink);
+}
+
+.workspace {
+  display:grid;
+  grid-template-columns:1fr 1.05fr;
+  gap:24px;
+  align-items:start;
+}
+
+.panel {
+  border:2px solid var(--line);
+  border-radius:7px;
+  overflow:hidden;
+}
+
+.panel-head {
+  padding:19px 21px;
+  border-bottom:1px solid var(--line);
+}
+
+h2 {
+  font-size:23px;
+  text-transform:uppercase;
+  color:var(--pink);
+  margin:0;
+  line-height:1.2;
+}
+
+.panel-head p {
+  font-size:12px;
+  margin:8px 0 0;
+  color:var(--muted);
+}
+
+.panel-body { padding:20px; }
+
+.input-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:16px;
+}
+
+.section-title {
+  grid-column:1/-1;
+  font-size:13px;
+  letter-spacing:.5px;
+  text-transform:uppercase;
+  color:var(--navy);
+  border-top:1px solid var(--line);
+  margin:12px 0 0;
+  padding-top:18px;
+}
+
+.section-title:first-child {
+  border:0;
+  margin:0;
+  padding:0;
+}
+
+.field { min-width:0; }
+
+.field label {
+  display:block;
+  font-size:12px;
+  font-weight:700;
+  margin-bottom:7px;
+}
+
+.control { position:relative; }
+
+.control input,
+.control select {
+  height:46px;
+  width:100%;
+  min-width:0;
+  border:1px solid #cbd1d7;
+  border-radius:4px;
+  padding:9px 11px;
+  background:white;
+  color:#292d32;
+  font-size:14px;
+}
+
+.control input { padding-right:74px; }
+
+.control select { font-size:12px; }
+
+.control input:focus,
+.control select:focus {
+  outline:0;
+  border-color:var(--pink);
+  box-shadow:0 0 0 3px #e6007e15;
+}
+
+.unit {
+  position:absolute;
+  right:10px;
+  top:15px;
+  font-size:10px;
+  color:var(--muted);
+  pointer-events:none;
+}
+
+.hint {
+  font-size:10px;
+  color:var(--muted);
+  margin-top:5px;
+}
+
+.error {
+  font-size:11px;
+  color:var(--red);
+  margin-top:4px;
+}
+
+.invalid input {
+  border-color:var(--red);
+  background:#fff5f7;
+}
+
+.actions {
+  margin-top:22px;
+  border-top:1px solid var(--line);
+  padding-top:18px;
+}
+
+.privacy {
+  font-size:11px;
+  color:var(--muted);
+}
+
+.result-panel {
+  border-color:var(--navy);
+  background:var(--navy);
+  color:white;
+}
+
+.result-panel .panel-head {
+  border-color:#ffffff26;
+}
+
+.result-panel h2 { color:white; }
+
+.result-panel .panel-head p { color:#d4dde4; }
+
+.summary {
+  padding:12px 14px;
+  margin-bottom:17px;
+  border-left:4px solid var(--pink);
+  background:#ffffff0b;
+  font-size:12px;
+  color:#e5edf2;
+}
+
+.cards {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:14px;
+}
+
+.card {
+  border-radius:4px;
+  border-top:4px solid #aab4be;
+  background:white;
+  color:#292d32;
+  padding:16px;
+  min-width:0;
+}
+
+.card[data-level="high"] {
+  border-top-color:var(--red);
+}
+
+.card[data-level="medium"] {
+  border-top-color:#d99a28;
+}
+
+.card[data-level="low"] {
+  border-top-color:var(--green);
+}
+
+.card-top {
+  display:flex;
+  gap:10px;
+  justify-content:space-between;
+  align-items:start;
+}
+
+.card h3 {
+  font-size:20px;
+  color:var(--navy);
+  margin:0;
+}
+
+.score {
+  font-size:28px;
+  line-height:1.2;
+  color:var(--pink);
+  font-weight:700;
+  text-align:right;
+  white-space:nowrap;
+}
+
+.count {
+  font-size:10px;
+  color:var(--muted);
+  text-align:right;
+  margin-top:4px;
+}
+
+.badge {
+  display:inline-block;
+  margin-top:12px;
+  border-radius:3px;
+  padding:5px 8px;
+  background:#eef0f2;
+  color:#58636f;
+  font-size:11px;
+  font-weight:700;
+}
+
+.badge.high {
+  background:#fbe9ed;
+  color:var(--red);
+}
+
+.badge.medium {
+  background:#fff1d9;
+  color:var(--amber);
+}
+
+.badge.low {
+  background:#eaf3ee;
+  color:var(--green);
+}
+
+.interpretation {
+  font-size:12px;
+  color:#56616c;
+  margin:11px 0 0;
+}
+
+.partial {
+  font-size:11px;
+  color:var(--amber);
+  margin-top:9px;
+}
+
+.triggers {
+  font-size:11px;
+  color:#46515d;
+  padding:10px 0 0 15px;
+  border-top:1px solid var(--line);
+  margin:10px 0;
+}
+
+.triggers li + li { margin-top:4px; }
+
+.bottom-note {
+  margin-top:24px;
+  background:var(--pale);
+  border-left:5px solid var(--pink);
+  padding:20px 22px;
+  font-size:13px;
+  color:var(--navy);
+}
+
+.bottom-note h2 { font-size:15px; }
+
+.bottom-note p { margin:10px 0 0; }
+
+.methods {
+  margin-top:20px;
+  border:1px solid var(--line);
+  border-radius:5px;
+  padding:16px 20px;
+  font-size:12px;
+  color:var(--navy);
+}
+
+.methods summary {
+  font-weight:700;
+  cursor:pointer;
+}
+
+.methods li { margin:9px 0; }
+
+.calculator-footer {
+  margin-top:24px;
+  border-top:1px solid var(--line);
+  padding:22px 0;
+  font-size:12px;
+}
+
+.footer-title {
+  color:var(--navy);
+  text-transform:uppercase;
+  letter-spacing:.7px;
+  font-weight:700;
+}
+
+.sources-title {
+  font-size:16px;
+  color:var(--navy);
+  margin-top:18px;
+  text-transform:none;
+}
+
+.sources-list {
+  list-style:none;
+  padding:0;
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0 28px;
+}
+
+.sources-list li {
+  display:grid;
+  grid-template-columns:80px 1fr;
+  gap:12px;
+  padding:15px 0;
+  border-top:1px solid var(--line);
+  color:var(--muted);
+  overflow-wrap:anywhere;
+}
+
+.source-label {
+  align-self:start;
+  background:var(--navy);
+  color:white;
+  padding:5px;
+  border-radius:3px;
+  text-align:center;
+  font-size:11px;
+  font-weight:700;
+}
+
+.sources-list a {
+  color:var(--navy);
+  text-decoration-color:var(--pink);
+  text-underline-offset:3px;
+}
+
+.source-extra {
+  font-size:10px;
+  margin-top:5px;
+}
+
+.test-status {
+  font-size:10px;
+  color:var(--muted);
+}
+
+@media (max-width:1050px) {
+  .workspace { grid-template-columns:1fr; }
+  .masthead { grid-template-columns:230px 1fr; }
+}
+
+@media (max-width:650px) {
+  .page { padding:16px; }
+
+  .masthead {
+    grid-template-columns:1fr;
+    gap:18px;
+  }
+
+  .brand { padding:20px; }
+  .brand strong { font-size:36px; }
+  h1 { font-size:28px; }
+
+  .heading p,
+  .intro { font-size:13px; }
+
+  .panel-head,
+  .panel-body { padding:16px; }
+
+  h2 { font-size:21px; }
+  .cards { gap:10px; }
+  .card { padding:12px; }
+  .progress { width:100%; }
+  .score { font-size:24px; }
+}
+
+@media screen and (max-width:767px) {
+  .workspace,
+  .input-grid,
+  .cards,
+  .sources-list {
+    grid-template-columns:minmax(0,1fr);
+  }
+
+  .workspace > .panel,
+  .field,
+  .control,
+  .card,
+  .card-top > div,
+  .sources-list li > div {
+    min-width:0;
+    max-width:100%;
+  }
+
+  .input-grid { gap:18px; }
+
+  .field label,
+  .hint,
+  .error,
+  .version,
+  .count,
+  .badge,
+  .interpretation,
+  .partial,
+  .triggers,
+  .source-extra,
+  .methods,
+  .sources-list {
+    overflow-wrap:anywhere;
+    word-break:normal;
+  }
+
+  .field label {
+    font-size:13px;
+    line-height:1.45;
+  }
+
+  .control input,
+  .control select {
+    display:block;
+    width:100%;
+    max-width:100%;
+    height:48px;
+    font-size:16px;
+  }
+
+  .control select {
+    padding-right:28px;
+    text-overflow:ellipsis;
+  }
+
+  .hint,
+  .error {
+    font-size:12px;
+    line-height:1.5;
+  }
+
+  .card-top { flex-wrap:wrap; }
+
+  .card-top > div:first-child {
+    flex:1 1 140px;
+  }
+
+  .card-top > div:last-child {
+    flex:0 0 auto;
+    margin-left:auto;
+  }
+
+  .badge {
+    max-width:100%;
+    white-space:normal;
+  }
+}
+
+@media print {
+  .page { padding:0; }
+
+  .toolbar,
+  .actions,
+  .privacy { display:none; }
+
+  .workspace { display:block; }
+  .panel { margin-bottom:20px; }
+
+  .result-panel {
+    background:white;
+    color:#222;
+  }
+
+  .result-panel h2 { color:#222; }
+
+  .result-panel .panel-head p,
+  .summary { color:#444; }
+
+  .cards { grid-template-columns:repeat(2,1fr); }
+
+  .card {
+    border:1px solid #ccc;
+    break-inside:avoid;
+  }
+
+  .sources-list { grid-template-columns:1fr; }
+
+  .bottom-note,
+  .sources-list li { break-inside:avoid; }
+
+  body {
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+}
+</style>
+</head>
+
+<body>
+<main class="page">
+
+<header class="masthead">
+  <div class="brand">
+    <strong>СЕПСИС</strong>
+    <span>В АКУШЕРСТВЕ</span>
+  </div>
+
+  <div class="heading">
+    <div class="eyebrow">Программа скрининга</div>
+
+    <h1>
+      Единый ввод.<br>
+      <span>Шесть инструментов</span> оценки.
+    </h1>
+
+    <p>mSIRS · EMIP · omqSOFA · MEOWS-F · SOS · ВКН</p>
+  </div>
+</header>
+
+<p class="intro">
+  Единый ввод параметров для расчёта шести инструментов скрининга.
+</p>
+
+<nav class="toolbar" aria-label="Инструменты">
+  <div class="links">
+    <a class="button" href="nice-RST.html">NICE-RST ↗</a>
+
+    <a
+      class="button"
+      href="poster_obstetric_sepsis_A5.pdf"
+      target="_blank"
+      rel="noopener"
+    >Постер ↗</a>
+
+    <button class="button" id="print" type="button">Печать</button>
+
+    <a class="button" href="#sources">Источники ↓</a>
+  </div>
+
+  <div class="progress">
+    <span id="progressText"></span>
+
+    <progress
+      id="progress"
+      value="0"
+      max="1"
+      aria-label="Полнота заполнения"
+    ></progress>
+  </div>
+</nav>
+
+<noscript>Для расчёта необходимо включить JavaScript.</noscript>
+
+<div class="workspace">
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Параметры пациентки</h2>
+
+      <p>
+        Неизвестные данные оставляйте незаполненными.
+        Измерения должны относиться к одной клинической оценке.
+      </p>
+    </div>
+
+    <div class="panel-body">
+      <form id="form" novalidate>
+        <div class="input-grid" id="inputFields"></div>
+
+        <div class="actions">
+          <button class="button primary" type="reset">
+            Сбросить значения
+          </button>
+        </div>
+      </form>
+
+      <p class="privacy">
+        Данные обрабатываются локально в браузере, не сохраняются
+        и не передаются на сервер.
+      </p>
+    </div>
+  </section>
+
+  <section class="panel result-panel">
+    <div class="panel-head">
+      <h2>Результаты скрининга</h2>
+      <p>Результат и интерпретация каждого инструмента</p>
+    </div>
+
+    <div class="panel-body">
+      <div
+        class="summary"
+        id="summary"
+        role="status"
+        aria-live="polite"
+      ></div>
+
+      <div class="cards" id="scaleCards"></div>
+    </div>
+  </section>
+
+</div>
+
+<section
+  class="bottom-note"
+  role="note"
+  aria-labelledby="disclaimer-title"
+>
+  <h2 id="disclaimer-title">Важная информация</h2>
+
+  <p>
+    Результаты требуют врачебной интерпретации и не заменяют
+    клиническую оценку. Отрицательный скрининг не исключает сепсис.
+    Калькулятор не должен задерживать обследование и лечение.
+  </p>
+</section>
+
+<footer class="calculator-footer" id="sources">
+  <p class="footer-title">
+    Сепсис в акушерстве · программа скрининга
+  </p>
+
+  <h2 class="sources-title">Источники алгоритмов и критериев</h2>
+
+  <ul class="sources-list" id="sourcesList"></ul>
+
+  <p class="test-status" id="testStatus"></p>
+</footer>
+
+</main>
+
+<script>
+'use strict';
+
+const P = [
+  {
+    section:'Контекст оценки',
+    id:'infection',
+    label:'Подозрение / подтверждение инфекции',
+    opts:[
+      ['yes','Да'],
+      ['no','Нет']
+    ]
+  },
+  {
+    section:'Витальные показатели',
+    id:'temp',
+    label:'Температура',
+    unit:'°C',
+    min:20,
+    max:45,
+    step:0.1
+  },
+  {
+    id:'sbp',
+    label:'Систолическое АД',
+    unit:'мм рт. ст.',
+    min:0,
+    max:300
+  },
+  {
+    id:'dbp',
+    label:'Диастолическое АД',
+    unit:'мм рт. ст.',
+    min:0,
+    max:200
+  },
+  {
+    id:'hr',
+    label:'ЧСС',
+    unit:'уд/мин',
+    min:0,
+    max:300
+  },
+  {
+    id:'rr',
+    label:'Частота дыхания',
+    unit:'/мин',
+    min:0,
+    max:100
+  },
+  {
+    id:'spo2',
+    label:'SpO₂',
+    unit:'%',
+    min:0,
+    max:100
+  },
+  {
+    id:'crt',
+    label:'Время капиллярного наполнения',
+    unit:'сек',
+    min:0,
+    max:30,
+    step:0.1
+  },
+  {
+    id:'mental',
+    label:'Сознание',
+    opts:[
+      ['A','A — Alert / ясное'],
+      ['V','V — реакция на голос'],
+      ['P','P — реакция на боль'],
+      ['U','U — реакции нет']
+    ]
+  },
+  {
+    id:'hr15',
+    label:'ЧСС >110 сохраняется ≥15 минут',
+    opts:[
+      ['yes','Да, подтверждено'],
+      ['no','Нет']
+    ],
+  },
+  {
+    id:'rr15',
+    label:'ЧДД >24 сохраняется ≥15 минут',
+    opts:[
+      ['yes','Да, подтверждено'],
+      ['no','Нет']
+    ],
+  },
+  {
+    section:'Лабораторные показатели',
+    id:'wbc',
+    label:'Лейкоциты',
+    unit:'×10⁹/л',
+    min:0,
+    max:200,
+    step:0.1
+  },
+  {
+    id:'bands',
+    label:'Незрелые нейтрофилы (bands)',
+    unit:'%',
+    min:0,
+    max:100,
+    step:0.1,
+    hint:'Не подменять долей всех нейтрофилов или IG без верификации.'
+  },
+  {
+    id:'lactate',
+    label:'Лактат',
+    unit:'ммоль/л',
+    min:0,
+    max:40,
+    step:0.1
+  }
+];
+
+const sources = {
+  sirs:{
+    name:'mSIRS',
+    url:'https://www.cmqcc.org/files/Sepsis%20Toolkit_FINAL.2_Errata_7.1.22.pdf',
+    ref:'Gibbs R., Bauer M., Olvera L., Sakowski C., Cape V., Main E. Improving Diagnosis and Treatment of Maternal Sepsis: A Quality Improvement Toolkit. CMQCC. 2020; errata 01.07.2022.'
+  },
+  emip:{
+    name:'EMIP',
+    url:'https://doi.org/10.1016/j.ejogrb.2019.01.032',
+    ref:'O’Regan C., O’Malley E. G., Power K. A., Reynolds C. M. E., Sheehan S. R., Turner M. J. Development of a novel bedside index for the early identification of severe maternal infection. Eur J Obstet Gynecol Reprod Biol. 2019;235:26–29.'
+  },
+  omqsofa:{
+    name:'omqSOFA',
+    url:'https://www.somanz.org/content/uploads/2020/07/2017SepsisGuidelines.pdf',
+    ref:'Bowyer L., Robinson H. L., Barrett H. et al. SOMANZ Guidelines for the Investigation and Management of Sepsis in Pregnancy. 2017. DOI: 10.1111/ajo.12646.'
+  },
+  meows:{
+    name:'MEOWS-F',
+    url:'https://doi.org/10.1016/j.eclinm.2024.102981',
+    ref:'Chimwaza Y., Hunt A., Oliveira-Ciabati L., Bonnett L., Abalos E., Cuesta C. et al. Early warning systems for identifying severe maternal outcomes: findings from the WHO global maternal sepsis study. eClinicalMedicine. 2025;79:102981. Приложение: таблица S6, столбец MEOWS F.'
+  },
+  sos:{
+    name:'SOS',
+    url:'https://doi.org/10.1016/j.ajog.2014.03.010',
+    ref:'Albright C. M., Ali T. N., Lopes V., Rouse D. J., Anderson B. L. The Sepsis in Obstetrics Score: a model to identify risk of morbidity from sepsis in pregnancy. Am J Obstet Gynecol. 2014;211(1):39.e1–39.e8.'
+  },
+  crt:{
+    name:'ВКН',
+    url:'https://pmc.ncbi.nlm.nih.gov/articles/PMC12144757/',
+    ref:'Monares Zepeda E., Morales S., Heras Garate M. A. et al. Capillary refill time as an additional triage criterion to decide ICU admission of deteriorating obstetric patients. Critical Care. 2025;29:231. DOI: 10.1186/s13054-025-05404-9.'
+  }
+};
+
+const fmt = x => String(x).replace('.', ',');
+
+const numeric = (key, label, rule, fn) => ({
+  label,
+  rule,
+  evaluate:v => v[key] === null ? null : fn(v[key])
+});
+
+const sustained = (key, time, label, cut) => ({
+  label,
+  rule:`>${cut}/мин и сохраняется ≥15 минут`,
+  evaluate:v => {
+    if (v[key] === null) return null;
+    if (v[key] <= cut) return 0;
+    if (v[time] === null) return null;
+    return v[time] === 'yes' ? 1 : 0;
+  }
+});
+
+const R = {
+  sirs:[
+    numeric(
+      'temp',
+      'Температура',
+      '<36 или ≥38 °C',
+      x => x < 36 || x >= 38 ? 1 : 0
+    ),
+
+    sustained('hr', 'hr15', 'ЧСС', 110),
+
+    sustained('rr', 'rr15', 'ЧДД', 24),
+
+    {
+      label:'Лейкоцитарный критерий',
+      rule:'Лейкоциты <4 или >15 ×10⁹/л ИЛИ bands >10%.',
+      evaluate:v => {
+        if (
+          (v.wbc !== null && (v.wbc < 4 || v.wbc > 15)) ||
+          (v.bands !== null && v.bands > 10)
+        ) {
+          return 1;
+        }
+
+        return v.wbc !== null && v.bands !== null ? 0 : null;
+      }
+    }
+  ],
+
+  emip:[
+    numeric(
+      'temp',
+      'Температура',
+      '≥37,5 °C',
+      x => x >= 37.5 ? 1 : 0
+    ),
+
+    numeric(
+      'hr',
+      'ЧСС',
+      '≥100/мин',
+      x => x >= 100 ? 1 : 0
+    ),
+
+    numeric(
+      'rr',
+      'ЧДД',
+      '≥20/мин',
+      x => x >= 20 ? 1 : 0
+    ),
+
+    numeric(
+      'sbp',
+      'САД',
+      '≤100 мм рт. ст.',
+      x => x <= 100 ? 1 : 0
+    )
+  ],
+
+  omqsofa:[
+    numeric(
+      'sbp',
+      'САД',
+      '<90 мм рт. ст. — таблица 2.1; текст с. 15 содержит ≤90.',
+      x => x < 90 ? 1 : 0
+    ),
+
+    numeric(
+      'rr',
+      'ЧДД',
+      '≥25/мин',
+      x => x >= 25 ? 1 : 0
+    ),
+
+    numeric(
+      'mental',
+      'Сознание',
+      'Любое состояние, кроме Alert.',
+      x => x !== 'A' ? 1 : 0
+    )
+  ],
+
+  meows:[
+    numeric(
+      'temp',
+      'Температура',
+      '≤35 или ≥38 °C',
+      x => x <= 35 || x >= 38 ? 1 : 0
+    ),
+
+    numeric(
+      'sbp',
+      'САД',
+      '<90 или ≥140 мм рт. ст.',
+      x => x < 90 || x >= 140 ? 1 : 0
+    ),
+
+    numeric(
+      'dbp',
+      'ДАД',
+      '≥90 мм рт. ст.',
+      x => x >= 90 ? 1 : 0
+    ),
+
+    numeric(
+      'hr',
+      'ЧСС',
+      '<60 или ≥111/мин',
+      x => x < 60 || x >= 111 ? 1 : 0
+    ),
+
+    numeric(
+      'rr',
+      'ЧДД',
+      '<10 или ≥18/мин',
+      x => x < 10 || x >= 18 ? 1 : 0
+    ),
+
+    numeric(
+      'spo2',
+      'SpO₂',
+      '<95%',
+      x => x < 95 ? 1 : 0
+    ),
+
+    numeric(
+      'mental',
+      'Сознание',
+      'AVPU: A — 0; V/P/U — 1.',
+      x => x === 'A'
+        ? 0
+        : ['V','P','U'].includes(x)
+          ? 1
+          : null
+    )
+  ],
+
+  sos:[
+    numeric(
+      'temp',
+      'Температура',
+      '4: <30 или >40,9; 3: 30–31,9 или 39–40,9; 2: 32–33,9; 1: 34–35,9 или 38,5–38,9; 0: 36–38,4 °C.',
+      x => x < 30 || x > 40.9
+        ? 4
+        : x < 32 || x >= 39
+          ? 3
+          : x < 34
+            ? 2
+            : x < 36 || x >= 38.5
+              ? 1
+              : 0
+    ),
+
+    numeric(
+      'sbp',
+      'САД',
+      '4: <70; 2: 70–90; 0: >90 мм рт. ст.',
+      x => x < 70 ? 4 : x <= 90 ? 2 : 0
+    ),
+
+    numeric(
+      'hr',
+      'ЧСС',
+      '4: ≥180; 3: 150–179; 2: 130–149; 1: 120–129; 0: ≤119/мин.',
+      x => x >= 180
+        ? 4
+        : x >= 150
+          ? 3
+          : x >= 130
+            ? 2
+            : x >= 120
+              ? 1
+              : 0
+    ),
+
+    numeric(
+      'rr',
+      'ЧДД',
+      '4: ≤5 или ≥50; 3: 35–49; 2: 6–9; 1: 10–11 или 25–34; 0: 12–24/мин.',
+      x => x <= 5 || x >= 50
+        ? 4
+        : x >= 35
+          ? 3
+          : x <= 9
+            ? 2
+            : x <= 11 || x >= 25
+              ? 1
+              : 0
+    ),
+
+    numeric(
+      'spo2',
+      'SpO₂',
+      '4: <85; 3: 85–89; 1: 90–91; 0: ≥92%.',
+      x => x < 85 ? 4 : x < 90 ? 3 : x < 92 ? 1 : 0
+    ),
+
+    numeric(
+      'wbc',
+      'Лейкоциты',
+      '4: <1 или >39,9; 2: 1–2,9 или 25–39,9; 1: 3–5,6 или 17–24,9; 0: 5,7–16,9 ×10⁹/л.',
+      x => x < 1 || x > 39.9
+        ? 4
+        : x < 3 || x >= 25
+          ? 2
+          : x < 5.7 || x >= 17
+            ? 1
+            : 0
+    ),
+
+    numeric(
+      'bands',
+      'Bands',
+      '2: ≥10%; 0: <10%.',
+      x => x >= 10 ? 2 : 0
+    ),
+
+    numeric(
+      'lactate',
+      'Лактат',
+      '2: ≥4 ммоль/л; 0: <4.',
+      x => x >= 4 ? 2 : 0
+    )
+  ],
+
+  crt:[
+    numeric(
+      'crt',
+      'ВКН',
+      '>3,5 с',
+      x => x > 3.5 ? 1 : 0
+    )
+  ]
+};
+
+function assess(id, v) {
+  const rows = R[id].map(r => ({
+    ...r,
+    points:r.evaluate(v)
+  }));
+
+  const known = rows.filter(r => r.points !== null);
+
+  const score = known.reduce(
+    (sum, r) => sum + r.points,
+    0
+  );
+
+  const full = known.length === rows.length;
+  const empty = known.length === 0;
+  const warnings = [];
+
+  let positive = false;
+  let level = '';
+  let risk = '';
+  let text = '';
+  let display = String(score);
+
+  const observed = full
+    ? 'Выполнено'
+    : 'По введённым данным выполнено';
+
+  if (id === 'meows') {
+    positive = score >= 2;
+    level = positive ? 'high' : full ? 'low' : '';
+    display = `${score}/7`;
+
+    risk = positive
+      ? 'Порог ≥2 достигнут'
+      : full
+        ? 'Порог ≥2 не достигнут'
+        : 'Недостаточно данных';
+
+    text = `${observed} ${score} из 7 критериев.`;
+  }
+
+  else if (id === 'emip') {
+    positive = score >= 1;
+    level = positive ? 'medium' : full ? 'low' : '';
+    display = `${score}/4`;
+
+    risk = positive
+      ? 'Порог ≥1 достигнут'
+      : full
+        ? 'Порог ≥1 не достигнут'
+        : 'Недостаточно данных';
+
+    text = `${observed} ${score} из 4 критериев.`;
+
+    if (positive) {
+      text += ' Возможная инфекция — требуется врачебная оценка: поиск очага и признаков органной дисфункции.';
+    }
+  }
+
+  else if (id === 'sirs') {
+    const thresholdReached = score >= 2;
+    positive = thresholdReached && v.infection === 'yes';
+
+    text = `${observed} ${score} из 4 критериев.`;
+
+    if (v.infection === 'yes') {
+      level = positive ? 'high' : full ? 'low' : '';
+
+      risk = positive
+        ? 'Скрининг положительный'
+        : full
+          ? 'Порог ≥2 не достигнут'
+          : 'Недостаточно данных';
+
+      if (positive) {
+        text += ' Требуется оценка органной дисфункции.';
+      }
+    }
+
+    else if (v.infection === 'no') {
+      risk = 'Инфекция не отмечена';
+
+      text += thresholdReached
+        ? ' Числовой порог ≥2 достигнут; для положительного скрининга CMQCC необходимо подозрение на инфекцию.'
+        : ' Скрининг CMQCC применяется при подозрении на инфекцию.';
+    }
+
+    else {
+      risk = 'Не указан инфекционный контекст';
+
+      if (thresholdReached) {
+        text += ' Числовой порог ≥2 достигнут.';
+      }
+
+      warnings.push(
+        'Укажите наличие подозреваемой или подтверждённой инфекции.'
+      );
+    }
+  }
+
+  else if (id === 'omqsofa') {
+    positive = score >= 2;
+    level = positive ? 'high' : full ? 'low' : '';
+
+    risk = positive
+      ? 'Порог ≥2 достигнут'
+      : full
+        ? 'Порог ≥2 не достигнут'
+        : 'Недостаточно данных';
+
+    text = `${observed} ${score} из 3 критериев.`;
+
+    if (positive) {
+      text += ' При подозрении на инфекцию требуется оценка возможного сепсиса.';
+    }
+
+    if (v.sbp === 90) {
+      const alternative = `${full ? '' : '≥'}${score + 1}`;
+
+      warnings.push(
+        'САД 90 мм рт. ст.: по таблице 2.1 — 0 баллов за САД; ' +
+        `по тексту руководства — 1. Альтернативная сумма: ${alternative}.`
+      );
+    }
+  }
+
+  else if (id === 'sos') {
+    positive = score >= 6;
+    level = positive ? 'high' : full ? 'low' : '';
+
+    risk = positive
+      ? 'Порог SOS ≥6 достигнут'
+      : full
+        ? 'Порог SOS ≥6 не достигнут'
+        : 'Недостаточно данных';
+
+    text = positive
+      ? 'Повышенный риск неблагоприятного течения при инфекции.'
+      : full
+        ? 'Сумма ниже порога 6 баллов.'
+        : 'Для окончательной суммы заполните недостающие показатели.';
+  }
+
+  else {
+    positive = score === 1;
+    level = positive ? 'high' : full ? 'low' : '';
+    display = v.crt === null ? '—' : `${fmt(v.crt)} с`;
+
+    risk = positive
+      ? 'ВКН увеличено'
+      : full
+        ? 'ВКН не увеличено'
+        : 'Недостаточно данных';
+
+    text = positive
+      ? 'Время капиллярного наполнения >3,5 с.'
+      : full
+        ? 'Время капиллярного наполнения ≤3,5 с.'
+        : '';
+  }
+
+  if (!full && !empty) {
+    const missing = rows
+      .filter(r => r.points === null)
+      .map(r => r.label);
+
+    warnings.unshift(`Не оценено: ${missing.join(', ')}.`);
+
+    if (id !== 'crt') {
+      display = `≥${display}`;
+    }
+  }
+
+  if (empty) {
+    display = '—';
+    risk = 'Не рассчитано';
+    level = '';
+    text = 'Введите необходимые параметры.';
+    warnings.length = 0;
+  }
+
+  return {
+    rows,
+    known:known.length,
+    total:rows.length,
+    level,
+    risk,
+    text,
+    display,
+    warnings
+  };
+}
+
+const $ = id => document.getElementById(id);
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+
+  return n;
+}
+
+function build() {
+  for (const p of P) {
+    if (p.section) {
+      $('inputFields').append(
+        el('h3', 'section-title', p.section)
+      );
+    }
+
+    const field = el('div', 'field');
+    field.id = 'field-' + p.id;
+
+    const label = el('label', '', p.label);
+    label.htmlFor = p.id;
+    field.append(label);
+
+    const control = el('div', 'control');
+    let input;
+
+    if (p.opts) {
+      input = document.createElement('select');
+      input.add(new Option('Не указано', ''));
+
+      for (const [value, text] of p.opts) {
+        input.add(new Option(text, value));
+      }
+    }
+
+    else {
+      input = document.createElement('input');
+      input.type = 'number';
+      input.min = p.min;
+      input.max = p.max;
+      input.step = p.step || 1;
+      input.placeholder = '—';
+      input.inputMode = p.step ? 'decimal' : 'numeric';
+    }
+
+    input.id = p.id;
+
+    input.setAttribute(
+      'aria-describedby',
+      `hint-${p.id} error-${p.id}`
+    );
+
+    control.append(input);
+
+    if (p.unit) {
+      control.append(el('span', 'unit', p.unit));
+    }
+
+    field.append(control);
+
+    const hint = el('div', 'hint', p.hint || '');
+    hint.id = 'hint-' + p.id;
+    field.append(hint);
+
+    const error = el('div', 'error');
+    error.id = 'error-' + p.id;
+    field.append(error);
+
+    $('inputFields').append(field);
+  }
+
+  for (const [id, source] of Object.entries(sources)) {
+    const card = el('article', 'card');
+    card.id = 'card-' + id;
+
+    card.innerHTML = `
+      <div class="card-top">
+        <div>
+          <h3>${source.name}</h3>
+        </div>
+
+        <div>
+          <div class="score" id="score-${id}"></div>
+          <div class="count" id="count-${id}"></div>
+        </div>
+      </div>
+
+      <div class="badge" id="risk-${id}"></div>
+      <p class="interpretation" id="text-${id}"></p>
+      <div id="extra-${id}"></div>
+    `;
+
+    $('scaleCards').append(card);
+
+    const item = el('li');
+
+    item.append(
+      el('span', 'source-label', source.name)
+    );
+
+    const description = el('div');
+    const link = el('a', '', source.ref);
+
+    link.href = source.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+
+    description.append(link);
+
+    if (id === 'meows') {
+      description.append(
+        el(
+          'div',
+          'source-extra',
+          'MEOWS-F: таблица S6 приложения (mmc1.docx), столбец MEOWS F; порог ≥2 критериев.'
+        )
+      );
+    }
+
+    if (id === 'emip') {
+      description.append(
+        el(
+          'div',
+          'source-extra',
+          'Порог ≥1 критерия: Chimwaza Y. et al. eClinicalMedicine. 2025;79:102981 (GLOSS). DOI: 10.1016/j.eclinm.2024.102981.'
+        )
+      );
+    }
+
+    if (id === 'sos') {
+      description.append(
+        el(
+          'div',
+          'source-extra',
+          'Дополнительный источник таблицы: Greer et al. Maternal sepsis: an update. DOI: 10.1111/tog.12623.'
+        )
+      );
+    }
+
+    item.append(description);
+    $('sourcesList').append(item);
+  }
+
+  $('form').addEventListener('input', update);
+  $('form').addEventListener('change', update);
+
+  $('form').addEventListener(
+    'reset',
+    () => setTimeout(update, 0)
+  );
+
+  $('form').addEventListener(
+    'submit',
+    event => event.preventDefault()
+  );
+
+  $('print').addEventListener(
+    'click',
+    () => window.print()
+  );
+
+  $('testStatus').textContent = 'Версия 31.10.2026.';
+
+  update();
+}
+
+function read() {
+  const v = {};
+  let invalid = 0;
+
+  for (const p of P) {
+    const input = $(p.id);
+    let bad = false;
+
+    if (p.opts) {
+      v[p.id] = input.value || null;
+    }
+
+    else {
+      const number = input.valueAsNumber;
+
+      bad = input.validity.badInput || (
+        input.value !== '' && (
+          !Number.isFinite(number) ||
+          !input.validity.valid
+        )
+      );
+
+      v[p.id] = bad || input.value === ''
+        ? null
+        : number;
+    }
+
+    input.setAttribute('aria-invalid', String(bad));
+
+    $('field-' + p.id).classList.toggle('invalid', bad);
+
+    $('error-' + p.id).textContent = bad
+      ? `Допустимо ${p.min}–${p.max}, шаг ${p.step || 1}.`
+      : '';
+
+    if (bad) invalid++;
+  }
+
+  return {v, invalid};
+}
+
+function update() {
+  const {v, invalid} = read();
+
+  const filled = Object.values(v)
+    .filter(value => value !== null)
+    .length;
+
+  $('progress').max = P.length;
+  $('progress').value = filled;
+
+  $('progressText').textContent =
+    `Заполнено ${filled} из ${P.length}`;
+
+  for (const id of Object.keys(sources)) {
+    const result = assess(id, v);
+
+    $('card-' + id).dataset.level = result.level;
+    $('score-' + id).textContent = result.display;
+
+    $('count-' + id).textContent =
+      `Оценено: ${result.known}/${result.total}`;
+
+    $('risk-' + id).className = 'badge ' + result.level;
+    $('risk-' + id).textContent = result.risk;
+    $('text-' + id).textContent = result.text;
+
+    const extra = $('extra-' + id);
+    extra.replaceChildren();
+
+    const active = result.rows.filter(
+      row => row.points > 0
+    );
+
+    if (active.length) {
+      const list = el('ul', 'triggers');
+
+      for (const row of active) {
+        const text = id === 'crt'
+          ? `${row.label}: >3,5 с`
+          : id === 'emip'
+            ? `${row.label} ${row.rule}`
+            : `${row.label}: +${row.points}`;
+
+        list.append(el('li', '', text));
+      }
+
+      extra.append(list);
+    }
+
+    for (const warning of result.warnings) {
+      extra.append(el('p', 'partial', warning));
+    }
+  }
+
+  const messages = [];
+
+  if (invalid) {
+    messages.push(
+      `Исправьте недопустимые значения: ${invalid}. ` +
+      'Эти поля не учтены в расчётах.'
+    );
+  }
+
+  messages.push(
+    filled
+      ? 'Результаты обновлены.'
+      : 'Введите параметры для начала расчёта.'
+  );
+
+  if (v.sbp !== null && v.dbp !== null) {
+    if (v.dbp >= v.sbp) {
+      messages.push(
+        'Проверьте АД: диастолическое давление должно быть ниже систолического.'
+      );
+    }
+
+    else if (v.infection === 'yes') {
+      const map = (v.sbp + 2 * v.dbp) / 3;
+
+      if (map < 65) {
+        messages.push(
+          `Расчётное среднее АД — ${fmt(Number(map.toFixed(1)))} мм рт. ст. ` +
+          'Значение <65 мм рт. ст. требует оценки независимо от числа критериев mSIRS.'
+        );
+      }
+    }
+  }
+
+  $('summary').textContent = messages.join(' ');
+}
+
+build();
+</script>
+
+</body>
+</html>

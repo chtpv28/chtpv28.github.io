@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Послеродовое кровотечение | Протокол массивной трансфузии · версия 2.6</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: #f0f4f8;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 20px;
+            color: #1e2a3e;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.25rem;
+            color: #0b3b5f;
+        }
+
+        .sub {
+            color: #2c5282;
+            border-left: 4px solid #e53e3e;
+            padding-left: 16px;
+            margin-bottom: 24px;
+            font-weight: 500;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 24px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            padding: 1.5rem;
+            transition: all 0.2s;
+            border: 1px solid #e2edf2;
+        }
+
+        .card h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #1e4a76;
+            border-left: 5px solid #e53e3e;
+            padding-left: 12px;
+        }
+
+        label {
+            display: block;
+            font-weight: 500;
+            margin-top: 12px;
+            margin-bottom: 4px;
+            font-size: 0.85rem;
+            color: #2c5282;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 16px;
+            border: 1px solid #cbd5e0;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            background: #fefefe;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #e53e3e;
+            box-shadow: 0 0 0 3px rgba(229,62,62,0.2);
+        }
+
+        .result-box {
+            background: #f8fafc;
+            padding: 14px 16px;
+            border-radius: 20px;
+            margin-top: 16px;
+            border-left: 4px solid #3182ce;
+            font-size: 0.9rem;
+        }
+
+        .badge {
+            background: #e53e3e10;
+            color: #c53030;
+            padding: 4px 10px;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 8px;
+        }
+
+        .badge:empty {
+            display: none;
+        }
+
+        .alert {
+            background: #fff5f0;
+            border-left: 5px solid #e53e3e;
+            padding: 12px;
+            border-radius: 20px;
+            margin-top: 12px;
+        }
+
+        button {
+            background: #2c5282;
+            border: none;
+            color: white;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-weight: 600;
+            margin-top: 16px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #1a3a5f;
+        }
+
+        /* ====== Кнопка сброса ====== */
+        .reset-wrap {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .reset-btn {
+            background: #c53030;
+            padding: 12px 32px;
+            font-size: 1rem;
+        }
+
+        .reset-btn:hover {
+            background: #9b2c2c;
+        }
+
+        .small-text {
+            font-size: 0.75rem;
+            color: #4a5568;
+            margin-top: 8px;
+        }
+
+        .readonly-field {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+        /* ====== Раздел 6: показания к расчёту СЗП ====== */
+        .gate-note {
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-top: 8px;
+            padding: 10px 14px;
+            border-radius: 16px;
+            line-height: 1.5;
+        }
+        .gate-note.locked   { background: #fff5f5; color: #c53030; border-left: 4px solid #c53030; }
+        .gate-note.unlocked { background: #f0fff4; color: #276749; border-left: 4px solid #38a169; }
+
+        /* ====== ШОКОВЫЙ ИНДЕКС: новые стили ====== */
+        .si-block {
+            margin-top: 12px;
+            border-radius: 20px;
+            padding: 14px 16px;
+            border-left: 5px solid #aaa;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .si-block.si-green  { background:#f0fff4; border-color:#38a169; }
+        .si-block.si-yellow { background:#fffff0; border-color:#d69e2e; }
+        .si-block.si-orange { background:#fffaf0; border-color:#dd6b20; }
+        .si-block.si-red    { background:#fff5f5; border-color:#c53030; }
+        .si-block.si-darkred{ background:#ffe5e5; border-color:#742a2a; }
+
+        .si-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+        .si-green  .si-value  { color: #276749; }
+        .si-yellow .si-value  { color: #744210; }
+        .si-orange .si-value  { color: #9c4221; }
+        .si-red    .si-value  { color: #c53030; }
+        .si-darkred .si-value { color: #742a2a; }
+
+        .si-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+        }
+        .si-green  .si-label  { color: #276749; }
+        .si-yellow .si-label  { color: #744210; }
+        .si-orange .si-label  { color: #9c4221; }
+        .si-red    .si-label  { color: #c53030; }
+        .si-darkred .si-label { color: #742a2a; }
+
+        .si-interp {
+            font-size: 0.82rem;
+            margin-top: 6px;
+            color: #2d3748;
+            line-height: 1.5;
+        }
+        .si-range-bar {
+            display: flex;
+            height: 8px;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 10px 0 4px 0;
+            gap: 2px;
+        }
+        .si-range-bar div { flex: 1; border-radius: 4px; }
+        .si-range-bar .r1 { background:#38a169; }
+        .si-range-bar .r2 { background:#d69e2e; }
+        .si-range-bar .r3 { background:#dd6b20; }
+        .si-range-bar .r4 { background:#c53030; }
+        .si-range-bar .r5 { background:#742a2a; }
+        .si-range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.65rem;
+            color: #718096;
+        }
+        /* ====== конец стилей ШИ ====== */
+
+        /* ====== Дополнения версии 2.4 (в стиле исходного оформления) ====== */
+        .time-field {
+            cursor: pointer;
+        }
+
+        .result-box:empty,
+        .rate-line:empty {
+            display: none;
+        }
+
+        .rec-title {
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .rec-line {
+            margin-top: 8px;
+            line-height: 1.5;
+            font-size: 0.9rem;
+        }
+
+        .rec-sub {
+            font-weight: 600;
+            color: #1e4a76;
+            margin-top: 12px;
+        }
+
+        .out-kr {
+            font-size: 0.78rem;
+            color: #4a5568;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed #cbd5e0;
+            line-height: 1.5;
+        }
+
+        .out-kr a,
+        .small-text a {
+            color: #2c5282;
+        }
+
+        .error-box {
+            display: none;
+            margin-bottom: 24px;
+            background: #fff5f5;
+            border-left: 5px solid #c53030;
+            color: #9b2c2c;
+            font-weight: 500;
+        }
+
+        .error-box.shown {
+            display: block;
+        }
+
+        .card-wide {
+            margin-bottom: 30px;
+        }
+
+        .mini-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 0 16px;
+            align-items: end;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            margin-top: 16px;
+        }
+
+        table.stages {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.8rem;
+        }
+
+        table.stages th,
+        table.stages td {
+            border-bottom: 1px solid #e2edf2;
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+            white-space: nowrap;
+        }
+
+        table.stages td.wrap {
+            white-space: normal;
+            min-width: 260px;
+        }
+
+        table.stages th {
+            color: #2c5282;
+            font-weight: 600;
+            background: #f8fafc;
+        }
+
+        /* ====== Окно выбора даты и времени ====== */
+        dialog.picker {
+            border: 1px solid #e2edf2;
+            border-radius: 28px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            width: min(360px, calc(100vw - 24px));
+            margin: auto;
+            color: #1e2a3e;
+        }
+
+        dialog.picker::backdrop {
+            background: rgba(11, 59, 95, 0.35);
+        }
+
+        dialog.picker h3 {
+            font-size: 1.1rem;
+            color: #1e4a76;
+            border-left: 5px solid #e53e3e;
+            padding-left: 12px;
+        }
+
+        .picker-time {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .card {
+                box-shadow: none;
+                break-inside: avoid;
+            }
+            button,
+            .reset-wrap {
+                display: none;
+            }
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding: 12px;
+            }
+            .card {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>🩸 Калькулятор акушерского кровотечения</h1>
+    <div class="sub">Протокол массивной трансфузии (КР 2025) · версия 2.6</div>
+
+    <div class="alert error-box" id="errorBox"></div>
+
+    <div class="grid">
+        <!-- КАРТОЧКА 1: Расчет ОЦК, тяжесть кровопотери -->
+        <div class="card">
+            <h2>📊 1. Расчет ОЦК</h2>
+            <label>Время оценки (пусто — сейчас)</label>
+            <input type="text" id="tAssess" class="time-field" readonly placeholder="сейчас">
+            <label>Начало кровотечения (диагноз)</label>
+            <input type="text" id="tStart" class="time-field" readonly placeholder="выбрать дату и время">
+            <label>Рождение ребёнка</label>
+            <input type="text" id="tBirth" class="time-field" readonly placeholder="выбрать дату и время">
+            <label>Родоразрешение</label>
+            <select id="route">
+                <option value="" selected>Не указано</option>
+                <option value="vag">Роды через естественные родовые пути</option>
+                <option value="cs">Кесарево сечение</option>
+            </select>
+            <label>Вес (кг)</label>
+            <input type="number" id="weight" placeholder="кг" step="1">
+            <label>Рост (см)</label>
+            <input type="number" id="height" placeholder="см" step="1">
+            <div id="bmiResult" class="small-text"></div>
+            <label>Суммарная кровопотеря к моменту оценки (мл)</label>
+            <input type="number" id="bloodLoss" placeholder="мл" step="50">
+            <div class="result-box" id="ebvBlock">
+                ⚡ Расчёт объёма циркулирующей крови (ОЦК): <strong id="ebvValue">--</strong> мл<br>
+                📉 Кровопотеря: <strong id="lossPercent">--</strong> % от ОЦК
+                <div class="rate-line" id="rateLine"></div>
+                <div class="rate-line" id="loss3hLine"></div>
+                <span id="massiveFlag" class="badge"></span>
+            </div>
+            <div class="alert" id="severityAlert">
+                ⚠️ Введите объём кровопотери
+            </div>
+            <div class="small-text">
+                🔍 Критическая (массивная) кровопотеря по КР (Приложение Б1, определения): &gt;1500 мл, &gt;25–30% ОЦК, &gt;150 мл/мин, &gt;50% ОЦК или &gt;2500 мл за 3 часа. Скорость считается автоматически по сохранённым этапам (раздел 9) и по времени начала кровотечения.<br>
+                ⚠️ Коэффициент ОЦК: 95 мл/кг при ИМТ &lt;25; 85 при ИМТ 25–29,9; 75 при ИМТ 30–39,9; 70 при ИМТ ≥40. В КР указан только диапазон 85–100 мл/кг для III триместра; поправка на ожирение — вне КР
+                (<a href="https://pubmed.ncbi.nlm.nih.gov/36167682/" target="_blank" rel="noopener">BJA 2022</a>,
+                <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4589161/" target="_blank" rel="noopener">Vricella 2015</a>).
+            </div>
+        </div>
+
+        <!-- КАРТОЧКА 2: Активация протокола -->
+        <div class="card">
+            <h2>🚨 2. Активация протокола</h2>
+            <label>Систолическое АД (мм рт.ст.)</label>
+            <input type="number" id="sbp" placeholder="мм рт.ст." step="1">
+            <label>Диастолическое АД (мм рт.ст.)</label>
+            <input type="number" id="dbp" placeholder="мм рт.ст." step="1">
+            <label>ЧСС (уд/мин)</label>
+            <input type="number" id="hr" placeholder="уд/мин" step="1">
+
+            <!-- ===== БЛОК ШОКОВОГО ИНДЕКСА ===== -->
+            <div id="siBlock" class="si-block si-green">
+                <div class="si-label" id="siLevel">Шоковый индекс</div>
+                <div class="si-value" id="shockIndex">--</div>
+                <div class="si-range-bar">
+                    <div class="r1"></div>
+                    <div class="r2"></div>
+                    <div class="r3"></div>
+                    <div class="r4"></div>
+                    <div class="r5"></div>
+                </div>
+                <div class="si-range-labels">
+                    <span>≤0,9 норма</span>
+                    <span>0,9</span>
+                    <span>1,1</span>
+                    <span>1,3</span>
+                    <span>≥1,7</span>
+                </div>
+                <div class="si-interp" id="siInterp">Введите ЧСС и АДс</div>
+            </div>
+            <!-- ===== конец блока ===== -->
+
+            <label>Диурез за последний час (мл)</label>
+            <input type="number" id="urine" placeholder="мл/ч" step="5">
+            <label>Кровотечение продолжается?</label>
+            <select id="ongoingBleeding">
+                <option value="" selected>Не оценено</option>
+                <option value="yes">Да</option>
+                <option value="no">Нет</option>
+            </select>
+            <label>Клиника геморрагического шока?</label>
+            <select id="shockSigns">
+                <option value="" selected>Не оценено</option>
+                <option value="yes">Да</option>
+                <option value="no">Нет</option>
+            </select>
+            <label>Отсутствие эффекта от утеротоников/антифибринолитиков?</label>
+            <select id="uterotonicFail">
+                <option value="" selected>Не оценено</option>
+                <option value="yes">Да</option>
+                <option value="no">Нет</option>
+            </select>
+            <label>Протокол массивной трансфузии уже активирован?</label>
+            <select id="pmtActive">
+                <option value="" selected>Не указано</option>
+                <option value="yes">Да</option>
+                <option value="no">Нет</option>
+            </select>
+            <div class="result-box" id="hemoBox"></div>
+            <div class="alert" id="indicationAlert">
+                ⚠️ Введите данные для оценки показаний
+            </div>
+        </div>
+
+        <!-- КАРТОЧКА 3: ИТТ -->
+        <div class="card">
+            <h2>💉 3. Инфузионно-трансфузионная терапия</h2>
+            <label>Объем кровопотери (% от ОЦК)</label>
+            <input type="number" id="lossPercentForTx" step="1" placeholder="авто из раздела 1" readonly class="readonly-field">
+            <label>Гемоглобин (г/л)</label>
+            <input type="number" id="hb" placeholder="г/л" step="1">
+            <label>Гематокрит (%) — для расчёта дозы криопреципитата</label>
+            <input type="number" id="hct" placeholder="%" step="1">
+            <label>Признаки гемической гипоксии (тахикардия, спутанность сознания, одышка)?</label>
+            <select id="hypoxia">
+                <option value="" selected>Не оценено</option>
+                <option value="yes">Да</option>
+                <option value="no">Нет</option>
+            </select>
+            <label>Фибриноген (г/л)</label>
+            <input type="number" id="fibrinogen" placeholder="г/л" step="0.1">
+            <label>Тромбоциты (×10⁹/л)</label>
+            <input type="number" id="platelets" placeholder="×10⁹/л" step="5">
+            <label>ПВ пациента (сек) — протромбиновое время</label>
+            <input type="number" id="ptPatient" placeholder="сек" step="0.5">
+            <label>ПВ норма (сек) — референсное значение</label>
+            <input type="number" id="ptNormal" placeholder="сек" step="0.5">
+            <label>АЧТВ пациента (сек)</label>
+            <input type="number" id="apttPatient" placeholder="сек" step="0.5">
+            <label>АЧТВ норма (сек) — референсное значение</label>
+            <input type="number" id="apttNormal" placeholder="сек" step="0.5">
+            <div class="small-text">
+                Отношение ПВ пациента / ПВ нормы: <strong id="ptRatioPreview">--</strong> <span id="ptRatioFlag"></span><br>
+                Отношение АЧТВ пациента / АЧТВ нормы: <strong id="apttRatioPreview">--</strong> <span id="apttRatioFlag"></span>
+            </div>
+            <label>Прикроватный тест (Ли-Уайт)</label>
+            <select id="leeWhite">
+                <option value="" selected>Не выполнен</option>
+                <option value="normal">Плотный сгусток за 7 мин и быстрее</option>
+                <option value="abnormal">Сгусток позже 7 мин или рыхлый</option>
+            </select>
+            <div class="result-box" id="ittRec">
+                <strong>Рекомендация по компонентам:</strong><br>
+                ➜ <span id="ittText">Введите объём кровопотери в разделе 1</span>
+            </div>
+            <div class="small-text">🎯 Цели при массивном кровотечении (КР, стр. 26): Hb &gt;70 г/л, фибриноген &gt;2 г/л, тромбоциты &gt;50×10⁹/л, ПТВ и АЧТВ не выше 1,5 нормы. Без результатов гемостаза расчёт ведётся по эмпирическому протоколу 1:1:1:1; после ввода результатов — по ним.</div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <!-- ROTEM коррекция -->
+        <div class="card">
+            <h2>🧪 4. ROTEM-коррекция</h2>
+            <label>EXTEM CT (сек) — верхняя граница нормы 70</label>
+            <input type="number" id="extemCT" placeholder="сек" step="1">
+            <label>FIBTEM A5 (мм) — цель ≥12</label>
+            <input type="number" id="fibtemA5" placeholder="мм" step="0.5">
+            <label>EXTEM MCF (мм) — порог 45</label>
+            <input type="number" id="extemMCF" placeholder="мм" step="1">
+            <label>EXTEM ML (%) — лизис, порог 15%</label>
+            <input type="number" id="extemML" placeholder="%" step="1">
+            <div class="result-box" id="rotemResult">
+                🔬 Рекомендации по ROTEM появятся здесь.
+            </div>
+            <div class="small-text">* Пороги и дозы — КР 2025, Приложение А3.3. Дефицит фибриногена сам удлиняет EXTEM CT, поэтому коррекция факторов свёртывания (КПК, СЗП) проводится при FIBTEM A5 ≥12 мм. После коррекции необходим повторный анализ ROTEM.</div>
+        </div>
+
+        <!-- Калькулятор коррекции КПК/СЗП -->
+        <div class="card">
+            <h2>⚙️ 5. Коррекция КПК и СЗП</h2>
+            <div id="pccGateNote" class="gate-note locked"></div>
+            <label>Вес пациента (кг) — автоматически из раздела 1</label>
+            <input type="number" id="cpcWeight" readonly class="readonly-field" placeholder="авто из раздела 1" step="1">
+            <label>Расчётная доза СЗП (мл/кг) — автоматически по показанию</label>
+            <input type="text" id="ffpDosePerKg" readonly class="readonly-field" placeholder="авто по показанию">
+            <label>Введено КПК (МЕ)</label>
+            <input type="number" id="givenPCC" placeholder="МЕ" step="100">
+            <div class="result-box" id="pccCorrection">
+                📦 Исходный объём СЗП: <span id="initialFFP">--</span> мл<br>
+                💊 После введения КПК <span id="pccGivenSpan">--</span> МЕ → остаточная доза СЗП: <strong id="remainingFFP">--</strong> мл
+            </div>
+            <div class="result-box" id="ffpDoseNotes" style="border-left-color:#d69e2e; background:#fffff0;">
+                📌 Уточнения по дозе появятся при наличии показаний.
+            </div>
+            <div class="small-text">
+                📖 КР 2025: при коагулопатии и/или массивной кровопотере — СЗП 15–20 мл/кг (стр. 24); при ПТВ/АЧТВ в 1,5 раза выше нормы на фоне продолжающегося кровотечения — переливание СЗП, может потребоваться более 15 мл/кг (стр. 25); по ROTEM — дозы Приложения А3.3.<br>
+                * КР, стр. 25 и Приложение А3.2: 1 МЕ КПК эквивалентна количеству фактора в 1 мл нормальной плазмы; расчётное количество СЗП уменьшают в соответствии с числом введённых МЕ КПК.
+            </div>
+        </div>
+    </div>
+
+    <div class="grid">
+        <!-- Биологическая проба и экстренные указания -->
+        <div class="card">
+            <h2>📌 6. Биологическая проба & экстренные указания</h2>
+            <div class="result-box">
+                ✔️ <strong>Биологическая проба при экстренной трансфузии — ОБЯЗАТЕЛЬНА</strong> для всех компонентов крови (эритроциты, СЗП, тромбоконцентрат), <u>кроме криопреципитата</u>. Техника: 2 мл/мин первые 15 минут, наблюдение за реципиентом (КР, стр. 23).<br><br>
+                ✔️ При трансфузии нескольких единиц — биопроба перед каждой новой единицей компонента.<br>
+                ✔️ По жизненным показаниям: эритроциты O(I) Rh(-), СЗП IV группы без учёта резус-фактора, криопреципитат и аферезный тромбоконцентрат — без учёта группы и резус-фактора (стр. 24).<br>
+                ✔️ Транексамовая кислота: 15 мг/кг (в среднем 1000 мг) в/в за 10 мин; при продолжающемся кровотечении — до 4000 мг; повтор через 8 ч (стр. 28).<br>
+                ✔️ Кальция хлорид при ионизированном Ca &lt;0,9 ммоль/л на фоне массивной гемотрансфузии — профилактика цитратной интоксикации (стр. 28).<br>
+                ✔️ При геморрагическом шоке индукция — <strong>кетамин</strong> (препарат выбора; пропофол, ингаляционные анестетики, бензодиазепины — не рекомендуются; стр. 32).<br>
+                ✔️ Вазопрессоры — немедленно при декомпенсированном шоке и экстренной операции под общей анестезией; в остальных случаях — если САД &gt;90 и АДср &gt;65 мм рт.ст. не достигнуты после 30–40 мл/кг инфузии за 1 час (стр. 26–27).<br>
+                ✔️ Согревание инфузионных растворов до 35–40°C (стр. 22). Эптаког альфа теряет эффективность при температуре &lt;34°C, pH &lt;7,2, тромбоцитах &lt;50×10⁹/л, фибриногене &lt;0,5 г/л (стр. 28).<br>
+                ✔️ Коагулограмма при продолжающемся кровотечении — не реже 1 раза в 30 минут (стр. 12).
+            </div>
+        </div>
+        <!-- Хирургические этапы напоминание -->
+        <div class="card">
+            <h2>✂️ 7. Хирургический гемостаз (этапы)</h2>
+            <div class="result-box">
+                <strong>I этап:</strong> ручное обследование матки, удаление остатков плаценты и сгустков, массаж/бимануальная компрессия, внутриматочный баллон, ушивание разрывов.<br>
+                <strong>II этап:</strong> компрессионные швы, деваскуляризация матки (перевязка маточных артерий, маточно-яичниковых сосудов), перевязка внутренних подвздошных артерий или эндоваскулярная эмболизация.<br>
+                <strong>III этап:</strong> тотальная гистерэктомия (при неэффективности предыдущих мер).<br>
+                ⚠️ При массивной кровопотере &gt;25–30% ОЦК — решение о хирургическом вмешательстве не позднее 20 минут от диагностики.<br>
+                ⚠️ <strong>Врастание плаценты:</strong> НЕ отделять плаценту при сопротивлении, показана резекция/гистерэктомия.
+            </div>
+        </div>
+        <!-- Гомеостаз -->
+        <div class="card">
+            <h2>🌡️ 8. Гомеостаз</h2>
+            <label>Ионизированный Ca²⁺ (ммоль/л)</label>
+            <input type="number" id="ca" placeholder="ммоль/л" step="0.05">
+            <label>Температура тела (°C)</label>
+            <input type="number" id="temp" placeholder="°C" step="0.1">
+            <label>pH артериальной крови</label>
+            <input type="number" id="ph" placeholder="pH" step="0.01">
+            <label>Лактат артериальной крови (ммоль/л)</label>
+            <input type="number" id="lactate" placeholder="ммоль/л" step="0.1">
+            <div class="result-box" id="homeoResult"></div>
+            <div class="small-text">Пороги КР: Ca²⁺ &lt;0,9 ммоль/л — кальция хлорид; лактат &lt;2 ммоль/л и диурез &gt;30 мл/ч — критерии адекватности инфузии; температура &lt;34°C и pH &lt;7,2 снижают эффективность эптакога альфа. Граница гипотермии 35°C в КР не указана (общепринятое определение).</div>
+        </div>
+    </div>
+
+    <!-- Введённые среды и динамика -->
+    <div class="card card-wide">
+        <h2>📋 9. Введено и динамика этапов</h2>
+        <div class="mini-grid">
+            <div>
+                <label>Кристаллоиды, всего (мл)</label>
+                <input type="number" id="givenCryst" placeholder="мл" step="100">
+            </div>
+            <div>
+                <label>Эритроциты, всего (доз)</label>
+                <input type="number" id="givenRBC" placeholder="доз" step="1">
+            </div>
+            <div>
+                <label>СЗП, всего (мл)</label>
+                <input type="number" id="givenFFP" placeholder="мл" step="50">
+            </div>
+            <div>
+                <label>Криопреципитат, всего (доз)</label>
+                <input type="number" id="givenCryo" placeholder="доз" step="1">
+            </div>
+            <div>
+                <label>Тромбоконцентрат, всего (доз)</label>
+                <input type="number" id="givenPlt" placeholder="доз" step="1">
+            </div>
+            <div>
+                <label>Транексамовая кислота, всего (мг)</label>
+                <input type="number" id="givenTXA" placeholder="мг" step="250">
+            </div>
+        </div>
+        <div class="result-box" id="balanceResult"></div>
+        <div class="btn-row">
+            <button id="saveStageBtn" type="button">💾 Сохранить этап</button>
+            <button id="exportBtn" type="button">📄 Экспорт TXT</button>
+            <button id="printBtn" type="button">🖨️ Печать</button>
+        </div>
+        <div class="small-text">Этап фиксирует время оценки, кровопотерю и все показатели. По разнице кровопотери между этапами считается скорость (мл/мин) и объём за 3 часа. Перед сохранением следующего этапа обновите кровопотерю и показатели. Данные хранятся только на этой странице и удаляются при её закрытии.</div>
+        <div class="table-wrap">
+            <table class="stages" id="stagesTable"></table>
+        </div>
+    </div>
+
+    <!-- Кнопка сброса -->
+    <div class="reset-wrap">
+        <button id="resetBtn" class="reset-btn" type="button">🔄 Сброс значений</button>
+    </div>
+
+    <div class="small-text" style="margin-bottom:24px;">
+        Основа расчётов — клинические рекомендации РФ «Послеродовое кровотечение» (2025); номера страниц соответствуют PDF-версии. Положения, отсутствующие в КР, помечены «вне КР» и снабжены ссылкой на источник. Калькулятор не заменяет локальный протокол учреждения, пробы на совместимость и биологическую пробу.
+    </div>
+</div>
+
+<!-- Окно выбора даты и времени: закрывается автоматически после выбора минут -->
+<dialog class="picker" id="picker">
+    <h3 id="pickerCaption">Дата и время</h3>
+    <label>Дата</label>
+    <input type="date" id="pickerDate">
+    <label>Часы и минуты</label>
+    <div class="picker-time">
+        <select id="pickerHours"></select>
+        <span>:</span>
+        <select id="pickerMinutes"></select>
+    </div>
+    <div class="small-text">Окно закроется сразу после выбора минут.</div>
+    <div class="btn-row">
+        <button id="pickerNow" type="button">Сейчас</button>
+        <button id="pickerClear" type="button">Очистить</button>
+        <button id="pickerCancel" type="button">Отмена</button>
+    </div>
+</dialog>
+
+<script>
+    // ============================================================
+    // Калькулятор акушерского кровотечения, версия 2.4
+    // Основа: КР РФ «Послеродовое кровотечение» (2025).
+    // Номера страниц в тексте — страницы PDF-версии КР.
+    // ============================================================
+
+    const VERSION = '2.6';
+    const $ = (id) => document.getElementById(id);
+    const has = (n) => Number.isFinite(n);
+
+    // ---------- Пороги КР (в одном месте) ----------
+    const KR = {
+        lossMassiveMl: 1500,        // определения, Б1
+        lossPctMassive: 25,         // >25–30% ОЦК (Б1)
+        rateMassive: 150,           // мл/мин (Б1)
+        loss3hMl: 2500,             // определения
+        loss3hPct: 50,              // % ОЦК за 3 ч (Б1)
+        orderComponentsMl: 1000,    // Б2, Б5: продолжающееся кровотечение ≥1000 мл
+        vaginalLimit: 500,          // патологическая: >500 мл при родах
+        cesareanLimit: 1000,        // патологическая: >1000 мл при КС
+        hbTransfusion: 70,          // стр. 23, Б2, Б5
+        fibrinogen: 2,              // стр. 25
+        plateletsAny: 50,           // стр. 26
+        plateletsBleeding: 80,      // стр. 26
+        coagRatio: 1.5,             // стр. 25
+        calcium: 0.9,               // стр. 28
+        sbpTarget: 90,              // стр. 27
+        mapTarget: 65,              // стр. 27
+        txaMaxMg: 4000,             // стр. 28
+        rbcDeadlineMin: 40          // стр. 23–24
+    };
+
+    // Ссылки на зарубежные источники (положения, которых нет в КР)
+    const LINKS = {
+        bsh: '<a href="https://onlinelibrary.wiley.com/doi/10.1111/bjh.18275" target="_blank" rel="noopener">BSH 2022</a>',
+        aoa: '<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC11885198/" target="_blank" rel="noopener">Association of Anaesthetists 2025</a>',
+        rcog: '<a href="https://obgyn.onlinelibrary.wiley.com/doi/full/10.1111/1471-0528.14178" target="_blank" rel="noopener">RCOG GTG 52</a>',
+        isth: '<a href="https://onlinelibrary.wiley.com/doi/full/10.1111/jth.13174" target="_blank" rel="noopener">ISTH 2016</a>',
+        nejm: '<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10181876/" target="_blank" rel="noopener">обзор NEJM</a>'
+    };
+
+    // ---------- Состояние ----------
+    const timeValues = { tAssess: null, tStart: null, tBirth: null };   // миллисекунды
+    let stages = [];            // сохранённые этапы
+    let lastResult = null;      // последний расчёт (для сохранения этапа и экспорта)
+
+    // ---------- Форматирование ----------
+    function fmt(n, digits = 0) {
+        if (!has(n)) return '--';
+        return n.toLocaleString('ru-RU', { maximumFractionDigits: digits });
+    }
+    function range(lo, hi, digits = 0) {
+        return fmt(lo, digits) + '–' + fmt(hi, digits);
+    }
+    function pad(n) {
+        return String(n).padStart(2, '0');
+    }
+    function fmtDateTime(ms) {
+        const d = new Date(ms);
+        return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+    function fmtClock(ms) {
+        const d = new Date(ms);
+        return pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+    function num(id) {
+        const raw = $(id).value.trim();
+        if (raw === '') return NaN;
+        return parseFloat(raw.replace(',', '.'));
+    }
+    function line(text) {
+        return '<div class="rec-line">➜ ' + text + '</div>';
+    }
+    function sub(text) {
+        return '<div class="rec-sub">' + text + '</div>';
+    }
+    function outKr(text) {
+        return '<div class="out-kr">Вне КР: ' + text + '</div>';
+    }
+
+    // ---------- ОЦК ----------
+    // 95 / 85 / 75 / 70 мл/кг по ИМТ. В КР — только диапазон 85–100 мл/кг (стр. 16);
+    // поправка на ожирение — вне КР (BJA 2022; Vricella 2015).
+    function getBloodVolumeCoeff(bmi) {
+        if (bmi < 25) return 95;
+        if (bmi < 30) return 85;
+        if (bmi < 40) return 75;
+        return 70;
+    }
+
+    // ---------- Чтение полей ----------
+    function readInputs() {
+        return {
+            T: timeValues.tAssess !== null ? timeValues.tAssess : Date.now(),
+            tStart: timeValues.tStart,
+            tBirth: timeValues.tBirth,
+            route: $('route').value,
+            w: num('weight'), h: num('height'), loss: num('bloodLoss'),
+            sbp: num('sbp'), dbp: num('dbp'), hr: num('hr'), urine: num('urine'),
+            ongoing: $('ongoingBleeding').value,
+            shock: $('shockSigns').value,
+            fail: $('uterotonicFail').value,
+            pmt: $('pmtActive').value,
+            hb: num('hb'), hct: num('hct'), hypoxia: $('hypoxia').value,
+            fib: num('fibrinogen'), plt: num('platelets'),
+            pt: num('ptPatient'), ptN: num('ptNormal'),
+            aptt: num('apttPatient'), apttN: num('apttNormal'),
+            leeWhite: $('leeWhite').value,
+            ct: num('extemCT'), a5: num('fibtemA5'), mcf: num('extemMCF'), ml: num('extemML'),
+            pcc: num('givenPCC'),
+            ca: num('ca'), temp: num('temp'), ph: num('ph'), lac: num('lactate'),
+            cryst: num('givenCryst'), rbc: num('givenRBC'), ffp: num('givenFFP'),
+            cryo: num('givenCryo'), pltGiven: num('givenPlt'), txa: num('givenTXA')
+        };
+    }
+
+    // ---------- Проверка ввода ----------
+    const LIMITS = [
+        ['w', 'Вес', 30, 250], ['h', 'Рост', 120, 220], ['loss', 'Кровопотеря', 0, 20000],
+        ['sbp', 'Систолическое АД', 30, 300], ['dbp', 'Диастолическое АД', 10, 200],
+        ['hr', 'ЧСС', 20, 250], ['urine', 'Диурез', 0, 2000],
+        ['hb', 'Гемоглобин', 10, 200], ['hct', 'Гематокрит', 5, 60],
+        ['fib', 'Фибриноген', 0, 15], ['plt', 'Тромбоциты', 0, 1500],
+        ['pt', 'ПВ пациента', 5, 200], ['ptN', 'ПВ норма', 8, 20],
+        ['aptt', 'АЧТВ пациента', 10, 300], ['apttN', 'АЧТВ норма', 15, 50],
+        ['ct', 'EXTEM CT', 20, 2000], ['a5', 'FIBTEM A5', 0, 40],
+        ['mcf', 'EXTEM MCF', 0, 90], ['ml', 'EXTEM ML', 0, 100],
+        ['pcc', 'КПК', 0, 10000], ['ca', 'Ca²⁺', 0.2, 2.5], ['temp', 'Температура', 25, 43],
+        ['ph', 'pH', 6.5, 7.8], ['lac', 'Лактат', 0, 30],
+        ['cryst', 'Кристаллоиды', 0, 30000], ['rbc', 'Эритроциты', 0, 100],
+        ['ffp', 'СЗП', 0, 30000], ['cryo', 'Криопреципитат', 0, 200],
+        ['pltGiven', 'Тромбоконцентрат', 0, 100], ['txa', 'Транексамовая кислота', 0, 4000]
+    ];
+
+    function validate(x) {
+        const errors = [];
+        for (const [key, name, lo, hi] of LIMITS) {
+            if (has(x[key]) && (x[key] < lo || x[key] > hi)) {
+                errors.push(name + ': значение вне допустимого диапазона (' + fmt(lo, 1) + '–' + fmt(hi, 1) + ')');
+            }
+        }
+        if (has(x.sbp) && has(x.dbp) && x.dbp >= x.sbp) errors.push('Диастолическое АД не может быть равно систолическому или выше него');
+        if (x.tStart !== null && x.tStart > x.T) errors.push('Начало кровотечения позже времени оценки');
+        if (x.tBirth !== null && x.tBirth > x.T) errors.push('Рождение ребёнка позже времени оценки');
+        const prev = previousStage(x.T);
+        if (prev && has(x.loss) && has(prev.loss) && x.loss < prev.loss) {
+            errors.push('Суммарная кровопотеря (' + fmt(x.loss) + ' мл) меньше, чем на этапе ' + fmtClock(prev.T) + ' (' + fmt(prev.loss) + ' мл)');
+        }
+        return errors;
+    }
+
+    // Предыдущий этап: последний сохранённый этап, который раньше текущей оценки хотя бы на минуту
+    function previousStage(T) {
+        for (let i = stages.length - 1; i >= 0; i--) {
+            if (stages[i].T <= T - 60000) return stages[i];
+        }
+        return null;
+    }
+
+    // ---------- Расчёт ----------
+    function compute(x) {
+        const r = {};
+
+        // ОЦК и процент кровопотери
+        r.bmi = has(x.w) && has(x.h) ? x.w / Math.pow(x.h / 100, 2) : NaN;
+        r.coeff = has(r.bmi) ? getBloodVolumeCoeff(r.bmi) : NaN;
+        r.ebv = has(r.coeff) ? x.w * r.coeff : NaN;
+        r.pct = has(x.loss) && has(r.ebv) ? (x.loss / r.ebv) * 100 : NaN;
+
+        // Скорость кровопотери
+        r.prev = previousStage(x.T);
+        r.rate = NaN;
+        if (r.prev && has(x.loss) && has(r.prev.loss) && x.loss > r.prev.loss) {
+            r.rateDv = x.loss - r.prev.loss;
+            r.rateDt = (x.T - r.prev.T) / 60000;
+            r.rate = r.rateDv / r.rateDt;
+        }
+        r.sinceStart = x.tStart !== null ? (x.T - x.tStart) / 60000 : NaN;
+        r.avgRate = has(x.loss) && has(r.sinceStart) && r.sinceStart >= 1 ? x.loss / r.sinceStart : NaN;
+        r.rateEver = stages.some((s) => s.rateOver);
+
+        // Кровопотеря за последние 3 часа
+        r.loss3h = NaN;
+        r.loss3hLowerBound = false;
+        if (has(x.loss)) {
+            if (has(r.sinceStart) && r.sinceStart >= 0 && r.sinceStart <= 180) {
+                r.loss3h = x.loss;
+            } else {
+                const inWindow = stages.filter((s) => s.T >= x.T - 180 * 60000 && s.T <= x.T - 60000 && has(s.loss) && s.loss <= x.loss);
+                if (inWindow.length) {
+                    r.loss3h = x.loss - inWindow[0].loss;
+                    r.loss3hLowerBound = true;
+                }
+            }
+        }
+
+        // Критерии критической (массивной) кровопотери — Б1 и определения КР
+        r.criteria = [];
+        if (x.loss > KR.lossMassiveMl) r.criteria.push('кровопотеря ' + fmt(x.loss) + ' мл (>1500 мл)');
+        if (r.pct > KR.lossPctMassive) r.criteria.push(fmt(r.pct, 1) + '% ОЦК (>25–30% ОЦК)');
+        if (r.rate > KR.rateMassive) r.criteria.push('скорость ' + fmt(r.rate) + ' мл/мин (>150 мл/мин)');
+        else if (r.avgRate > KR.rateMassive) r.criteria.push('средняя скорость с начала ' + fmt(r.avgRate) + ' мл/мин (>150 мл/мин)');
+        else if (r.rateEver) r.criteria.push('на предыдущем этапе зафиксирована скорость >150 мл/мин');
+        if (r.loss3h > KR.loss3hMl) r.criteria.push(fmt(r.loss3h) + ' мл за 3 часа (>2500 мл)');
+        else if (has(r.ebv) && r.loss3h > r.ebv * KR.loss3hPct / 100) r.criteria.push(fmt(r.loss3h / r.ebv * 100) + '% ОЦК за 3 часа (>50% ОЦК)');
+        r.massive = r.criteria.length > 0;
+
+        // Категория кровопотери (Б1, Б3)
+        r.category = null;
+        if (has(x.loss)) {
+            if (r.massive) r.category = 'critical';
+            else if (x.route === 'vag') r.category = x.loss > KR.vaginalLimit ? 'pathological' : 'physiological';
+            else if (x.route === 'cs') r.category = x.loss > KR.cesareanLimit ? 'pathological' : 'physiological';
+            else if (x.loss <= KR.vaginalLimit) r.category = 'physiological';
+            else if (x.loss > KR.cesareanLimit) r.category = 'pathological';
+            else r.category = 'routeNeeded';
+        }
+
+        // Гемодинамика
+        r.si = has(x.hr) && has(x.sbp) && x.sbp > 0 ? x.hr / x.sbp : NaN;
+        r.map = has(x.sbp) && has(x.dbp) ? (x.sbp + 2 * x.dbp) / 3 : NaN;
+        r.hypotension = x.sbp <= KR.sbpTarget || r.map <= KR.mapTarget;   // цели КР: САД выше 90 и АДср выше 65 (стр. 27)
+
+        // Противоречие между ответами и введённым АД (правило версии 2.5):
+        // пока целевое АД не достигнуто (САД >90 и АДср >65, стр. 27), ответы «кровотечение остановлено»
+        // и «клиники шока нет» не принимаются — расчёт ведётся как при продолжающемся кровотечении и шоке.
+        x.ongoingRaw = x.ongoing;
+        x.shockRaw = x.shock;
+        r.conflictStopped = r.hypotension && x.ongoing === 'no';
+        r.conflictShock = r.hypotension && x.shock === 'no';
+        r.conflict = r.conflictStopped || r.conflictShock;
+        r.bpText = 'САД ' + fmt(x.sbp) + (has(r.map) ? ', АДср ' + fmt(r.map) : '') + ' мм рт.ст.';
+        if (r.conflictStopped) x.ongoing = 'yes';
+        if (r.conflictShock) x.shock = 'yes';
+        r.conflictNote = '';
+        if (r.conflict) {
+            const said = [];
+            if (r.conflictStopped) said.push('«кровотечение остановлено»');
+            if (r.conflictShock) said.push('«клиники шока нет»');
+            const as = r.conflictStopped && r.conflictShock ? 'продолжающемся кровотечении с клиникой шока'
+                : r.conflictStopped ? 'продолжающемся кровотечении' : 'клинике шока';
+            r.conflictNote = '<strong>Противоречие в данных:</strong> отмечено ' + said.join(' и ')
+                + ', но целевое АД не достигнуто — ' + r.bpText + ' при целях САД &gt;90 и АДср &gt;65 (стр. 27). '
+                + '<strong>Расчёт ведётся как при ' + as + '.</strong>';
+        }
+        r.crystPerKg = has(x.cryst) && has(x.w) ? x.cryst / x.w : NaN;
+
+        // Гемостаз
+        r.ptRatio = has(x.pt) && has(x.ptN) && x.ptN > 0 ? x.pt / x.ptN : NaN;
+        r.apttRatio = has(x.aptt) && has(x.apttN) && x.apttN > 0 ? x.aptt / x.apttN : NaN;
+        r.coagKnown = has(r.ptRatio) || has(r.apttRatio);
+        r.coagHigh = r.ptRatio >= KR.coagRatio || r.apttRatio >= KR.coagRatio;
+        r.rotemAny = [x.ct, x.a5, x.mcf, x.ml].some(has);
+        r.hemoLabs = has(x.fib) || has(x.plt) || r.coagKnown || r.rotemAny;
+
+        r.ongoing = x.ongoing === 'yes';
+        r.stopped = x.ongoing === 'no';
+        r.pmtIndicated = r.massive && r.ongoing;
+        r.pmtMode = r.pmtIndicated ? (r.hemoLabs ? 'controlled' : 'empirical') : null;
+
+        // Срок начала трансфузии эритроцитов: не позже 40 мин от диагноза кровотечения
+        r.rbcDeadline = x.tStart !== null ? x.tStart + KR.rbcDeadlineMin * 60000 : null;
+
+        // Показание к СЗП и диапазон дозы (мл/кг)
+        r.ffp = null;
+        const ctActionable = !(x.a5 < 12);          // при A5 <12 мм сначала корригируют фибриноген (А3.3)
+        if (r.ongoing) {
+            if (x.ct > 100 && ctActionable) r.ffp = { lo: 20, hi: 30, pccLo: 20, pccHi: 20, reason: 'EXTEM CT >100 с — выраженное снижение факторов свёртывания (А3.3)' };
+            else if (x.ct > 80 && ctActionable) r.ffp = { lo: 12, hi: 15, pccLo: 10, pccHi: 15, reason: 'EXTEM CT >80 с — снижение факторов свёртывания (А3.3)' };
+            else if (r.coagHigh) r.ffp = { lo: 15, hi: 20, reason: 'ПТВ/АЧТВ ≥1,5 нормы на фоне продолжающегося кровотечения (стр. 25)' };
+            else if (r.massive && !r.coagKnown && !has(x.ct)) r.ffp = { lo: 15, hi: 20, reason: 'массивная кровопотеря при продолжающемся кровотечении, результатов коагулограммы нет (стр. 24, Б2)' };
+        }
+        return r;
+    }
+
+    // ============================================================
+    // ГРУППА 1. Тяжесть кровопотери и операционная (раздел 1)
+    // ============================================================
+    function renderSeverity(x, r) {
+        const box = $('severityAlert');
+        if (!has(x.loss)) {
+            box.innerHTML = '⚠️ Введите объём кровопотери';
+            box.style.background = '#fff5f0';
+            return '';
+        }
+        let title = '';
+        let bg = '#fff5f0';
+        const lines = [];
+
+        if (r.category === 'critical') {
+            title = '🔴 КРИТИЧЕСКАЯ (МАССИВНАЯ) КРОВОПОТЕРЯ';
+            bg = '#ffeaea';
+            lines.push('Критерии (Б1): ' + r.criteria.join('; ') + '.');
+        } else if (r.category === 'pathological') {
+            title = '🟠 ПАТОЛОГИЧЕСКАЯ КРОВОПОТЕРЯ';
+            bg = '#fffaf0';
+            lines.push('Больше ' + (x.route === 'cs' ? '1000 мл при кесаревом сечении' : x.route === 'vag' ? '500 мл при родах' : '1000 мл') + ' (Б1). Утеротоники, транексамовая кислота, инфузия; компоненты крови — только по строгим показаниям.');
+        } else if (r.category === 'physiological') {
+            title = '🟢 Кровопотеря в допустимых пределах';
+            bg = '#e6fffa';
+            lines.push('Не превышает ' + (x.route === 'cs' ? '1000 мл при кесаревом сечении' : '500 мл при родах') + ' (Б1, Б3).');
+        } else {
+            title = '🟡 Кровопотеря 500–1000 мл';
+            bg = '#fffff0';
+            lines.push('Укажите способ родоразрешения: граница патологической кровопотери — 500 мл при родах и 1000 мл при кесаревом сечении (Б1).');
+        }
+
+        // Перевод в операционную
+        const vag = x.route === 'vag';
+        const toTheatreVag = vag && ((x.loss >= 1000 && r.ongoing) || x.shock === 'yes');
+        let theatre = true;
+        if (toTheatreVag) {
+            const why = x.shock === 'yes' && !(x.loss >= 1000 && r.ongoing) ? 'клиника шока' : (x.shock === 'yes' ? 'кровопотеря ≥1000 мл, кровотечение продолжается, клиника шока' : 'кровопотеря ≥1000 мл, кровотечение продолжается');
+            lines.push('<strong>Немедленно перевести в операционную</strong> и начать быструю инфузию кристаллоидов (' + why + '); все дальнейшие мероприятия — в операционной (КР, стр. 22).');
+        } else if (!vag && r.ongoing && x.loss > 1000) {
+            lines.push('<strong>Продолжающееся кровотечение более 1000 мл: лечение в операционной</strong>, хирургический этап на фоне инфузионно-трансфузионной терапии (Б2, Б5).');
+        } else if (!vag && x.shock === 'yes') {
+            lines.push('<strong>Клиника шока: лечение в операционной</strong>, быстрая инфузия кристаллоидов (стр. 22, Б2).');
+        } else {
+            theatre = false;
+        }
+
+        if (r.massive && !r.stopped) {
+            lines.push('<strong>Решение о хирургическом вмешательстве — не позднее 20 минут</strong> от диагностики массивной кровопотери (стр. 22).');
+            lines.push('В первые 10 минут: два периферических катетера 14–16G, пробы крови (общий анализ, коагулограмма, Ли-Уайт), мониторинг АД, ЧСС, ЭКГ, ЧДД, SpO₂, температуры и почасового диуреза (стр. 22); кислород через маску 10–15 л/мин (стр. 23).');
+        }
+
+        if (r.ongoing) {
+            if (x.fail === 'yes' && !theatre) {
+                lines.push('Нет эффекта от утеротоников: баллонная тампонада матки и предварительная заявка операционной; если кровотечение не останавливается — транспортировка в операционную (Б2).');
+            }
+            if (vag && !r.massive && x.loss < 1000 && x.shock !== 'yes') {
+                lines.push('До порога перевода в операционную (1000 мл при продолжающемся кровотечении) осталось ' + fmt(1000 - x.loss) + ' мл; при клинике шока перевод выполняется сразу (стр. 22).');
+            }
+            if (r.category === 'physiological') {
+                lines.push('Кровотечение продолжается: при превышении ' + (x.route === 'cs' ? '1000' : '500') + ' мл — лечение патологической кровопотери (Б3).');
+            }
+        } else if (r.stopped) {
+            if (r.category === 'physiological') lines.push('Кровотечение остановлено: контроль кровотечения и тонуса матки 2 часа (Б3).');
+            else lines.push('Кровотечение остановлено: контроль гемоглобина и показателей гемостаза (Б4, Б5).');
+        } else {
+            lines.push('Укажите в разделе 2, продолжается ли кровотечение: от этого зависят перевод в операционную и активация ПМТ.');
+        }
+
+        if (r.conflict) {
+            const head = [r.conflictNote];
+            if (r.conflictStopped) {
+                head.push('<strong>Исключить скрытый источник кровотечения:</strong> УЗИ органов малого таза с осмотром полости матки и поиском свободной жидкости в брюшной полости (стр. 16). Ответ «остановлено» будет принят, когда САД станет выше 90 и АДср выше 65 мм рт.ст.');
+            }
+            lines.unshift.apply(lines, head);
+            bg = '#ffeaea';
+        }
+
+        box.style.background = bg;
+        box.innerHTML = '<div class="rec-title">' + title + '</div>' + lines.map(line).join('');
+        return title + '. ' + stripTags(lines.join(' '));
+    }
+
+    // ============================================================
+    // ГРУППА 2. Заказ компонентов и активация ПМТ (раздел 2)
+    // ============================================================
+    function renderPMT(x, r) {
+        const box = $('indicationAlert');
+        if (!has(x.loss)) {
+            box.innerHTML = '⚠️ Введите данные для оценки показаний';
+            box.style.background = '#fff5f0';
+            return '';
+        }
+        let title = '';
+        let bg = '#fff5f0';
+        const lines = [];
+        let foreign = '';
+
+        const thresholds = [];
+        if (x.loss <= KR.lossMassiveMl) thresholds.push('до 1500 мл осталось ' + fmt(KR.lossMassiveMl - x.loss) + ' мл');
+        if (has(r.ebv) && r.pct <= KR.lossPctMassive) thresholds.push('25% ОЦК = ' + fmt(r.ebv * 0.25) + ' мл');
+
+        if (x.ongoing === '') {
+            title = r.massive ? '⚠️ Критерий массивной кровопотери достигнут' : '⚠️ Нужен ответ: продолжается ли кровотечение?';
+            if (r.massive) lines.push('Критерии (Б1): ' + r.criteria.join('; ') + '.');
+            lines.push('Укажите, продолжается ли кровотечение: ПМТ активируется при массивной кровопотере на фоне продолжающегося кровотечения.');
+        } else if (r.stopped) {
+            title = '✅ Кровотечение остановлено — активация ПМТ не показана';
+            bg = '#e6fffa';
+            lines.push('Экстренные показания к компонентам крови определяются гемоглобином (раздел 3); остальные компоненты — только по согласованию (Б5).');
+            if (x.pmt === 'yes') lines.push('ПМТ был активирован: сообщить трансфузиологу об остановке кровотечения, чтобы прекратить выдачу пакетов.');
+        } else if (r.massive) {
+            bg = '#ffeaea';
+            title = x.pmt === 'yes' ? '✅ ПМТ АКТИВИРОВАН — ПРОДОЛЖАТЬ' : '🔔 ПОКАЗАНО АКТИВИРОВАТЬ ПРОТОКОЛ МАССИВНОЙ ТРАНСФУЗИИ';
+            lines.push('Критерии (Б1): ' + r.criteria.join('; ') + '. При критической кровопотере компоненты крови применяются в обязательном порядке.');
+            if (x.pmt !== 'yes') {
+                lines.push('<strong>Что значит «активировать»:</strong> один вызов трансфузиолога и лаборатории с формулировкой «массивное кровотечение, ПМТ». По нему сразу заказываются все четыре среды — эритроциты, СЗП, тромбоконцентрат, криопреципитат — и выдаются пакетами без согласования каждой дозы. Активация — это заказ, а не начало трансфузии: размораживание и доставка занимают время, поэтому вызов делается сейчас, не дожидаясь анализов.');
+            }
+            if (r.pmtMode === 'empirical') {
+                lines.push('<strong>Режим: ЭМПИРИЧЕСКИЙ.</strong> Результатов гемостаза нет или они будут позже — не ждать: эритроциты : СЗП : тромбоконцентрат : криопреципитат = 1:1:1:1, начать как можно раньше (стр. 24). Когда результаты придут, внесите их в раздел 3 или 4 — расчёт перейдёт на контролируемый режим.');
+            } else {
+                lines.push('<strong>Режим: КОНТРОЛИРУЕМЫЙ.</strong> Результаты гемостаза получены — компоненты вводятся целенаправленно по показателям (стр. 24; А3.3, Б5). Дозы — в разделах 3, 4 и 5. По показателям, которых ещё нет, продолжается соотношение 1:1:1:1.');
+            }
+            foreign = 'в КР нет определения активации ПМТ и состава пакетов; описание вызова — по ' + LINKS.bsh + ' и ' + LINKS.aoa + '. '
+                + LINKS.rcog + ' и ' + LINKS.isth + ' при отсутствии результатов гемостаза предлагают СЗП после 4 доз эритроцитов; рандомизированных исследований соотношений компонентов в акушерстве нет (' + LINKS.nejm + ').';
+        } else if (x.loss >= KR.orderComponentsMl) {
+            bg = '#fffaf0';
+            title = '🟠 ЗАКАЗАТЬ КОМПОНЕНТЫ КРОВИ';
+            lines.push('Продолжающееся кровотечение ≥1000 мл — тяжёлая кровопотеря: компоненты заказываются заранее (Б2, Б5). Трансфузия — по показаниям раздела 3.');
+            lines.push('Критерии активации ПМТ пока не достигнуты' + (thresholds.length ? ': ' + thresholds.join('; ') + '.' : '.'));
+            if (x.pmt === 'yes') lines.push('ПМТ уже активирован: заказ компонентов выполнен.');
+            foreign = 'числового порога «тяжёлой кровопотери» для заказа компонентов в КР нет; 1000 мл принято по заголовку Приложения Б5 и рекомендации о переводе в операционную (стр. 22).';
+        } else {
+            bg = '#e6fffa';
+            title = '✅ Критерии заказа компонентов и активации ПМТ не достигнуты';
+            lines.push('Заказ компонентов — при продолжающемся кровотечении ≥1000 мл (осталось ' + fmt(KR.orderComponentsMl - x.loss) + ' мл); активация ПМТ — при любом критерии Б1' + (thresholds.length ? ' (' + thresholds.join('; ') + ')' : '') + '.');
+        }
+
+        if (r.conflictStopped) {
+            lines.unshift('Отмечено «кровотечение остановлено», но целевое АД не достигнуто (' + r.bpText + '): до исключения скрытого источника действует алгоритм продолжающегося кровотечения.');
+            if (bg === '#e6fffa') bg = '#fffaf0';
+        }
+
+        box.style.background = bg;
+        box.innerHTML = '<div class="rec-title">' + title + '</div>' + lines.map(line).join('') + (foreign ? outKr(foreign) : '');
+        return title + '. ' + stripTags(lines.join(' '));
+    }
+
+    // ============================================================
+    // Гемодинамика (раздел 2): шоковый индекс, инфузия, вазопрессоры
+    // ============================================================
+    function renderShockIndex(r) {
+        const si = r.si;
+        let cls = 'si-green';
+        let level = 'Шоковый индекс';
+        let interp = 'Введите ЧСС и АДс';
+        if (has(si)) {
+            if (si <= 0.9) {
+                cls = 'si-green';
+                level = '🟢 НОРМА (ШИ ≤0,9)';
+                interp = 'Нормальные значения после родов — 0,7–0,9 (КР, стр. 18). Нормальный ШИ не исключает массивную кровопотерю.';
+            } else if (si <= 1.0) {
+                cls = 'si-yellow';
+                level = '🟡 ВЫШЕ НОРМЫ (ШИ 0,9–1,0)';
+                interp = 'Выше послеродовой нормы 0,7–0,9 (КР, стр. 18): ранний маркер гемодинамических нарушений.';
+            } else {
+                cls = si < 1.1 ? 'si-orange' : si < 1.3 ? 'si-orange' : si < 1.7 ? 'si-red' : 'si-darkred';
+                level = (si < 1.3 ? '🟠' : si < 1.7 ? '🔴' : '🆘') + ' ШИ >1,0 — ПРОГНОЗ ТРАНСФУЗИИ';
+                interp = 'ШИ >1,0 при массивном кровотечении используется для оценки кровопотери и прогноза потребности в трансфузии (КР, стр. 18). '
+                    + 'Сам по себе ШИ не служит показанием к ПМТ, ИВЛ или гистерэктомии. Цветовые градации 1,1 / 1,3 / 1,7 в КР отсутствуют и отражают только нарастание риска.';
+            }
+        }
+        $('shockIndex').innerText = has(si) ? si.toFixed(2).replace('.', ',') : '--';
+        $('siBlock').className = 'si-block ' + cls;
+        $('siLevel').innerText = level;
+        $('siInterp').innerText = interp;
+    }
+
+    function renderHemodynamics(x, r) {
+        const lines = [];
+        if (has(r.map)) {
+            lines.push('АД среднее: <strong>' + fmt(r.map) + '</strong> мм рт.ст. Цели: САД &gt;90 и АДср &gt;65 мм рт.ст. — ' + (r.hypotension ? '<strong>не достигнуты</strong>' : 'достигнуты') + ' (стр. 27).');
+        } else if (x.sbp <= KR.sbpTarget) {
+            lines.push('САД не выше 90 мм рт.ст. — цель стабилизации (САД &gt;90) не достигнута (стр. 27).');
+        }
+        const needVolume = x.shock === 'yes' || (r.massive && !r.stopped);
+        if (!needVolume && r.hypotension) {
+            lines.push('Артериальная гипотония: коррекция начинается с инфузии тёплых сбалансированных кристаллоидов' + (has(x.w) ? ', при нестабильной гемодинамике — до 30 мл/кг = <strong>' + fmt(30 * x.w) + ' мл</strong>' : '') + ' (стр. 22, 26).');
+            lines.push('Вазопрессоры: если САД &gt;90 и АДср &gt;65 мм рт.ст. не достигнуты после 30–40 мл/кг за 1 час (стр. 27).');
+        }
+        if (needVolume) {
+            const volume = has(x.w) ? ' = <strong>' + range(30 * x.w, 40 * x.w) + ' мл</strong>' : '';
+            const given = has(r.crystPerKg) ? ' Введено ' + fmt(x.cryst) + ' мл (' + fmt(r.crystPerKg) + ' мл/кг).' : '';
+            lines.push('Инфузия тёплых (35–40°C) сбалансированных кристаллоидов 30–40 мл/кг' + volume + ' с максимальной скоростью (стр. 26).' + given);
+            if (r.hypotension && r.crystPerKg >= 30) {
+                lines.push('<strong>Начать вазопрессоры:</strong> после инфузии ' + fmt(r.crystPerKg) + ' мл/кг целевое АД не достигнуто (стр. 27).');
+            } else if (r.hypotension || x.shock === 'yes') {
+                lines.push('Вазопрессоры: немедленно — при декомпенсированном шоке и экстренной операции под общей анестезией; в остальных случаях — если САД &gt;90 и АДср &gt;65 мм рт.ст. не достигнуты после 30–40 мл/кг за 1 час (стр. 26–27).');
+            }
+        }
+        if (x.shock === 'yes') {
+            lines.push('Индукция анестезии при шоке — кетамин (стр. 32).');
+        }
+        if (has(x.urine)) {
+            lines.push('Диурез ' + fmt(x.urine) + ' мл/ч: критерий адекватности инфузии (&gt;30 мл/ч) ' + (x.urine > 30 ? 'достигнут' : '<strong>не достигнут</strong>') + ' (стр. 27).');
+        }
+        $('hemoBox').innerHTML = lines.join('<br>');
+        return stripTags(lines.join(' '));
+    }
+
+    // ============================================================
+    // ГРУППА 3. Компоненты крови (раздел 3)
+    // ============================================================
+    function cryoByFibrinogen(x) {
+        // стр. 25: 1 доза на 5 кг; стр. 26: формула при отсутствии ROTEM
+        let text = '';
+        if (has(x.w)) text += ' = <strong>' + fmt(Math.ceil(x.w / 5)) + ' доз</strong>';
+        if (has(x.w) && has(x.hct) && x.fib < 2) {
+            const units = (2 - x.fib) * x.w * 70 * (1 - x.hct / 100) / 250;
+            text += '; по формуле КР (стр. 26) до фибриногена 2 г/л — ' + fmt(Math.ceil(units)) + ' доз';
+        }
+        return text;
+    }
+
+    function cryoByRotem(x) {
+        // А3.3: до целевого FIBTEM A5 16 мм, 5 доз на 80 кг повышают A5 на 2 мм
+        if (!has(x.w)) return '';
+        const doses = (16 - x.a5) / 2 * 5 * x.w / 80;
+        return ' = <strong>' + fmt(Math.ceil(doses)) + ' доз</strong>';
+    }
+
+    function renderComponents(x, r) {
+        const box = $('ittRec');
+        if (!has(x.loss)) {
+            box.innerHTML = '<strong>Рекомендация по компонентам:</strong><br>➜ <span id="ittText">Введите объём кровопотери в разделе 1</span>';
+            return '';
+        }
+        const out = [];
+        const kg = has(x.w);
+
+        // ---------- Кровотечение остановлено (Б5) ----------
+        if (r.stopped) {
+            if (x.hb < KR.hbTransfusion) {
+                out.push(line('<strong>Эритроциты — показана трансфузия 1–2 доз:</strong> Hb ' + fmt(x.hb) + ' г/л ниже 70 г/л. Цель — Hb 70–90 г/л (Б2, Б5).'));
+            } else if (has(x.hb)) {
+                out.push(line('<strong>Экстренных показаний к компонентам крови нет:</strong> кровотечение остановлено, Hb ' + fmt(x.hb) + ' г/л. Компоненты — только по согласованию (Б5).'));
+            } else {
+                out.push(line('Кровотечение остановлено: при Hb ниже 70 г/л показаны эритроциты 1–2 дозы, при Hb 70 г/л и выше экстренных показаний к компонентам нет (Б5). Введите гемоглобин.'));
+            }
+            if (x.plt < KR.plateletsAny) {
+                out.push(line('<strong>Тромбоконцентрат — показан:</strong> тромбоциты ' + fmt(x.plt) + '×10⁹/л ниже 50×10⁹/л; этот порог действует и без продолжающегося кровотечения (стр. 26).' + (kg ? ' Доза: 1 доза на 10 кг = ' + fmt(Math.ceil(x.w / 10)) + ' доз, либо 1–2 дозы аферезного концентрата (А3.2).' : '')));
+            }
+            if (x.fib < KR.fibrinogen || r.coagHigh) {
+                out.push(line('Криопреципитат, КПК и эптаког альфа применяются только при подтверждённой гипокоагуляции <u>и</u> продолжающемся кровотечении (Б2) — сейчас не показаны.'));
+            }
+            box.innerHTML = '<strong>Рекомендация по компонентам:</strong>' + out.join('');
+            return stripTags(out.join(' '));
+        }
+
+        // ---------- Статус кровотечения не указан ----------
+        if (x.ongoing === '') {
+            if (x.hb < KR.hbTransfusion) out.push(line('<strong>Эритроциты — показаны:</strong> Hb ' + fmt(x.hb) + ' г/л ниже 70 г/л (стр. 23, Б2, Б5).'));
+            if (x.plt < KR.plateletsAny) out.push(line('<strong>Тромбоконцентрат — показан:</strong> тромбоциты ниже 50×10⁹/л (стр. 26).'));
+            out.push(line('Остальные показания зависят от того, продолжается ли кровотечение, — укажите это в разделе 2.'));
+            box.innerHTML = '<strong>Рекомендация по компонентам:</strong>' + out.join('');
+            return stripTags(out.join(' '));
+        }
+
+        // ---------- Кровотечение продолжается ----------
+        if (r.conflictStopped) {
+            out.push(line('Целевое АД не достигнуто (' + r.bpText + '), поэтому ответ «кровотечение остановлено» не принят: компоненты рассчитаны как при продолжающемся кровотечении.'));
+        }
+        // До доставки компонентов
+        const bridge = [];
+        const beyondNormal = r.category !== 'physiological';
+        if (!beyondNormal) {
+            // при допустимой кровопотере транексамовая кислота в этом блоке не назначается
+        } else if (!has(x.txa) || x.txa === 0) {
+            bridge.push('Транексамовая кислота 15 мг/кг' + (kg ? ' = <strong>' + fmt(Math.min(15 * x.w, KR.txaMaxMg)) + ' мг</strong>' : ' (в среднем 1000 мг)') + ' внутривенно за 10 минут (стр. 28).');
+        } else if (x.txa < KR.txaMaxMg) {
+            bridge.push('Транексамовая кислота: введено ' + fmt(x.txa) + ' мг; при продолжающемся кровотечении доза увеличивается до 4000 мг — остаток <strong>' + fmt(KR.txaMaxMg - x.txa) + ' мг</strong>; повторное введение — через 8 часов (стр. 28).');
+        } else {
+            bridge.push('Транексамовая кислота: суммарная доза 4000 мг достигнута; повторное введение — через 8 часов (стр. 28).');
+        }
+        if (r.pmtIndicated || x.loss >= KR.orderComponentsMl) {
+            if (x.leeWhite === '') bridge.push('Выполнить прикроватный тест Ли-Уайта: ответ через 7 минут, раньше лаборатории (стр. 12).');
+            if (!r.rotemAny) bridge.push('Если доступен ROTEM — выполнить сразу: он позволяет обосновать каждый компонент раньше коагулограммы (стр. 12–13, А3.3).');
+            bridge.push('Коагулограмму повторять не реже 1 раза в 30 минут (стр. 12).');
+        }
+        if (x.leeWhite === 'abnormal') {
+            bridge.push('<strong>Ли-Уайт: сгусток позже 7 минут или рыхлый — основание заподозрить коагулопатию</strong> (стр. 12).' + (r.pmtIndicated ? ' Подтверждает необходимость СЗП, криопреципитата и тромбоконцентрата в составе 1:1:1:1.' : ' Срочно коагулограмма или ROTEM.'));
+        }
+        if (bridge.length) {
+            out.push(sub(r.pmtIndicated || x.loss >= KR.orderComponentsMl ? 'Сейчас, до доставки компонентов' : 'Сейчас'));
+            bridge.forEach((b) => out.push(line(b)));
+        }
+
+        // Эритроциты
+        out.push(sub('Компоненты крови'));
+        const rbc = [];
+        let rbcAbsolute = false;
+        if (x.hb < KR.hbTransfusion) {
+            rbcAbsolute = true;
+            rbc.push('Hb ' + fmt(x.hb) + ' г/л ниже 70 г/л при продолжающемся кровотечении — абсолютное показание (стр. 23)');
+        } else if (x.hypoxia === 'yes') {
+            rbcAbsolute = true;
+            rbc.push('признаки гемической гипоксии при продолжающемся кровотечении — абсолютное показание' + (has(x.hb) ? ' при Hb ' + fmt(x.hb) + ' г/л' : '') + ' (стр. 23)');
+        }
+        if (x.loss > KR.lossMassiveMl) rbc.push('кровопотеря более 1500 мл (Б2)');
+        if (beyondNormal && (x.shock === 'yes' || r.hypotension)) rbc.push('нестабильность гемодинамики при продолжающемся кровотечении (Б2)');
+        if (r.pmtIndicated && !rbc.length) rbc.push('критическая кровопотеря, протокол массивной трансфузии (Б1)');
+
+        if (rbc.length) {
+            let deadline = ' Начать не позже 40 минут от диагноза кровотечения (стр. 23–24)';
+            if (r.rbcDeadline !== null) {
+                const left = Math.round((r.rbcDeadline - x.T) / 60000);
+                deadline += left >= 0 ? ' — до <strong>' + fmtClock(r.rbcDeadline) + '</strong> (осталось ' + left + ' мин)' : ' — срок истёк в ' + fmtClock(r.rbcDeadline) + ' (' + (-left) + ' мин назад): <strong>начать немедленно</strong>';
+            }
+            out.push(line('<strong>Эритроциты — ' + (rbcAbsolute ? 'АБСОЛЮТНОЕ ПОКАЗАНИЕ' : 'ПОКАЗАНЫ') + '</strong>' + (r.pmtIndicated ? ' (в составе ПМТ)' : ', 1–2 дозы') + ': ' + rbc.join('; ') + '.' + deadline + '. Цель — Hb более 70 г/л.'));
+        } else {
+            const known = [];
+            if (has(x.hb)) known.push('Hb ' + fmt(x.hb) + ' г/л');
+            known.push('кровопотеря ' + fmt(x.loss) + ' мл');
+            out.push(line('Эритроциты — показаний нет (' + known.join(', ') + '). Показания: Hb ниже 70 г/л, признаки гемической гипоксии, кровопотеря более 1500 мл, нестабильность гемодинамики (стр. 23, Б2).'));
+        }
+
+        // СЗП
+        const ffpMl = (f) => (kg ? ' = <strong>' + range(f.lo * x.w, f.hi * x.w) + ' мл</strong>' : '');
+        if (r.ffp) {
+            let extra = '';
+            if (r.coagHigh && !(x.ct > 80)) extra = ' Может потребоваться более 15 мл/кг (стр. 25).';
+            else if (!r.coagKnown && !has(x.ct)) extra = ' Без результатов анализов СЗП допустима именно в этой ситуации — продолжающееся массивное кровотечение (Б2). После получения коагулограммы или ROTEM доза пересчитывается по ним.';
+            out.push(line('<strong>СЗП — ПОКАЗАНА:</strong> ' + r.ffp.reason + '. Доза ' + r.ffp.lo + '–' + r.ffp.hi + ' мл/кг' + ffpMl(r.ffp) + '.' + extra + ' Учёт введённого КПК — в разделе 5.'));
+        } else if (x.ct > 80 && x.a5 < 12) {
+            out.push(line('СЗП и КПК по EXTEM CT пока не вводятся: при FIBTEM A5 ниже 12 мм удлинение CT объясняется дефицитом фибриногена — сначала криопреципитат, затем повторный ROTEM (А3.3).'));
+        } else if (r.coagKnown || has(x.ct)) {
+            const normal = [];
+            if (r.coagKnown) normal.push('ПТВ/АЧТВ ниже 1,5 нормы');
+            if (has(x.ct)) normal.push('EXTEM CT ' + fmt(x.ct) + ' с не выше 80 с');
+            out.push(line('СЗП — сейчас не показана: ' + normal.join(', ') + ' — целевой уровень (стр. 24–26, А3.3).' + (r.pmtIndicated ? ' Контролируемый ПМТ: плазма вводится при выходе показателя за порог; контроль не реже 1 раза в 30 минут.' : '')));
+        } else {
+            out.push(line('СЗП без результатов коагулограммы не показана: такая трансфузия допустима только при продолжающемся массивном кровотечении (Б2).'));
+        }
+
+        // Криопреципитат
+        if (x.a5 < 12) {
+            out.push(line('<strong>Криопреципитат — ПОКАЗАН:</strong> FIBTEM A5 ' + fmt(x.a5, 1) + ' мм ниже 12 мм. Доза до целевого A5 16 мм из расчёта 5 доз на 80 кг = +2 мм' + cryoByRotem(x) + ' (А3.3).'));
+        } else if (x.fib < KR.fibrinogen) {
+            out.push(line('<strong>Криопреципитат — ПОКАЗАН:</strong> фибриноген ' + fmt(x.fib, 1) + ' г/л ниже 2 г/л, даже при нормальных ПТВ и АЧТВ. Доза 1 доза на 5 кг' + cryoByFibrinogen(x) + ' (стр. 25).'));
+        } else if (has(x.a5) || has(x.fib)) {
+            out.push(line('Криопреципитат — не показан: ' + (has(x.fib) ? 'фибриноген ' + fmt(x.fib, 1) + ' г/л' : 'FIBTEM A5 ' + fmt(x.a5, 1) + ' мм') + ', целевой уровень достигнут (стр. 26).'));
+        } else if (r.pmtIndicated) {
+            out.push(line('<strong>Криопреципитат — в составе 1:1:1:1</strong>, без учёта группы и резус-фактора: результата фибриногена нет (стр. 24).' + (kg ? ' При получении фибриногена ниже 2 г/л — 1 доза на 5 кг = ' + fmt(Math.ceil(x.w / 5)) + ' доз (стр. 25).' : '')));
+        }
+
+        // Тромбоциты
+        const pltDose = kg ? ' Доза: 1 доза на 10 кг = <strong>' + fmt(Math.ceil(x.w / 10)) + ' доз</strong>, либо 1–2 дозы аферезного концентрата (А3.2).' : ' Доза: 1 доза на 10 кг, либо 1–2 дозы аферезного концентрата (А3.2).';
+        if (x.plt < KR.plateletsAny) {
+            out.push(line('<strong>Тромбоконцентрат — ПОКАЗАН:</strong> тромбоциты ' + fmt(x.plt) + '×10⁹/л ниже 50×10⁹/л (стр. 26).' + pltDose));
+        } else if (x.plt < KR.plateletsBleeding) {
+            out.push(line('<strong>Тромбоконцентрат — ПОКАЗАН:</strong> тромбоциты ' + fmt(x.plt) + '×10⁹/л ниже 80×10⁹/л на фоне продолжающегося кровотечения (стр. 26).' + pltDose));
+        } else if (x.mcf < 45 && x.a5 >= 12) {
+            out.push(line('<strong>Тромбоконцентрат — ПОКАЗАН:</strong> EXTEM MCF ' + fmt(x.mcf) + ' мм ниже 45 мм при FIBTEM A5 не ниже 12 мм (А3.3).' + pltDose));
+        } else if (has(x.plt)) {
+            out.push(line('Тромбоконцентрат — не показан: тромбоциты ' + fmt(x.plt) + '×10⁹/л (стр. 26).'));
+        } else if (r.pmtIndicated) {
+            out.push(line('<strong>Тромбоконцентрат — в составе 1:1:1:1:</strong> результата тромбоцитов нет (стр. 24). Аферезный концентрат переливается без учёта группы и резус-фактора.'));
+        }
+
+        if (!r.pmtIndicated && !has(x.fib) && !has(x.a5) && !has(x.plt)) {
+            out.push(line('Криопреципитат и тромбоконцентрат без результатов гемостаза не показаны: кровопотеря не массивная, а эти компоненты применяются при подтверждённой гипокоагуляции (Б2).'));
+        }
+
+        // Организация ПМТ
+        if (r.pmtIndicated) {
+            out.push(sub('Если компонентов не хватает'));
+            out.push(line('Нет тромбоконцентрата и криопреципитата — СЗП и эритроциты в соотношении 1:1 или 4:6 (стр. 24).'));
+            out.push(line('До начала плазмотрансфузии допустим КПК; при отсутствии эффекта через 20 минут — повтор в той же дозе (стр. 24–25).'));
+            out.push(line('По жизненным показаниям: эритроциты O(I) Rh(−), СЗП IV группы, криопреципитат без учёта группы (стр. 24).'));
+            if (x.fail === 'yes') {
+                const dose = kg ? ' = ' + range(0.09 * x.w, 0.11 * x.w, 1) + ' мг' : '';
+                const blockers = [];
+                if (x.temp < 34) blockers.push('температура ниже 34°C');
+                if (x.ph < 7.2) blockers.push('pH ниже 7,2');
+                if (x.plt < 50) blockers.push('тромбоциты ниже 50×10⁹/л');
+                if (x.fib < 0.5) blockers.push('фибриноген ниже 0,5 г/л');
+                out.push(line('Эптаког альфа (активированный) — только при неконтролируемом массивном кровотечении: 90–110 мкг/кг' + dose + ', повтор через 3 часа (стр. 28, А3.3).' + (blockers.length ? ' <strong>Сейчас эффективность снижена: ' + blockers.join(', ') + ' — сначала устранить.</strong>' : '')));
+            }
+        }
+
+        box.innerHTML = '<strong>Рекомендация по компонентам:</strong>' + out.join('');
+        return stripTags(out.join(' '));
+    }
+
+    // ============================================================
+    // Раздел 4. ROTEM — КР 2025, Приложение А3.3
+    // ============================================================
+    function renderRotem(x, r) {
+        const box = $('rotemResult');
+        if (!r.rotemAny) {
+            box.innerHTML = '🔬 Рекомендации по ROTEM появятся здесь.';
+            return '';
+        }
+        const kg = has(x.w);
+        const out = [];
+        if (r.stopped) {
+            out.push('Кровотечение остановлено: криопреципитат, КПК, тромбоконцентрат и эптаког альфа применяются только при подтверждённой гипокоагуляции и продолжающемся кровотечении (Б2). Коррекция по ROTEM сейчас не проводится.');
+        } else {
+            if (x.a5 < 12) {
+                out.push('<strong>FIBTEM A5 ' + fmt(x.a5, 1) + ' мм (&lt;12) — снижение фибриногена.</strong> Криопреципитат до целевого A5 16 мм, 5 доз на 80 кг = +2 мм' + cryoByRotem(x) + '.');
+            } else if (has(x.a5) && x.fib < KR.fibrinogen) {
+                out.push('FIBTEM A5 ' + fmt(x.a5, 1) + ' мм (≥12), но фибриноген по Клауссу ' + fmt(x.fib, 1) + ' г/л ниже 2 г/л: действует рекомендация о криопреципитате 1 доза на 5 кг (стр. 25), расчёт — в разделе 3.');
+            } else if (has(x.a5)) {
+                out.push('FIBTEM A5 ' + fmt(x.a5, 1) + ' мм (≥12) — коррекция фибриногена не требуется.');
+            }
+            if (x.ct > 80 && x.a5 < 12) {
+                out.push('EXTEM CT ' + fmt(x.ct) + ' с удлинён на фоне A5 &lt;12 мм: сначала криопреципитат, затем повторный ROTEM; КПК и СЗП — после достижения A5 ≥12 мм.');
+            } else if (x.ct > 100) {
+                out.push('<strong>EXTEM CT ' + fmt(x.ct) + ' с (&gt;100) — выраженное снижение факторов свёртывания.</strong> КПК 20 МЕ/кг' + (kg ? ' = <strong>' + fmt(20 * x.w) + ' МЕ</strong>' : '') + '; СЗП 20–30 мл/кг' + (kg ? ' = <strong>' + range(20 * x.w, 30 * x.w) + ' мл</strong>' : '') + '. При неконтролируемом массивном кровотечении — эптаког альфа 90–110 мкг/кг' + (kg ? ' = ' + range(0.09 * x.w, 0.11 * x.w, 1) + ' мг' : '') + '.'
+                    + (has(x.a5) ? '' : ' Введите FIBTEM A5: дефицит фибриногена сам удлиняет CT.'));
+            } else if (x.ct > 80) {
+                out.push('<strong>EXTEM CT ' + fmt(x.ct) + ' с (&gt;80) — снижение факторов свёртывания.</strong> КПК 10–15 МЕ/кг' + (kg ? ' = <strong>' + range(10 * x.w, 15 * x.w) + ' МЕ</strong>' : '') + '; СЗП 12–15 мл/кг' + (kg ? ' = <strong>' + range(12 * x.w, 15 * x.w) + ' мл</strong>' : '') + '.'
+                    + (has(x.a5) ? '' : ' Введите FIBTEM A5: дефицит фибриногена сам удлиняет CT.'));
+            } else if (x.ct > 70) {
+                out.push('EXTEM CT ' + fmt(x.ct) + ' с — выше верхней границы нормы (70 с), но ниже порога коррекции 80 с: коррекция не проводится, повторить ROTEM.');
+            } else if (has(x.ct)) {
+                out.push('EXTEM CT ' + fmt(x.ct) + ' с — в пределах нормы, КПК и СЗП по ROTEM не требуются.');
+            }
+            if (x.mcf < 45 && x.a5 >= 12) {
+                out.push('<strong>EXTEM MCF ' + fmt(x.mcf) + ' мм (&lt;45) при A5 ≥12 мм — снижение функции тромбоцитов.</strong> Концентрат тромбоцитов 1 доза на 10 кг' + (kg ? ' = <strong>' + fmt(Math.ceil(x.w / 10)) + ' доз</strong>' : '') + '.');
+            } else if (x.mcf < 45 && x.a5 < 12) {
+                out.push('EXTEM MCF ' + fmt(x.mcf) + ' мм (&lt;45) при A5 &lt;12 мм: сначала коррекция фибриногена, затем повторный ROTEM.');
+            } else if (x.mcf < 45) {
+                out.push('EXTEM MCF ' + fmt(x.mcf) + ' мм (&lt;45): тромбоконцентрат вводится при FIBTEM A5 ≥12 мм — введите A5.');
+            } else if (has(x.mcf)) {
+                out.push('EXTEM MCF ' + fmt(x.mcf) + ' мм — тромбоконцентрат по ROTEM не требуется.');
+            }
+            if (x.ml > 15) {
+                out.push('<strong>EXTEM ML ' + fmt(x.ml) + '% (&gt;15) — гиперфибринолиз.</strong> Транексамовая кислота 15 мг/кг' + (kg ? ' = <strong>' + fmt(15 * x.w) + ' мг</strong>' : '') + ' за 10 минут.');
+            } else if (has(x.ml)) {
+                out.push('EXTEM ML ' + fmt(x.ml) + '% — гиперфибринолиза нет.');
+            }
+            out.push('После коррекции — повторный ROTEM.');
+        }
+        box.innerHTML = '🔬 ' + out.join('<br>➜ ');
+        return stripTags(out.join(' '));
+    }
+
+    // ============================================================
+    // Раздел 5. КПК и СЗП
+    // ============================================================
+    function renderPCC(x, r) {
+        const note = $('pccGateNote');
+        $('cpcWeight').value = has(x.w) ? x.w : '';
+        const pccText = has(x.pcc) ? fmt(x.pcc) : '--';
+        $('pccGivenSpan').innerText = pccText;
+
+        if (!r.ffp) {
+            note.className = 'gate-note locked';
+            note.innerHTML = r.stopped
+                ? '🔒 Кровотечение остановлено — показаний к СЗП и КПК нет (Б2, Б5).'
+                : (x.ct > 80 && x.a5 < 12)
+                    ? '🔒 EXTEM CT удлинён при FIBTEM A5 &lt;12 мм — сначала криопреципитат, затем повторный ROTEM (А3.3).'
+                    : '🔒 Показаний к СЗП по введённым данным нет. Показания: массивная кровопотеря, ПТВ/АЧТВ ≥1,5 нормы или EXTEM CT &gt;80 с при продолжающемся кровотечении.';
+            $('ffpDosePerKg').value = '';
+            $('initialFFP').innerText = '--';
+            $('remainingFFP').innerText = '--';
+            $('ffpDoseNotes').innerHTML = '📌 Уточнения по дозе появятся при наличии показаний.';
+            return;
+        }
+
+        note.className = 'gate-note unlocked';
+        note.innerHTML = '🔓 Показание к СЗП: ' + r.ffp.reason + '.';
+        $('ffpDosePerKg').value = r.ffp.lo + '–' + r.ffp.hi;
+
+        const notes = [];
+        if (has(x.w)) {
+            const lo = r.ffp.lo * x.w;
+            const hi = r.ffp.hi * x.w;
+            $('initialFFP').innerText = range(lo, hi);
+            if (has(x.pcc)) {
+                const remLo = Math.max(0, lo - x.pcc);
+                const remHi = Math.max(0, hi - x.pcc);
+                $('remainingFFP').innerText = remHi === 0 ? '0' : range(remLo, remHi);
+                notes.push('Расчётный объём СЗП уменьшен на ' + fmt(x.pcc) + ' мл: 1 МЕ КПК приравнена к 1 мл плазмы (стр. 25, А3.2).');
+                if (remHi === 0) notes.push('Введённый КПК полностью покрывает расчётный объём СЗП; дальнейшая плазмотрансфузия — по контрольной коагулограмме или ROTEM.');
+            } else {
+                $('remainingFFP').innerText = range(lo, hi);
+                notes.push('КПК не вводился — остаточная доза равна исходной.');
+            }
+            if (has(x.ffp) && x.ffp > 0) notes.push('Уже перелито СЗП: ' + fmt(x.ffp) + ' мл (' + fmt(x.ffp / x.w, 1) + ' мл/кг).');
+        } else {
+            $('initialFFP').innerText = '--';
+            $('remainingFFP').innerText = '--';
+            notes.push('Для расчёта объёма введите вес в разделе 1.');
+        }
+        if (r.ffp.pccLo) {
+            notes.push('КПК по ROTEM: ' + (r.ffp.pccLo === r.ffp.pccHi ? r.ffp.pccLo : r.ffp.pccLo + '–' + r.ffp.pccHi) + ' МЕ/кг' + (has(x.w) ? ' = ' + (r.ffp.pccLo === r.ffp.pccHi ? fmt(r.ffp.pccLo * x.w) : range(r.ffp.pccLo * x.w, r.ffp.pccHi * x.w)) + ' МЕ' : '') + ' (А3.3).');
+        } else {
+            notes.push('КПК допустим до начала плазмотрансфузии; без ROTEM доза устанавливается по инструкции к препарату, при отсутствии эффекта через 20 минут — повтор в той же дозе (стр. 24–25, А3.2).');
+        }
+        if (r.coagHigh && !r.ffp.pccLo) notes.push('При ПТВ/АЧТВ ≥1,5 нормы может потребоваться более 15 мл/кг (стр. 25).');
+        notes.push('Контроль коагулограммы через 6 часов после КПК, СЗП или эптакога альфа и профилактика венозных тромбоэмболических осложнений (стр. 29).');
+        $('ffpDoseNotes').innerHTML = '📌 ' + notes.join('<br>📌 ');
+    }
+
+    // ============================================================
+    // Раздел 8. Гомеостаз
+    // ============================================================
+    function renderHomeostasis(x) {
+        const out = [];
+        if (has(x.ca)) {
+            out.push(x.ca < KR.calcium
+                ? '<strong>Ca²⁺ ' + fmt(x.ca, 2) + ' ммоль/л (&lt;0,9) — ввести кальция хлорид</strong> (стр. 28).'
+                : 'Ca²⁺ ' + fmt(x.ca, 2) + ' ммоль/л — коррекция не требуется (порог 0,9 ммоль/л).');
+        }
+        if (has(x.temp)) {
+            if (x.temp < 34) out.push('<strong>Температура ' + fmt(x.temp, 1) + '°C (&lt;34) — согревание пациентки и растворов (35–40°C)</strong>; эффективность эптакога альфа заметно снижена (стр. 22, 28).');
+            else if (x.temp < 35) out.push('<strong>Температура ' + fmt(x.temp, 1) + '°C — гипотермия: согревание пациентки и растворов (35–40°C)</strong> (стр. 22, Б2).');
+            else out.push('Температура ' + fmt(x.temp, 1) + '°C — гипотермии нет; инфузионные растворы подогревать до 35–40°C (стр. 22).');
+        }
+        if (has(x.ph)) {
+            out.push(x.ph < 7.2
+                ? '<strong>pH ' + fmt(x.ph, 2) + ' (&lt;7,2) — ацидоз:</strong> эффективность эптакога альфа заметно снижена, до его введения ацидоз необходимо устранить (стр. 28).'
+                : 'pH ' + fmt(x.ph, 2) + ' — не ниже 7,2.');
+        }
+        if (has(x.lac)) {
+            out.push(x.lac < 2
+                ? 'Лактат ' + fmt(x.lac, 1) + ' ммоль/л — критерий адекватности инфузии (&lt;2 ммоль/л) достигнут (стр. 27).'
+                : '<strong>Лактат ' + fmt(x.lac, 1) + ' ммоль/л — критерий адекватности инфузии (&lt;2 ммоль/л) не достигнут</strong> (стр. 27).');
+        }
+        $('homeoResult').innerHTML = out.join('<br>');
+        return stripTags(out.join(' '));
+    }
+
+    // ============================================================
+    // Раздел 9. Введено, этапы, экспорт
+    // ============================================================
+    function renderBalance(x, r) {
+        const out = [];
+        if (has(x.cryst)) {
+            let t = 'Кристаллоиды: ' + fmt(x.cryst) + ' мл';
+            if (has(r.crystPerKg)) t += ' (' + fmt(r.crystPerKg) + ' мл/кг; при массивной кровопотере и шоке — 30–40 мл/кг, стр. 26)';
+            if (has(x.loss) && x.loss > 0) t += '. Отношение к кровопотере — ' + fmt(x.cryst / x.loss, 1) + ':1 (рекомендуемое соотношение инфузионно-трансфузионной терапии к кровопотере 1:1, стр. 22)';
+            out.push(t + '.');
+        }
+        const blood = [];
+        if (has(x.rbc)) blood.push('эритроциты ' + fmt(x.rbc) + ' доз');
+        if (has(x.ffp)) blood.push('СЗП ' + fmt(x.ffp) + ' мл' + (has(x.w) ? ' (' + fmt(x.ffp / x.w, 1) + ' мл/кг)' : ''));
+        if (has(x.cryo)) blood.push('криопреципитат ' + fmt(x.cryo) + ' доз');
+        if (has(x.pltGiven)) blood.push('тромбоконцентрат ' + fmt(x.pltGiven) + ' доз');
+        if (has(x.pcc)) blood.push('КПК ' + fmt(x.pcc) + ' МЕ');
+        if (blood.length) out.push('Перелито: ' + blood.join('; ') + '.');
+        if (has(x.txa)) out.push('Транексамовая кислота: ' + fmt(x.txa) + ' мг из 4000 мг' + (x.txa < KR.txaMaxMg ? ' (остаток ' + fmt(KR.txaMaxMg - x.txa) + ' мг)' : ' — максимальная доза достигнута') + '.');
+        $('balanceResult').innerHTML = out.join('<br>');
+        return stripTags(out.join(' '));
+    }
+
+    function stripTags(html) {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = html.replace(/<br\s*\/?>/g, ' ').replace(/<\/div>/g, ' </div>');
+        return tmp.textContent.replace(/➜/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function stageStatus(r, x) {
+        if (!has(x.loss)) return '';
+        const cat = { critical: 'Критическая', pathological: 'Патологическая', physiological: 'Допустимая', routeNeeded: '500–1000 мл' }[r.category];
+        let pmt = '';
+        if (r.pmtIndicated) pmt = '; ПМТ ' + (x.pmt === 'yes' ? 'активирован' : 'показан') + ', ' + (r.pmtMode === 'empirical' ? 'эмпирический' : 'контролируемый');
+        else if (r.stopped) pmt = '; кровотечение остановлено';
+        else if (r.ongoing && x.loss >= KR.orderComponentsMl) pmt = '; заказ компонентов';
+        return cat + pmt;
+    }
+
+    function saveStage() {
+        const x = readInputs();
+        if (validate(x).length) return;
+        if (!has(x.loss)) {
+            showErrors(['Чтобы сохранить этап, введите суммарную кровопотерю']);
+            return;
+        }
+        const r = compute(x);
+        const T = Math.floor(x.T / 60000) * 60000;
+        const stage = {
+            T: T,
+            loss: x.loss,
+            rate: r.rate,
+            rateOver: r.rate > KR.rateMassive || r.avgRate > KR.rateMassive || r.rateEver,
+            x: x,
+            r: r,
+            status: stageStatus(r, x),
+            texts: lastResult ? lastResult.texts : {}
+        };
+        // Повторное сохранение в ту же минуту заменяет этап, а не создаёт дубль
+        const same = stages.findIndex((s) => s.T === T);
+        if (same >= 0) stages[same] = stage;
+        else stages.push(stage);
+        stages.sort((a, b) => a.T - b.T);
+        calcAll();
+    }
+
+    function renderStages() {
+        const table = $('stagesTable');
+        if (!stages.length) {
+            table.innerHTML = '';
+            return;
+        }
+        const dash = '—';
+        const v = (n, d = 0) => (has(n) ? fmt(n, d) : dash);
+        let html = '<tr><th>Время</th><th>Кровопотеря, мл</th><th>% ОЦК</th><th>Скорость, мл/мин</th><th>АД</th><th>ЧСС</th><th>ШИ</th><th>Hb</th><th>Фибриноген</th><th>Тромбоциты</th><th>Заключение</th></tr>';
+        for (const s of stages) {
+            html += '<tr>'
+                + '<td>' + fmtDateTime(s.T) + '</td>'
+                + '<td>' + v(s.loss) + '</td>'
+                + '<td>' + v(s.r.pct, 1) + '</td>'
+                + '<td>' + v(s.rate) + '</td>'
+                + '<td>' + (has(s.x.sbp) ? fmt(s.x.sbp) + (has(s.x.dbp) ? '/' + fmt(s.x.dbp) : '') : dash) + '</td>'
+                + '<td>' + v(s.x.hr) + '</td>'
+                + '<td>' + v(s.r.si, 2) + '</td>'
+                + '<td>' + v(s.x.hb) + '</td>'
+                + '<td>' + v(s.x.fib, 1) + '</td>'
+                + '<td>' + v(s.x.plt) + '</td>'
+                + '<td class="wrap">' + s.status + '</td>'
+                + '</tr>';
+        }
+        table.innerHTML = html;
+    }
+
+    function describe(x, r, texts) {
+        const rows = [];
+        const add = (name, value) => { if (value !== '' && value !== null && value !== undefined) rows.push(name + ': ' + value); };
+        const yn = (v) => (v === 'yes' ? 'да' : v === 'no' ? 'нет' : '');
+        const n = (val, unit, d = 0) => (has(val) ? fmt(val, d) + (unit ? ' ' + unit : '') : '');
+        add('Родоразрешение', x.route === 'vag' ? 'роды через естественные родовые пути' : x.route === 'cs' ? 'кесарево сечение' : '');
+        add('Вес', n(x.w, 'кг'));
+        add('Рост', n(x.h, 'см'));
+        add('ОЦК', n(r.ebv, 'мл'));
+        add('Суммарная кровопотеря', n(x.loss, 'мл') + (has(r.pct) ? ' (' + fmt(r.pct, 1) + '% ОЦК)' : ''));
+        add('Скорость кровопотери', n(r.rate, 'мл/мин'));
+        add('АД', has(x.sbp) ? fmt(x.sbp) + (has(x.dbp) ? '/' + fmt(x.dbp) : '') + ' мм рт.ст.' : '');
+        add('ЧСС', n(x.hr, 'уд/мин'));
+        add('Шоковый индекс', n(r.si, '', 2));
+        add('Диурез', n(x.urine, 'мл/ч'));
+        const rawOngoing = x.ongoingRaw !== undefined ? x.ongoingRaw : x.ongoing;
+        const rawShock = x.shockRaw !== undefined ? x.shockRaw : x.shock;
+        add('Кровотечение продолжается', yn(rawOngoing) + (r.conflictStopped ? ' — ответ не принят: целевое АД не достигнуто, расчёт как при продолжающемся кровотечении' : ''));
+        add('Клиника шока', yn(rawShock) + (r.conflictShock ? ' — ответ не принят: целевое АД не достигнуто, расчёт как при шоке' : ''));
+        add('Нет эффекта от утеротоников', yn(x.fail));
+        add('ПМТ активирован', yn(x.pmt));
+        add('Hb', n(x.hb, 'г/л'));
+        add('Фибриноген', n(x.fib, 'г/л', 1));
+        add('Тромбоциты', n(x.plt, '×10⁹/л'));
+        add('ПВ/норма', n(r.ptRatio, '', 2));
+        add('АЧТВ/норма', n(r.apttRatio, '', 2));
+        add('EXTEM CT', n(x.ct, 'с'));
+        add('FIBTEM A5', n(x.a5, 'мм', 1));
+        add('EXTEM MCF', n(x.mcf, 'мм'));
+        add('EXTEM ML', n(x.ml, '%'));
+        add('Гемодинамика', texts.hemo);
+        add('Тяжесть и операционная', texts.severity);
+        add('ПМТ', texts.pmt);
+        add('Компоненты', texts.components);
+        add('ROTEM', texts.rotem);
+        add('Гомеостаз', texts.homeostasis);
+        add('Введено', texts.balance);
+        return rows;
+    }
+
+    function exportTxt() {
+        const out = ['Калькулятор акушерского кровотечения, версия ' + VERSION, 'Сформировано: ' + fmtDateTime(Date.now()), ''];
+        stages.forEach((s, i) => {
+            out.push('=== Этап ' + (i + 1) + ' — ' + fmtDateTime(s.T) + ' ===');
+            describe(s.x, s.r, s.texts).forEach((row) => out.push(row));
+            out.push('');
+        });
+        // Текущая оценка добавляется, только если она не совпадает с последним сохранённым этапом
+        const x = readInputs();
+        const T = Math.floor(x.T / 60000) * 60000;
+        const last = stages[stages.length - 1];
+        const sameAsLast = last && JSON.stringify({ ...last.x, T: 0 }) === JSON.stringify({ ...x, T: 0 });
+        if (lastResult && has(x.loss) && !sameAsLast) {
+            out.push('=== Текущая оценка (не сохранена) — ' + fmtDateTime(T) + ' ===');
+            describe(x, lastResult.r, lastResult.texts).forEach((row) => out.push(row));
+            out.push('');
+        }
+        out.push('Основа: КР РФ «Послеродовое кровотечение» (2025). Не заменяет локальный протокол, пробы на совместимость и биологическую пробу.');
+        const blob = new Blob([out.join('\r\n')], { type: 'text/plain;charset=utf-8' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'krovotechenie-' + fmtDateTime(Date.now()).replace(/[ .:]/g, '-') + '.txt';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+    }
+
+    // ============================================================
+    // Общий пересчёт
+    // ============================================================
+    function showErrors(errors) {
+        const box = $('errorBox');
+        if (!errors.length) {
+            box.classList.remove('shown');
+            box.innerHTML = '';
+            return;
+        }
+        box.classList.add('shown');
+        box.innerHTML = '<strong>⛔ Исправьте ввод — расчёт остановлен:</strong><br>' + errors.map((e) => '• ' + e).join('<br>');
+    }
+
+    function renderBasics(x, r) {
+        $('bmiResult').innerHTML = has(r.bmi) ? '📐 ИМТ: ' + fmt(r.bmi, 1) + ' кг/м² · коэффициент ОЦК ' + r.coeff + ' мл/кг' : '';
+        $('ebvValue').innerText = has(r.ebv) ? fmt(r.ebv) : '--';
+        $('lossPercent').innerText = has(r.pct) ? fmt(r.pct, 1) : '--';
+        $('lossPercentForTx').value = has(r.pct) ? r.pct.toFixed(1) : '';
+
+        let rate = '';
+        if (has(r.rate)) {
+            rate = '⏱️ Скорость: <strong>' + fmt(r.rate) + '</strong> мл/мин (' + fmt(r.rateDv) + ' мл за ' + fmt(r.rateDt) + ' мин после этапа ' + fmtClock(r.prev.T) + ')';
+        }
+        if (has(r.avgRate)) {
+            rate += (rate ? '<br>' : '') + '⏱️ Средняя скорость с начала кровотечения: <strong>' + fmt(r.avgRate) + '</strong> мл/мин (' + fmt(r.sinceStart) + ' мин)';
+        }
+        $('rateLine').innerHTML = rate;
+        $('loss3hLine').innerHTML = has(r.loss3h) && (r.loss3hLowerBound || r.sinceStart > 0)
+            ? '🕒 За последние 3 часа: <strong>' + (r.loss3hLowerBound ? 'не менее ' : '') + fmt(r.loss3h) + '</strong> мл' + (has(r.ebv) ? ' (' + fmt(r.loss3h / r.ebv * 100) + '% ОЦК)' : '')
+            : '';
+        $('massiveFlag').innerHTML = r.massive ? '🚨 МАССИВНАЯ КРОВОПОТЕРЯ' : '';
+
+        // ПВ и АЧТВ
+        $('ptRatioPreview').innerText = has(r.ptRatio) ? fmt(r.ptRatio, 2) : '--';
+        $('ptRatioFlag').innerHTML = has(r.ptRatio) ? (r.ptRatio >= KR.coagRatio ? '<span class="badge">≥1,5 нормы</span>' : '(ниже 1,5 нормы)') : '';
+        $('apttRatioPreview').innerText = has(r.apttRatio) ? fmt(r.apttRatio, 2) : '--';
+        $('apttRatioFlag').innerHTML = has(r.apttRatio) ? (r.apttRatio >= KR.coagRatio ? '<span class="badge">≥1,5 нормы</span>' : '(ниже 1,5 нормы)') : '';
+    }
+
+    function calcAll() {
+        const x = readInputs();
+        const errors = validate(x);
+        showErrors(errors);
+        renderStages();
+        if (errors.length) {
+            const msg = '⛔ Исправьте ошибки ввода (список вверху страницы)';
+            $('severityAlert').innerHTML = msg;
+            $('severityAlert').style.background = '#fff5f5';
+            $('indicationAlert').innerHTML = msg;
+            $('indicationAlert').style.background = '#fff5f5';
+            $('ittRec').innerHTML = '<strong>Рекомендация по компонентам:</strong><br>➜ ' + msg;
+            $('rotemResult').innerHTML = '🔬 ' + msg;
+            $('hemoBox').innerHTML = '';
+            $('homeoResult').innerHTML = '';
+            $('balanceResult').innerHTML = '';
+            $('massiveFlag').innerHTML = '';
+            lastResult = null;
+            return;
+        }
+        const r = compute(x);
+        renderBasics(x, r);
+        renderShockIndex(r);
+        const texts = {};
+        texts.hemo = renderHemodynamics(x, r);
+        texts.severity = renderSeverity(x, r);
+        texts.pmt = renderPMT(x, r);
+        texts.components = renderComponents(x, r);
+        texts.rotem = renderRotem(x, r);
+        renderPCC(x, r);
+        texts.homeostasis = renderHomeostasis(x);
+        texts.balance = renderBalance(x, r);
+        lastResult = { x: x, r: r, texts: texts };
+    }
+
+    // ============================================================
+    // Окно выбора даты и времени
+    // ============================================================
+    let pickerTarget = null;
+    const TIME_CAPTIONS = { tAssess: 'Время оценки', tStart: 'Начало кровотечения', tBirth: 'Рождение ребёнка' };
+
+    function setTime(id, ms) {
+        timeValues[id] = ms;
+        $(id).value = ms === null ? '' : fmtDateTime(ms);
+        calcAll();
+    }
+
+    function openPicker(id) {
+        pickerTarget = id;
+        const base = new Date(timeValues[id] !== null ? timeValues[id] : Date.now());
+        $('pickerCaption').innerText = TIME_CAPTIONS[id];
+        $('pickerDate').value = base.getFullYear() + '-' + pad(base.getMonth() + 1) + '-' + pad(base.getDate());
+        $('pickerHours').value = pad(base.getHours());
+        $('pickerMinutes').value = '';
+        $('picker').showModal();
+    }
+
+    function initPicker() {
+        let hours = '';
+        for (let i = 0; i < 24; i++) hours += '<option value="' + pad(i) + '">' + pad(i) + '</option>';
+        $('pickerHours').innerHTML = hours;
+        let minutes = '<option value="">мин</option>';
+        for (let i = 0; i < 60; i++) minutes += '<option value="' + pad(i) + '">' + pad(i) + '</option>';
+        $('pickerMinutes').innerHTML = minutes;
+
+        Object.keys(timeValues).forEach((id) => {
+            $(id).addEventListener('click', () => openPicker(id));
+            $(id).addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    openPicker(id);
+                }
+            });
+        });
+
+        // Выбор минут завершает ввод: окно закрывается автоматически
+        $('pickerMinutes').addEventListener('change', () => {
+            const date = $('pickerDate').value;
+            const minutes = $('pickerMinutes').value;
+            if (!date || minutes === '') return;
+            const ms = new Date(date + 'T' + $('pickerHours').value + ':' + minutes + ':00').getTime();
+            $('picker').close();
+            setTime(pickerTarget, ms);
+        });
+        $('pickerNow').addEventListener('click', () => {
+            $('picker').close();
+            setTime(pickerTarget, Math.floor(Date.now() / 60000) * 60000);
+        });
+        $('pickerClear').addEventListener('click', () => {
+            $('picker').close();
+            setTime(pickerTarget, null);
+        });
+        $('pickerCancel').addEventListener('click', () => $('picker').close());
+    }
+
+    // ============================================================
+    // Сброс и запуск
+    // ============================================================
+    function resetAll() {
+        if (stages.length && !confirm('Удалить все введённые данные и сохранённые этапы?')) return;
+        document.querySelectorAll('.container input').forEach((el) => { el.value = ''; });
+        document.querySelectorAll('.container select').forEach((el) => { el.selectedIndex = 0; });
+        Object.keys(timeValues).forEach((id) => { timeValues[id] = null; });
+        stages = [];
+        calcAll();
+    }
+
+    function init() {
+        initPicker();
+        document.querySelectorAll('.container input:not([readonly]), .container select').forEach((el) => {
+            el.addEventListener('input', calcAll);
+            el.addEventListener('change', calcAll);
+        });
+        $('saveStageBtn').addEventListener('click', saveStage);
+        $('exportBtn').addEventListener('click', exportTxt);
+        $('printBtn').addEventListener('click', () => window.print());
+        $('resetBtn').addEventListener('click', resetAll);
+        // Пока время оценки не задано, оно равно текущему: пересчёт раз в 30 секунд
+        setInterval(() => { if (timeValues.tAssess === null && !$('picker').open) calcAll(); }, 30000);
+        calcAll();
+    }
+
+    init();
+</script>
+</body>
+</html>

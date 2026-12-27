@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор индекса Эль-Ганзури</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #1abc9c;
+            --danger-color: #e74c3c;
+            --warning-color: #f39c12;
+            --light-color: #ecf0f1;
+            --dark-color: #2c3e50;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --border-radius: 8px;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--dark-color);
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+        
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+            font-size: 1.8rem;
+        }
+        
+        .subtitle {
+            color: var(--secondary-color);
+            font-size: 1rem;
+            font-weight: 500;
+        }
+        
+        .calculator {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .criteria-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .criterion {
+            border: 1px solid #e0e0e0;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .criterion:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+        
+        .criterion-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary-color);
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .criterion-title i {
+            margin-right: 10px;
+            color: var(--secondary-color);
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background-color: #f8f9fa;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border: 2px solid transparent;
+        }
+        
+        .option:hover {
+            background-color: #e9ecef;
+        }
+        
+        .option.selected {
+            background-color: #d1ecf1;
+            border-color: var(--accent-color);
+        }
+        
+        .option-value {
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        .option-points {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .results {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 25px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .total-score {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 20px 0;
+            color: var(--primary-color);
+        }
+        
+        .score-value {
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 4rem;
+        }
+        
+        .interpretation {
+            background-color: #f8f9fa;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            margin-top: 20px;
+            text-align: left;
+        }
+        
+        .interpretation h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .interpretation h3 i {
+            margin-right: 10px;
+        }
+        
+        .method {
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .method.laryngoscopy {
+            background-color: #e8f5e9;
+            border-left: 5px solid #4caf50;
+        }
+        
+        .method.video-laryngoscopy {
+            background-color: #e3f2fd;
+            border-left: 5px solid #2196f3;
+        }
+        
+        .method.bronchoscopy {
+            background-color: #ffebee;
+            border-left: 5px solid #f44336;
+        }
+        
+        .method-icon {
+            font-size: 2rem;
+            margin-right: 15px;
+            width: 50px;
+            text-align: center;
+        }
+        
+        .method-info h4 {
+            margin-bottom: 5px;
+        }
+        
+        .method-info p {
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .score-range {
+            font-weight: 600;
+            margin-left: auto;
+            padding: 5px 10px;
+            background-color: white;
+            border-radius: 20px;
+        }
+        
+        .active-method {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+            100% { transform: scale(1); }
+        }
+        
+        .actions {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: var(--border-radius);
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        button i {
+            margin-right: 8px;
+        }
+        
+        .calculate-btn {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        .calculate-btn:hover {
+            background-color: #16a085;
+            transform: translateY(-3px);
+        }
+        
+        .reset-btn {
+            background-color: #f8f9fa;
+            color: var(--dark-color);
+            border: 1px solid #dee2e6;
+        }
+        
+        .reset-btn:hover {
+            background-color: #e9ecef;
+            transform: translateY(-3px);
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .pwa-install {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 10px 20px;
+            border-radius: var(--border-radius);
+            margin-top: 15px;
+            display: inline-block;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        @media (max-width: 768px) {
+            .criteria-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .total-score {
+                font-size: 2rem;
+            }
+            
+            .score-value {
+                font-size: 3rem;
+            }
+            
+            .actions {
+                flex-direction: column;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+        
+        .instructions {
+            background-color: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 30px;
+            font-size: 0.95rem;
+        }
+        
+        .instructions h3 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .instructions h3 i {
+            margin-right: 10px;
+            color: var(--accent-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-calculator"></i> Калькулятор индекса Эль-Ганзури</h1>
+            <p class="subtitle">Оценка риска трудной интубации для выбора метода обеспечения проходимости дыхательных путей</p>
+        </header>
+        
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> Информация о калькуляторе</h3>
+            <p>Шкала Эль-Ганзури (El-Ganzouri risk index, EGRI) позволяет анестезиологу выбрать определенный метод обеспечения проходимости дыхательных путей - интубацию при помощи обычного ларингоскопа, видеоларингоскопа или интубацию с помощью бронхоскопа в сознании, в зависимости от суммы баллов, которую набирает пациент при обследовании.</p>
+        </div>
+        
+        <div class="calculator">
+            <h2 style="color: var(--primary-color); margin-bottom: 20px;"><i class="fas fa-clipboard-list"></i> Критерии оценки</h2>
+            <div class="criteria-grid" id="criteria-container">
+                <!-- Критерии будут сгенерированы JavaScript -->
+            </div>
+            
+            <div class="actions">
+                <button class="calculate-btn" id="calculate-btn">
+                    <i class="fas fa-calculator"></i> Рассчитать индекс
+                </button>
+                <button class="reset-btn" id="reset-btn">
+                    <i class="fas fa-redo"></i> Сбросить
+                </button>
+            </div>
+        </div>
+        
+        <div class="results" id="results-section" style="display: none;">
+            <h2><i class="fas fa-chart-line"></i> Результаты оценки</h2>
+            <p class="total-score">Общий балл: <span class="score-value" id="total-score">0</span></p>
+            
+            <div class="interpretation">
+                <h3><i class="fas fa-stethoscope"></i> Рекомендуемый метод интубации</h3>
+                <div id="interpretation-container">
+                    <!-- Интерпретация будет сгенерирована JavaScript -->
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Калькулятор индекса Эль-Ганзури.</p>
+            <div class="pwa-install" id="install-button" style="display: none;">
+                <i class="fas fa-download"></i> Установить приложение
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Данные критериев из документа
+        const criteriaData = [
+            {
+                id: "incisor-distance",
+                title: "Расстояние между резцами",
+                options: [
+                    { text: "≥4 см", value: 0, points: 0 },
+                    { text: "<4 см", value: 1, points: 1 }
+                ]
+            },
+            {
+                id: "thyromental-distance",
+                title: "Тироментальное расстояние",
+                options: [
+                    { text: ">6.5 см", value: 0, points: 0 },
+                    { text: "6.0-6.5 см", value: 1, points: 1 },
+                    { text: "<6.0 см", value: 2, points: 2 }
+                ]
+            },
+            {
+                id: "mallampati",
+                title: "Модифицированная шкала Маллампати",
+                options: [
+                    { text: "I (видны: мягкое небо, зев, язычок, небно-глоточные дужки)", value: 0, points: 0 },
+                    { text: "II (видны: мягкое небо, зев, язычок)", value: 1, points: 1 },
+                    { text: "III (видны: мягкое небо, основание язычка)", value: 2, points: 2 },
+                    { text: "IV (мягкое небо не видно)", value: 3, points: 2 }
+                ]
+            },
+            {
+                id: "neck-mobility",
+                title: "Подвижность шеи",
+                options: [
+                    { text: ">90°", value: 0, points: 0 },
+                    { text: "80-90°", value: 1, points: 1 },
+                    { text: "<80°", value: 2, points: 2 }
+                ]
+            },
+            {
+                id: "jaw-protrusion",
+                title: "Выдвижение нижней челюсти",
+                options: [
+                    { text: "Да", value: 0, points: 0 },
+                    { text: "Нет", value: 1, points: 1 }
+                ]
+            },
+            {
+                id: "body-weight",
+                title: "Масса тела",
+                options: [
+                    { text: "<90 кг", value: 0, points: 0 },
+                    { text: "90-110 кг", value: 1, points: 1 },
+                    { text: ">110 кг", value: 2, points: 2 }
+                ]
+            },
+            {
+                id: "difficult-intubation-history",
+                title: "Трудная интубация в анамнезе",
+                options: [
+                    { text: "Нет", value: 0, points: 0 },
+                    { text: "Недостоверно", value: 1, points: 1 },
+                    { text: "Определенно", value: 2, points: 2 }
+                ]
+            }
+        ];
+
+        // Интерпретация результатов
+        const interpretationData = [
+            {
+                minScore: 0,
+                maxScore: 3,
+                method: "Интубация трахеи при обычной ларингоскопии",
+                description: "Низкий риск трудной интубации. Рекомендуется использование обычного ларингоскопа.",
+                icon: "fas fa-tools",
+                className: "laryngoscopy"
+            },
+            {
+                minScore: 4,
+                maxScore: 7,
+                method: "Интубация трахеи при видеоларингоскопии",
+                description: "Средний риск трудной интубации. Рекомендуется использование видеоларингоскопа.",
+                icon: "fas fa-video",
+                className: "video-laryngoscopy"
+            },
+            {
+                minScore: 8,
+                maxScore: 12,
+                method: "Интубация трахеи в сознании при бронхоскопии",
+                description: "Высокий риск трудной интубации. Рекомендуется интубация в сознании с использованием бронхоскопа.",
+                icon: "fas fa-lungs",
+                className: "bronchoscopy"
+            }
+        ];
+
+        // Иконки для критериев
+        const criterionIcons = [
+            "fas fa-ruler",
+            "fas fa-arrows-alt-h",
+            "fas fa-teeth-open",
+            "fas fa-undo",
+            "fas fa-arrow-down",
+            "fas fa-weight",
+            "fas fa-history"
+        ];
+
+        // Состояние приложения
+        let selectedOptions = {};
+        let deferredPrompt;
+
+        // Инициализация приложения
+        document.addEventListener('DOMContentLoaded', function() {
+            initCriteria();
+            setupEventListeners();
+            setupPWA();
+        });
+
+        // Инициализация критериев
+        function initCriteria() {
+            const container = document.getElementById('criteria-container');
+            
+            criteriaData.forEach((criterion, index) => {
+                const criterionElement = document.createElement('div');
+                criterionElement.className = 'criterion';
+                criterionElement.id = criterion.id;
+                
+                let optionsHTML = '';
+                criterion.options.forEach(option => {
+                    optionsHTML += `
+                        <div class="option" data-criterion="${criterion.id}" data-value="${option.value}">
+                            <span class="option-value">${option.text}</span>
+                            <span class="option-points">${option.points} балл${getPointsSuffix(option.points)}</span>
+                        </div>
+                    `;
+                });
+                
+                criterionElement.innerHTML = `
+                    <div class="criterion-title">
+                        <i class="${criterionIcons[index]}"></i>
+                        ${criterion.title}
+                    </div>
+                    <div class="options">
+                        ${optionsHTML}
+                    </div>
+                `;
+                
+                container.appendChild(criterionElement);
+                
+                // Установка первого варианта по умолчанию
+                selectedOptions[criterion.id] = criterion.options[0];
+            });
+            
+            // Добавляем обработчики событий для выбора опций
+            document.querySelectorAll('.option').forEach(option => {
+                option.addEventListener('click', function() {
+                    const criterionId = this.getAttribute('data-criterion');
+                    const value = parseInt(this.getAttribute('data-value'));
+                    
+                    // Найти выбранную опцию
+                    const criterion = criteriaData.find(c => c.id === criterionId);
+                    const selectedOption = criterion.options.find(o => o.value === value);
+                    
+                    // Обновить состояние
+                    selectedOptions[criterionId] = selectedOption;
+                    
+                    // Обновить UI
+                    updateOptionSelection(criterionId, value);
+                });
+            });
+        }
+
+        // Обновление выбора опций в UI
+        function updateOptionSelection(criterionId, selectedValue) {
+            // Сбросить все опции для этого критерия
+            document.querySelectorAll(`.option[data-criterion="${criterionId}"]`).forEach(option => {
+                option.classList.remove('selected');
+            });
+            
+            // Выделить выбранную опцию
+            const selectedOption = document.querySelector(`.option[data-criterion="${criterionId}"][data-value="${selectedValue}"]`);
+            if (selectedOption) {
+                selectedOption.classList.add('selected');
+            }
+        }
+
+        // Настройка обработчиков событий
+        function setupEventListeners() {
+            document.getElementById('calculate-btn').addEventListener('click', calculateScore);
+            document.getElementById('reset-btn').addEventListener('click', resetCalculator);
+        }
+
+        // Расчет общего балла
+        function calculateScore() {
+            let totalScore = 0;
+            
+            // Суммируем баллы по всем выбранным опциям
+            for (const criterionId in selectedOptions) {
+                totalScore += selectedOptions[criterionId].points;
+            }
+            
+            // Отображаем результат
+            document.getElementById('total-score').textContent = totalScore;
+            document.getElementById('results-section').style.display = 'block';
+            
+            // Показываем интерпретацию
+            showInterpretation(totalScore);
+            
+            // Прокручиваем к результатам
+            document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Показать интерпретацию результатов
+        function showInterpretation(score) {
+            const container = document.getElementById('interpretation-container');
+            container.innerHTML = '';
+            
+            interpretationData.forEach(interpretation => {
+                const methodElement = document.createElement('div');
+                methodElement.className = `method ${interpretation.className}`;
+                
+                // Проверяем, активен ли этот метод для текущего балла
+                const isActive = score >= interpretation.minScore && score <= interpretation.maxScore;
+                if (isActive) {
+                    methodElement.classList.add('active-method');
+                }
+                
+                methodElement.innerHTML = `
+                    <div class="method-icon">
+                        <i class="${interpretation.icon}"></i>
+                    </div>
+                    <div class="method-info">
+                        <h4>${interpretation.method}</h4>
+                        <p>${interpretation.description}</p>
+                    </div>
+                    <div class="score-range">${interpretation.minScore}–${interpretation.maxScore} баллов</div>
+                `;
+                
+                container.appendChild(methodElement);
+            });
+        }
+
+        // Сброс калькулятора
+        function resetCalculator() {
+            // Сбросить выбранные опции
+            criteriaData.forEach(criterion => {
+                selectedOptions[criterion.id] = criterion.options[0];
+                updateOptionSelection(criterion.id, criterion.options[0].value);
+            });
+            
+            // Скрыть результаты
+            document.getElementById('results-section').style.display = 'none';
+            
+            // Прокрутить к началу
+            document.querySelector('header').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Получить правильное окончание для слова "балл"
+        function getPointsSuffix(points) {
+            if (points === 1) return '';
+            if (points >= 2 && points <= 4) return 'а';
+            return 'ов';
+        }
+
+        // PWA функциональность
+        function setupPWA() {
+            // Обработчик события beforeinstallprompt
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredPrompt = e;
+                
+                // Показать кнопку установки
+                const installButton = document.getElementById('install-button');
+                installButton.style.display = 'inline-block';
+                
+                installButton.addEventListener('click', () => {
+                    installButton.style.display = 'none';
+                    deferredPrompt.prompt();
+                    
+                    deferredPrompt.userChoice.then((choiceResult) => {
+                        if (choiceResult.outcome === 'accepted') {
+                            console.log('Пользователь установил PWA');
+                        } else {
+                            console.log('Пользователь отказался от установки PWA');
+                        }
+                        deferredPrompt = null;
+                    });
+                });
+            });
+            
+            // Регистрация Service Worker
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', () => {
+                    navigator.serviceWorker.register('sw.js')
+                        .then(registration => {
+                            console.log('ServiceWorker зарегистрирован с областью: ', registration.scope);
+                        })
+                        .catch(err => {
+                            console.log('Ошибка регистрации ServiceWorker: ', err);
+                        });
+                });
+            }
+        }
+    </script>
+</body>
+</html>

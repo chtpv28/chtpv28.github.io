@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>ТЭЛА в акушерстве. Шкалы Geneva, YEARS, PESI</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            background: #f0f4f8;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 20px;
+            color: #1e2a3e;
+            line-height: 1.4;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.25rem;
+            color: #0b3b5f;
+            line-height: 1.2;
+        }
+
+        .sub {
+            color: #2c5282;
+            border-left: 4px solid #e53e3e;
+            padding-left: 16px;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+
+        /* ====== Шаги ====== */
+        .steps {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 10px 2px;
+            margin: 0 -2px 16px;
+            background: #f0f4f8;
+            scrollbar-width: thin;
+        }
+
+        .step {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 40px;
+            margin: 0;
+            padding: 6px 14px 6px 8px;
+            border-radius: 40px;
+            border: 1px solid #cbd5e0;
+            background: white;
+            color: #2c5282;
+            font-size: 0.82rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .step:hover {
+            background: #f8fafc;
+        }
+
+        .step .num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 26px;
+            height: 26px;
+            border-radius: 40px;
+            background: #EDF0F3;
+            color: #697580;
+            font-size: 0.78rem;
+        }
+
+        .step.done .num {
+            background: #2c5282;
+            color: white;
+        }
+
+        .step.flag .num {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            padding: 1.5rem;
+            border: 1px solid #e2edf2;
+            scroll-margin-top: 70px;
+            min-width: 0;
+        }
+
+        .card-wide {
+            margin-bottom: 24px;
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1e4a76;
+            border-left: 5px solid #e53e3e;
+            padding-left: 12px;
+            line-height: 1.25;
+        }
+
+        .card-toggle {
+            all: unset;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            min-height: 44px;
+            cursor: pointer;
+            font: inherit;
+            color: inherit;
+        }
+
+        .card-toggle:focus-visible,
+        .step:focus-visible,
+        .src-btn:focus-visible,
+        .seg button:focus-visible,
+        summary:focus-visible {
+            outline: 3px solid rgba(229,62,62,0.45);
+            outline-offset: 2px;
+            border-radius: 12px;
+        }
+
+        .card-toggle .ttl {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .card-toggle .cnt {
+            flex: 0 0 auto;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #697580;
+            background: #EDF0F3;
+            border-radius: 40px;
+            padding: 3px 10px;
+            white-space: nowrap;
+        }
+
+        .card-toggle .chev {
+            flex: 0 0 auto;
+            width: 10px;
+            height: 10px;
+            border-right: 2px solid #2c5282;
+            border-bottom: 2px solid #2c5282;
+            transform: rotate(45deg);
+            transition: transform 0.2s;
+            margin-right: 4px;
+        }
+
+        .card.closed .chev {
+            transform: rotate(-45deg);
+        }
+
+        .card.closed .card-body {
+            display: none;
+        }
+
+        .card-body {
+            margin-top: 0.75rem;
+        }
+
+        label, .lbl {
+            display: block;
+            font-weight: 500;
+            margin-top: 12px;
+            margin-bottom: 4px;
+            font-size: 0.85rem;
+            color: #2c5282;
+        }
+
+        input[type=number] {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            border-radius: 16px;
+            border: 1px solid #cbd5e0;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: 0.2s;
+            background: #fefefe;
+            color: #1e2a3e;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #e53e3e;
+            box-shadow: 0 0 0 3px rgba(229,62,62,0.2);
+        }
+
+        input.bad {
+            border-color: #c53030;
+            background: #fff5f5;
+        }
+
+        .field-err {
+            font-size: 0.75rem;
+            color: #c53030;
+            margin-top: 4px;
+        }
+
+        .field[hidden] {
+            display: none;
+        }
+
+        .mini-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+            gap: 0 14px;
+            align-items: end;
+        }
+
+        .mini-grid .wide {
+            grid-column: 1 / -1;
+        }
+
+        .subhead {
+            font-weight: 600;
+            color: #1e4a76;
+            margin-top: 18px;
+            padding-top: 12px;
+            border-top: 1px dashed #cbd5e0;
+        }
+
+        /* ====== Сегментированный переключатель ====== */
+        .seg {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+            background: #EDF0F3;
+            border-radius: 14px;
+            padding: 3px;
+            min-height: 48px;
+            isolation: isolate;
+        }
+
+        .seg-thumb {
+            position: absolute;
+            z-index: -1;
+            top: 3px;
+            bottom: 3px;
+            left: 3px;
+            width: calc((100% - 6px) / var(--n));
+            border-radius: 10px;
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(16,24,40,0.14), 0 1px 2px rgba(16,24,40,0.08);
+            transform: translateX(calc(var(--i, 0) * 100%));
+            transition: transform 250ms cubic-bezier(0.4, 0, 0.2, 1), opacity 150ms;
+            opacity: 0;
+        }
+
+        .seg.has-value .seg-thumb {
+            opacity: 1;
+        }
+
+        .seg button {
+            all: unset;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 42px;
+            padding: 4px 6px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            line-height: 1.15;
+            color: #697580;
+            cursor: pointer;
+            transition: color 250ms;
+            overflow-wrap: anywhere;
+        }
+
+        .seg button[aria-checked="true"] {
+            color: #087F83;
+        }
+
+        .seg button:hover {
+            color: #1e2a3e;
+        }
+
+        .seg button[aria-checked="true"]:hover {
+            color: #087F83;
+        }
+
+        /* ====== Вывод ====== */
+        .result-box {
+            background: #f8fafc;
+            padding: 14px 16px;
+            border-radius: 20px;
+            margin-top: 16px;
+            border-left: 4px solid #3182ce;
+            font-size: 0.9rem;
+        }
+
+        .alert {
+            background: #fff5f0;
+            border-left: 5px solid #e53e3e;
+            padding: 12px 14px;
+            border-radius: 20px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+
+        .info-box {
+            background: #f8fafc;
+            border-left: 5px solid #2c5282;
+            padding: 12px 14px;
+            border-radius: 20px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+
+        .steps-box {
+            background: #f0fff4;
+            border-left: 5px solid #38a169;
+            padding: 12px 14px;
+            border-radius: 20px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+
+        .box-title {
+            font-weight: 700;
+            margin-bottom: 2px;
+            color: #1e4a76;
+        }
+
+        .alert .box-title {
+            color: #9b2c2c;
+        }
+
+        .steps-box .box-title {
+            color: #276749;
+        }
+
+        .rule-line {
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .rule-line:first-child {
+            margin-top: 0;
+        }
+
+        .rule-next {
+            display: block;
+            font-size: 0.8rem;
+            color: #4a5568;
+        }
+
+        .badge {
+            background: #e53e3e10;
+            color: #c53030;
+            padding: 2px 10px;
+            border-radius: 40px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            display: inline-block;
+            white-space: nowrap;
+            vertical-align: baseline;
+        }
+
+        .badge.b-ref { background: #EDF0F3; color: #4a5568; }
+        .badge.b-rec { background: #e6f4ea; color: #276749; }
+        .badge.b-cond { background: #fffaf0; color: #9c4221; }
+        .badge.b-calc { background: #ebf4ff; color: #2c5282; }
+
+        .src-btn {
+            all: unset;
+            box-sizing: border-box;
+            cursor: pointer;
+            font-size: 0.75rem;
+            color: #2c5282;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            text-underline-offset: 3px;
+            padding: 11px 6px;
+            margin: -11px 0;
+            white-space: nowrap;
+        }
+
+        .src-body {
+            font-size: 0.78rem;
+            color: #4a5568;
+            margin-top: 6px;
+            padding: 8px 10px;
+            border-top: 1px dashed #cbd5e0;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .src-body a, .small-text a, .footer a {
+            color: #2c5282;
+        }
+
+        .note-line {
+            font-size: 0.8rem;
+            color: #4a5568;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .gate-note {
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-top: 10px;
+            padding: 10px 14px;
+            border-radius: 16px;
+            line-height: 1.5;
+        }
+
+        .gate-note.locked   { background: #fff5f5; color: #c53030; border-left: 4px solid #c53030; }
+        .gate-note.unlocked { background: #f0fff4; color: #276749; border-left: 4px solid #38a169; }
+
+        details.more {
+            margin-top: 12px;
+            border-top: 1px dashed #cbd5e0;
+            padding-top: 4px;
+        }
+
+        details.more > summary {
+            cursor: pointer;
+            list-style: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #2c5282;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        details.more > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details.more > summary::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-right: 2px solid #2c5282;
+            border-bottom: 2px solid #2c5282;
+            transform: rotate(-45deg);
+            transition: transform 0.2s;
+            flex: 0 0 auto;
+        }
+
+        details.more[open] > summary::before {
+            transform: rotate(45deg);
+        }
+
+        details.more .more-body {
+            font-size: 0.82rem;
+            color: #2d3748;
+            padding-bottom: 6px;
+        }
+
+        .help-fig {
+            margin: 10px 0 4px;
+            background: #f8fafc;
+            border: 1px solid #e2edf2;
+            border-radius: 16px;
+            padding: 8px;
+        }
+
+        .help-fig svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-width: 520px;
+            margin: 0 auto;
+        }
+
+        .help-cap {
+            font-size: 0.82rem;
+            line-height: 1.5;
+            margin-top: 8px;
+        }
+
+        .small-text {
+            font-size: 0.75rem;
+            color: #4a5568;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .empty {
+            font-size: 0.85rem;
+            color: #4a5568;
+            margin-top: 12px;
+        }
+
+        /* ====== Шоковый индекс (как в калькуляторе кровотечения) ====== */
+        .si-block {
+            margin-top: 12px;
+            border-radius: 20px;
+            padding: 14px 16px;
+            border-left: 5px solid #aaa;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .si-block.si-plain  { background:#f8fafc; border-color:#3182ce; }
+        .si-block.si-green  { background:#f0fff4; border-color:#38a169; }
+        .si-block.si-yellow { background:#fffff0; border-color:#d69e2e; }
+        .si-block.si-orange { background:#fffaf0; border-color:#dd6b20; }
+        .si-block.si-red    { background:#fff5f5; border-color:#c53030; }
+        .si-block.si-darkred{ background:#ffe5e5; border-color:#742a2a; }
+
+        .si-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: #1e4a76;
+        }
+        .si-green  .si-value  { color: #276749; }
+        .si-yellow .si-value  { color: #744210; }
+        .si-orange .si-value  { color: #9c4221; }
+        .si-red    .si-value  { color: #c53030; }
+        .si-darkred .si-value { color: #742a2a; }
+
+        .si-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+            color: #2c5282;
+        }
+        .si-green  .si-label  { color: #276749; }
+        .si-yellow .si-label  { color: #744210; }
+        .si-orange .si-label  { color: #9c4221; }
+        .si-red    .si-label  { color: #c53030; }
+        .si-darkred .si-label { color: #742a2a; }
+
+        .si-interp {
+            font-size: 0.82rem;
+            margin-top: 6px;
+            color: #2d3748;
+            line-height: 1.5;
+        }
+        .si-range-bar {
+            display: flex;
+            height: 8px;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 10px 0 4px 0;
+            gap: 2px;
+        }
+        .si-range-bar div { flex: 1; border-radius: 4px; }
+        .si-range-bar .r1 { background:#38a169; }
+        .si-range-bar .r2 { background:#d69e2e; }
+        .si-range-bar .r3 { background:#dd6b20; }
+        .si-range-bar .r4 { background:#c53030; }
+        .si-range-bar .r5 { background:#742a2a; }
+        .si-range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            color: #4a5568;
+        }
+
+        /* ====== Блоки 11–13 ====== */
+        .mech {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid #e2edf2;
+        }
+
+        .mech:first-child {
+            border-top: none;
+            padding-top: 0;
+        }
+
+        .mech h3 {
+            font-size: 1rem;
+            color: #1e4a76;
+            margin-bottom: 4px;
+        }
+
+        .side {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-right: 6px;
+        }
+
+        .side.pro { color: #276749; }
+        .side.con { color: #c53030; }
+        .side.crit { color: #2c5282; }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+            gap: 0 32px;
+        }
+
+        .mon-phrase {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #9b2c2c;
+        }
+
+        .dyn {
+            margin-top: 12px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+            gap: 8px 16px;
+        }
+
+        .dyn-item {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+        }
+
+        .dyn-item .k {
+            color: #2c5282;
+            font-weight: 500;
+            font-size: 0.78rem;
+        }
+
+        .dyn-item .v {
+            font-weight: 700;
+            font-size: 1rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .report {
+            margin-top: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2edf2;
+            border-radius: 16px;
+            padding: 12px 14px;
+            font-family: inherit;
+            font-size: 0.82rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            max-height: 340px;
+            overflow-y: auto;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .btn {
+            background: #2c5282;
+            border: none;
+            color: white;
+            min-height: 46px;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #1a3a5f;
+        }
+
+        .btn.reset-btn {
+            background: #c53030;
+        }
+
+        .btn.reset-btn:hover {
+            background: #9b2c2c;
+        }
+
+        .btn.ghost {
+            background: white;
+            color: #2c5282;
+            border: 1px solid #cbd5e0;
+        }
+
+        .btn.ghost:hover {
+            background: #f8fafc;
+        }
+
+        .copied {
+            font-size: 0.85rem;
+            color: #276749;
+            font-weight: 600;
+            align-self: center;
+        }
+
+        dialog.confirm {
+            border: 1px solid #e2edf2;
+            border-radius: 28px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            width: min(380px, calc(100vw - 24px));
+            margin: auto;
+            color: #1e2a3e;
+        }
+
+        dialog.confirm::backdrop {
+            background: rgba(11, 59, 95, 0.35);
+        }
+
+        dialog.confirm h3 {
+            font-size: 1.1rem;
+            color: #1e4a76;
+            border-left: 5px solid #e53e3e;
+            padding-left: 12px;
+            margin-bottom: 10px;
+        }
+
+        .footer {
+            background: white;
+            border-radius: 28px;
+            border: 1px solid #e2edf2;
+            padding: 1.5rem;
+            margin-bottom: 24px;
+            font-size: 0.85rem;
+            line-height: 1.55;
+        }
+
+        .footer h2 {
+            font-size: 1.1rem;
+            color: #1e4a76;
+            border-left: 5px solid #e53e3e;
+            padding-left: 12px;
+            margin-bottom: 10px;
+        }
+
+        .footer ul {
+            padding-left: 20px;
+        }
+
+        .footer li {
+            margin-top: 6px;
+        }
+
+        .footer ol {
+            padding-left: 22px;
+            font-size: 0.78rem;
+            color: #4a5568;
+            overflow-wrap: anywhere;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; scroll-behavior: auto !important; }
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding: 12px;
+            }
+            h1 {
+                font-size: 1.35rem;
+            }
+            .sub {
+                font-size: 0.9rem;
+            }
+            .card, .footer {
+                padding: 1rem;
+                border-radius: 22px;
+            }
+            .card h2 {
+                font-size: 1.08rem;
+            }
+            .grid {
+                gap: 14px;
+                margin-bottom: 14px;
+            }
+            .card-wide {
+                margin-bottom: 14px;
+            }
+            .seg button {
+                font-size: 0.82rem;
+                padding: 4px 3px;
+            }
+        }
+
+        /* ====== Дополнения: сводка карточки, подсказки, группы ====== */
+        .card h2.card-h {
+            border-left: 5px solid #e53e3e;
+            padding-left: 12px;
+        }
+
+        .card-sum {
+            margin-top: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-sum[hidden] {
+            display: none;
+        }
+
+        .seg button {
+            hyphens: manual;
+            -webkit-hyphens: manual;
+        }
+
+        ol.legend {
+            margin: 8px 0 0 22px;
+            font-size: 0.82rem;
+            line-height: 1.5;
+        }
+
+        ol.legend li {
+            margin-top: 2px;
+        }
+
+        .wave-title {
+            font-weight: 600;
+            font-size: 0.82rem;
+            color: #1e4a76;
+            margin-top: 10px;
+        }
+
+        .wave-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .wave-grid figure {
+            margin: 0;
+        }
+
+        .wave-grid svg {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .wave-grid figcaption {
+            font-size: 0.75rem;
+            line-height: 1.3;
+            color: #2d3748;
+            margin-top: 4px;
+        }
+
+        .mech {
+            background: #f8fafc;
+            border: 1px solid #e2edf2;
+            border-radius: 20px;
+            padding: 12px 14px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+
+        .mech:first-child {
+            border-top: 1px solid #e2edf2;
+            padding-top: 12px;
+        }
+
+        .two-col {
+            gap: 0 16px;
+            align-items: start;
+        }
+
+        ol.crit {
+            margin: 6px 0 0 20px;
+            line-height: 1.5;
+        }
+
+        ol.crit li {
+            margin-top: 4px;
+        }
+
+        .st-y { color: #276749; font-weight: 700; }
+        .st-n { color: #c53030; font-weight: 700; }
+        .st-u { color: #697580; font-weight: 700; }
+
+        .points {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #2d3748;
+        }
+
+        ul.goals {
+            margin: 6px 0 0 20px;
+            line-height: 1.5;
+        }
+
+        .disc {
+            font-size: 0.8rem;
+            color: #4a5568;
+            margin-top: 12px;
+            line-height: 1.5;
+        }
+
+        details.srcs {
+            margin-top: 12px;
+        }
+
+        details.srcs > summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: #2c5282;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+        }
+
+        @media (max-width: 520px) {
+            .btn-row .btn {
+                flex: 1 1 100%;
+            }
+        }
+
+.two-col .mech.wide { grid-column: 1 / -1; }
+
+
+        /* ====== Состав суммы ====== */
+        ul.pts { list-style: none; margin: 0; padding: 0; font-size: 0.82rem; line-height: 1.4; }
+        ul.pts li { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; color: #2d3748; }
+        ul.pts li:last-child { border-bottom: 0; }
+        ul.pts li span:last-child { white-space: nowrap; font-weight: 600; color: #1e4a76; }
+        ul.pts li.head { color: #4a5568; font-weight: 600; }
+        ul.pts li.head span:last-child { color: #4a5568; }
+        .si-value { line-height: 1.25; }
+        .grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>ТЭЛА в акушерстве. Шкалы Geneva, YEARS, PESI</h1>
+    <div class="sub" id="sub"></div>
+    <nav class="steps" id="steps" aria-label="Блоки"></nav>
+    <noscript><div class="alert">Для работы калькулятора нужен JavaScript.</div></noscript>
+    <div class="grid" id="grid"></div>
+    <div id="outs"></div>
+    <div class="footer" id="footer"></div>
+</div>
+
+<dialog class="confirm" id="dlgNew" aria-labelledby="dlgNewTitle">
+    <h3 id="dlgNewTitle">Новый пациент</h3>
+    <p>Все введённые данные будут удалены.</p>
+    <div class="btn-row">
+        <button type="button" class="btn reset-btn" id="dlgNewYes">Очистить</button>
+        <button type="button" class="btn ghost" id="dlgNewNo">Отмена</button>
+    </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  const VERSION = '1.2';
+  const VERSION_DATE = '27.12.2026';
+  const KR_NAME = 'КР РФ «Венозные осложнения во время беременности и послеродовом периоде. Акушерская тромбоэмболия», 2025 (ID 723_2)';
+  const KR_URL = 'https://apicr.minzdrav.gov.ru/api.ashx?op=GetClinrecPdf&id=723_2';
+
+  /*LOGIC-START*/
+  // ---------- Расчёт (чистые функции, без обращения к странице) ----------
+  const yes = v => v === 'y';
+  function lack(S, ids) { return ids.filter(id => S[id] === undefined); }
+
+  // Приложение Г1. Баллы: оригинальная / упрощённая версия
+  const G3 = ['низкий риск', 'промежуточный риск', 'высокий риск'];
+  const G3_RANGE = { o: ['0–3', '4–10', '≥11'], s: ['0–1', '2–4', '≥5'] };
+  const G2 = ['ТЭЛА маловероятна', 'ТЭЛА вероятна'];
+  const G2_RANGE = { o: ['0–5', '≥6'], s: ['0–2', '≥3'] };
+  function calcGeneva(S) {
+    const missing = lack(S, ['age', 'hr', 'hemo', 'prevVte', 'surgery', 'activeCancer', 'limbPain', 'limbEdema']);
+    if (missing.length) return { ready: false, missing: missing };
+    const rows = [
+      ['Анамнез ТЭЛА или ТГВ', yes(S.prevVte), 3, 1],
+      ['ЧСС 75–94 уд./мин', S.hr >= 75 && S.hr <= 94, 3, 1],
+      ['ЧСС ≥95 уд./мин', S.hr >= 95, 5, 2],
+      ['Хирургия или перелом за последний месяц', yes(S.surgery), 2, 1],
+      ['Кровохарканье', yes(S.hemo), 2, 1],
+      ['Активный рак', yes(S.activeCancer), 2, 1],
+      ['Односторонняя боль в конечности', yes(S.limbPain), 3, 1],
+      ['Боль в нижней конечности при пальпации и односторонний отёк', yes(S.limbEdema), 4, 1],
+      ['Возраст >65 лет', S.age > 65, 1, 1]
+    ];
+    let o = 0, s = 0;
+    const items = [];
+    rows.forEach(r => { if (r[1]) { o += r[2]; s += r[3]; items.push({ t: r[0], o: r[2], s: String(r[3]) }); } });
+    return {
+      ready: true, o: o, s: s, items: items,
+      l3o: o <= 3 ? 0 : o <= 10 ? 1 : 2,
+      l3s: s <= 1 ? 0 : s <= 4 ? 1 : 2,
+      l2o: o <= 5 ? 0 : 1,
+      l2s: s <= 2 ? 0 : 1
+    };
+  }
+
+  // Приложение Г5. Адаптированный для беременных алгоритм YEARS
+  function calcYears(S) {
+    if (yes(S.dvtSigns) && S.usg === 'pos') return { state: 'dvt' };
+    const missing = lack(S, ['dvtSigns', 'hemo', 'peLikely']);
+    if (missing.length) return { state: 'missing', missing: missing };
+    const items = [];
+    if (yes(S.dvtSigns)) items.push('признаки ТГВ');
+    if (yes(S.hemo)) items.push('кровохарканье');
+    if (yes(S.peLikely)) items.push('ТЭЛА наиболее вероятный диагноз');
+    const n = items.length, thr = n === 0 ? 1000 : 500;
+    const r = { n: n, items: items, thr: thr, usg: yes(S.dvtSigns) ? S.usg : undefined };
+    if (yes(S.dvtSigns) && S.usg !== 'neg') { r.state = 'usg'; return r; }
+    if (S.ddimer === undefined) { r.state = 'needD'; return r; }
+    r.d = S.ddimer;
+    r.state = S.ddimer < thr ? 'excluded' : 'ctpa';
+    return r;
+  }
+
+  // Приложение Г2. Индекс PESI: первоначальная / упрощённая версия
+  const PESI_CLASS = [
+    ['I', 'очень низкая', '0–1,6%', '≤65'],
+    ['II', 'низкая', '1,7–3,5%', '66–85'],
+    ['III', 'умеренная', '3,2–7,1%', '86–105'],
+    ['IV', 'высокая', '4,0–11,4%', '106–125'],
+    ['V', 'очень высокая', '10,0–24,5%', '>125']
+  ];
+  const SPESI = ['1,0% (95% ДИ 0–2,1%)', '10,9% (95% ДИ 8,5–13,2%)'];
+  function calcPesi(S) {
+    const missing = lack(S, ['age', 'hr', 'malig', 'chf', 'lung', 'sbp', 'rr', 'temp', 'mental', 'spo2']);
+    if (missing.length) return { ready: false, missing: missing };
+    const cardioPulm = yes(S.chf) || yes(S.lung);
+    const both = yes(S.chf) && yes(S.lung);
+    const rows = [
+      ['Возраст, лет', true, S.age, '—'],
+      ['Злокачественное новообразование', yes(S.malig), 30, '1'],
+      ['Хроническая сердечная недостаточность', yes(S.chf), 10, both ? '1 на оба пункта' : '1'],
+      ['Хроническое заболевание лёгких', yes(S.lung), 10, both ? '' : '1'],
+      ['ЧСС ≥110 ударов в 1 мин', S.hr >= 110, 20, '1'],
+      ['Систолическое АД <100 мм рт. ст.', S.sbp < 100, 30, '1'],
+      ['ЧДД ≥30 в 1 мин', S.rr >= 30, 20, '—'],
+      ['Температура тела <36 °C', S.temp < 36, 20, '—'],
+      ['Изменённое сознание', yes(S.mental), 60, '—'],
+      ['Насыщение артериальной крови кислородом <90%', S.spo2 < 90, 20, '1']
+    ];
+    let o = 0;
+    const items = [];
+    rows.forEach(r => { if (r[1]) { o += r[2]; items.push({ t: r[0], o: r[2], s: r[3] }); } });
+    const s = (yes(S.malig) ? 1 : 0) + (cardioPulm ? 1 : 0) + (S.hr >= 110 ? 1 : 0) + (S.sbp < 100 ? 1 : 0) + (S.spo2 < 90 ? 1 : 0);
+    const cls = o <= 65 ? 0 : o <= 85 ? 1 : o <= 105 ? 2 : o <= 125 ? 3 : 4;
+    return { ready: true, o: o, s: s, cls: cls, items: items };
+  }
+  /*LOGIC-END*/
+
+  // ---------- Поля ----------
+  const YN = [['y', 'Да'], ['n', 'Нет']];
+  const FIELDS = {
+    age: { type: 'num', label: 'Возраст, лет', short: 'возраст', min: 10, max: 70, step: 1, int: true },
+    hr: { type: 'num', label: 'ЧСС, уд./мин', short: 'ЧСС', min: 20, max: 250, step: 1, int: true },
+    hemo: { type: 'seg', label: 'Кровохарканье', short: 'кровохарканье', opts: YN },
+    prevVte: { type: 'seg', label: 'Анамнез ТЭЛА или ТГВ', short: 'анамнез ТЭЛА или ТГВ', opts: YN },
+    surgery: { type: 'seg', label: 'Хирургия или перелом за последний месяц', short: 'хирургия или перелом за последний месяц', opts: YN },
+    activeCancer: { type: 'seg', label: 'Активный рак', short: 'активный рак', opts: YN },
+    limbPain: { type: 'seg', label: 'Односторонняя боль в конечности', short: 'односторонняя боль в конечности', opts: YN },
+    limbEdema: { type: 'seg', label: 'Боль в нижней конечности при пальпации и односторонний отёк', short: 'боль при пальпации и односторонний отёк', opts: YN },
+    dvtSigns: { type: 'seg', label: 'Признаки ТГВ', short: 'признаки ТГВ', opts: YN },
+    usg: { type: 'seg', label: 'УЗДГ вен ног: ТГВ', short: 'результат УЗДГ вен ног', opts: [['pos', 'Выявлен'], ['neg', 'Не выявлен'], ['nd', 'Не выполнено']], show: S => S.dvtSigns === 'y' },
+    peLikely: { type: 'seg', label: 'ТЭЛА наиболее вероятный диагноз', short: 'ТЭЛА наиболее вероятный диагноз', opts: YN },
+    ddimer: { type: 'num', label: 'D-димер, нг/мл', short: 'D-димер', min: 0, max: 100000, step: 'any', wide: true },
+    malig: { type: 'seg', label: 'Злокачественное новообразование', short: 'злокачественное новообразование', opts: YN },
+    chf: { type: 'seg', label: 'Хроническая сердечная недостаточность', short: 'хроническая сердечная недостаточность', opts: YN },
+    lung: { type: 'seg', label: 'Хроническое заболевание лёгких', short: 'хроническое заболевание лёгких', opts: YN },
+    sbp: { type: 'num', label: 'Систолическое АД, мм рт. ст.', short: 'систолическое АД', min: 30, max: 300, step: 1, int: true },
+    rr: { type: 'num', label: 'ЧДД, в 1 мин', short: 'ЧДД', min: 4, max: 80, step: 1, int: true },
+    temp: { type: 'num', label: 'Температура тела, °C', short: 'температура тела', min: 30, max: 43, step: 0.1 },
+    spo2: { type: 'num', label: 'Насыщение артериальной крови кислородом, %', short: 'насыщение крови кислородом', min: 50, max: 100, step: 1, int: true },
+    mental: { type: 'seg', label: 'Изменённое сознание', short: 'изменённое сознание', opts: YN }
+  };
+  const COMMON = ['age', 'hr', 'hemo'];
+  const BLOCKS = [
+    { n: 1, t: 'Общие данные', short: 'Общие данные', f: ['age', 'hr', 'hemo'] },
+    { n: 2, t: 'Шкала Geneva', short: 'Geneva', f: ['prevVte', 'surgery', 'activeCancer', 'limbPain', 'limbEdema'] },
+    { n: 3, t: 'YEARS для беременных', short: 'YEARS', f: ['dvtSigns', 'usg', 'peLikely', 'ddimer'] },
+    { n: 4, t: 'Индекс PESI', short: 'PESI', f: ['malig', 'chf', 'lung', 'mental', 'sbp', 'rr', 'temp', 'spo2'] }
+  ];
+  const OUT_BLOCKS = [{ n: 5, t: 'Заключение', short: 'Заключение' }];
+
+  const RULES = {
+    geneva: { app: 'Приложение Г1', grade: 'УУР B, УДД 2', q: 'У пациенток с подозрением на наличие ТЭЛА ее вероятность рекомендовано оценить с помощью модифицированной шкалы Geneva с целью верификации диагноза.' },
+    years: { app: 'Приложение Г5', grade: 'УУР C, УДД 4', q: 'С целью оценки клинической вероятности ТЭЛА у беременных женщин рекомендуется также использовать адаптированный для беременных алгоритм YEARS (Pregnancy-Adapted YEARS Algorithm).' },
+    ddimer: { app: 'раздел 2.3', grade: 'УУР C, УДД 1', q: 'Не рекомендуется использовать Д-димер в качестве основного биомаркера для диагностики ВТЭО в период беременности и в послеродовом периоде, а также для коррекции антикоагулянтной терапии.' },
+    pesi: { app: 'Приложение Г2', grade: 'УУР C, УДД 5', q: 'Для оценки прогноза для женщин во время беременности или в послеродовом периоде и определения вероятности смерти при ТЭЛА в ближайшие 30 суток рекомендовано использовать индекс PESI.' }
+  };
+
+  // ---------- Состояние ----------
+  const S = {};
+  const ui = { closed: {}, openSrc: {}, openRef: {}, raw: {} };
+  let lastR = null;
+
+  // ---------- Утилиты ----------
+  const $ = id => document.getElementById(id);
+  function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  function num(v) { return String(v).replace('.', ','); }
+  function plural(n, f) {
+    const a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return f[2];
+    if (b === 1) return f[0];
+    if (b >= 2 && b <= 4) return f[1];
+    return f[2];
+  }
+  // первая буква строчная, если это не сокращение (ЧСС, ЧДД)
+  function low(t) { return /^[А-ЯЁ][а-яё]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t; }
+  function used(items) { return items.map(i => low(i.t.replace('Возраст, лет', 'Возраст')) + ' (' + i.o + ')').join(', '); }
+  const pts = n => n + ' ' + plural(n, ['балл', 'балла', 'баллов']);
+  const yrs = n => n + ' ' + plural(n, ['год', 'года', 'лет']);
+  function nowStamp() {
+    const d = new Date(), p = x => (x < 10 ? '0' : '') + x;
+    return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear() + ', ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+
+  // ---------- Построение страницы ----------
+  function buildField(id) {
+    const f = FIELDS[id];
+    const w = document.createElement('div');
+    w.className = 'field'; w.id = 'w-' + id;
+    if (f.type === 'seg') {
+      w.classList.add('wide');
+      w.innerHTML = '<div class="lbl" id="l-' + id + '">' + esc(f.label) + '</div>'
+        + '<div class="seg" id="f-' + id + '" role="radiogroup" aria-labelledby="l-' + id + '" style="--n:' + f.opts.length + '"><span class="seg-thumb" aria-hidden="true"></span>'
+        + f.opts.map((o, i) => '<button type="button" role="radio" aria-checked="false" data-seg="' + id + '" data-val="' + o[0] + '" data-i="' + i + '">' + esc(o[1]) + '</button>').join('') + '</div>';
+    } else {
+      if (f.wide) w.classList.add('wide');
+      w.innerHTML = '<label for="f-' + id + '">' + esc(f.label) + '</label>'
+        + '<input type="number" inputmode="decimal" autocomplete="off" id="f-' + id + '" data-num="' + id + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '">'
+        + '<div class="field-err" id="e-' + id + '" hidden></div>';
+    }
+    return w;
+  }
+  function cardHead(n, t) {
+    return '<h2 class="card-h"><button type="button" class="card-toggle" data-toggle="' + n + '" aria-expanded="true" aria-controls="body-' + n + '">'
+      + '<span class="ttl">' + n + '. ' + esc(t) + '</span><span class="cnt" id="cnt-' + n + '"></span><span class="chev" aria-hidden="true"></span></button></h2>'
+      + '<div class="card-sum small-text" id="sum-' + n + '" hidden></div>';
+  }
+  function build() {
+    $('sub').textContent = 'Помощник расчёта рисков по шкалам для врачей · версия ' + VERSION + ' · источник сверен ' + VERSION_DATE;
+    const grid = $('grid');
+    BLOCKS.forEach(b => {
+      const c = document.createElement('section');
+      c.className = 'card'; c.id = 'card-' + b.n;
+      c.innerHTML = cardHead(b.n, b.t) + '<div class="card-body" id="body-' + b.n + '"><div class="mini-grid" id="fields-' + b.n + '"></div><div id="out-' + b.n + '" aria-live="polite"></div></div>';
+      grid.appendChild(c);
+      const fg = c.querySelector('.mini-grid');
+      b.f.forEach(id => fg.appendChild(buildField(id)));
+    });
+    const outs = $('outs');
+    OUT_BLOCKS.forEach(b => {
+      const c = document.createElement('section');
+      c.className = 'card card-wide'; c.id = 'card-' + b.n;
+      c.innerHTML = cardHead(b.n, b.t) + '<div class="card-body" id="body-' + b.n + '"><div id="out-' + b.n + '" aria-live="polite"></div>'
+        + '<div class="btn-row"><button type="button" class="btn" id="btnCopy">Скопировать заключение</button><button type="button" class="btn reset-btn" id="btnNew">Новый пациент</button><span class="copied" id="msg" role="status"></span></div>'
+        + '</div>';
+      outs.appendChild(c);
+    });
+    $('steps').innerHTML = BLOCKS.concat(OUT_BLOCKS).map(b => '<button type="button" class="step" id="step-' + b.n + '" data-step="' + b.n + '"><span class="num">' + b.n + '</span>' + esc(b.short) + '</button>').join('');
+    buildFooter();
+  }
+  function krLink() { return '<a href="' + esc(KR_URL) + '" target="_blank" rel="noopener noreferrer">' + esc(KR_NAME) + '</a>'; }
+  function buildFooter() {
+    $('footer').innerHTML = '<h2>Правила использования и ограничения</h2><ul>'
+      + '<li>Справочно-образовательный инструмент для врачей. Медицинским изделием и системой поддержки принятия врачебных решений не является.</li>'
+      + '<li>Предназначен для специалистов с высшим медицинским образованием, работающих с беременными и родильницами. Для пациентов не предназначен.</li>'
+      + '<li>Калькулятор только считает баллы по трём шкалам, указанным в КР, и показывает формулировки их ключей. Диагноз не устанавливает, лечение не назначает.</li>'
+      + '<li>Результат зависит от полноты и точности введённых данных. Баллы, пороги и формулировки приведены по КР на дату сверки и могут устареть.</li>'
+      + '<li>Данные не сохраняются и никуда не передаются, после закрытия или обновления страницы они удаляются. Не вводите персональные данные пациентки.</li>'
+      + '<li>Ответственность за клинические решения несёт лечащий врач.</li></ul>'
+      + '<div class="disc">Версия ' + VERSION + '. Источник сверен ' + VERSION_DATE + '.</div>'
+      + '<details class="srcs"><summary>Источник</summary><ol><li>' + krLink() + '. Приложения Г1 (шкала Geneva), Г2 (индекс PESI), Г5 (адаптированный алгоритм YEARS).</li></ol></details>';
+  }
+
+  // ---------- Ввод ----------
+  function setSeg(id, val) {
+    const g = $('f-' + id);
+    if (val === undefined) delete S[id]; else S[id] = val;
+    let idx = -1;
+    g.querySelectorAll('button').forEach((b, i) => { const on = b.dataset.val === val; b.setAttribute('aria-checked', on ? 'true' : 'false'); if (on) idx = i; });
+    g.classList.toggle('has-value', idx >= 0);
+    if (idx >= 0) g.style.setProperty('--i', idx);
+  }
+  function setErr(id, msg) {
+    const e = $('e-' + id), inp = $('f-' + id);
+    e.hidden = !msg; e.textContent = msg || '';
+    inp.classList.toggle('bad', !!msg);
+    inp.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  }
+  function readNum(id) {
+    const f = FIELDS[id], inp = $('f-' + id);
+    const raw = inp.value.trim().replace(',', '.');
+    if (raw === '') {
+      const invalid = inp.validity && inp.validity.badInput;
+      delete S[id]; setErr(id, invalid ? 'Введите число' : '');
+      return;
+    }
+    const v = parseFloat(raw);
+    if (!isFinite(v)) { delete S[id]; setErr(id, 'Введите число'); return; }
+    if (v < f.min || v > f.max) { delete S[id]; setErr(id, 'Допустимый диапазон: ' + num(f.min) + '–' + num(f.max)); return; }
+    if (f.int && Math.round(v) !== v) { delete S[id]; setErr(id, 'Введите целое число'); return; }
+    S[id] = v; setErr(id, '');
+  }
+  function clearField(id) {
+    const f = FIELDS[id];
+    if (f.type === 'seg') setSeg(id, undefined);
+    else { $('f-' + id).value = ''; delete S[id]; setErr(id, ''); }
+  }
+
+  // ---------- Вывод ----------
+  function srcBtn(key) {
+    const r = RULES[key], open = !!ui.openSrc[key];
+    return '<span class="badge b-ref">' + esc(r.grade) + '</span> <button type="button" class="src-btn" data-src="' + key + '" aria-expanded="' + open + '">источник</button>'
+      + (open ? '<div class="src-body">' + krLink() + ', ' + esc(r.app) + '. ' + esc(r.grade) + '. «' + esc(r.q) + '»</div>' : '');
+  }
+  function missingHtml(ids) {
+    const own = ids.filter(id => COMMON.indexOf(id) < 0).map(id => FIELDS[id].short);
+    const common = ids.filter(id => COMMON.indexOf(id) >= 0).map(id => FIELDS[id].short);
+    const parts = [];
+    if (common.length) parts.push('в блоке 1: ' + common.join(', '));
+    if (own.length) parts.push((common.length ? 'в этом блоке: ' : '') + own.join(', '));
+    return '<div class="empty">Для расчёта не хватает данных. Заполните ' + esc(parts.join('; ')) + '.</div>';
+  }
+  function breakdown(key, items, head) {
+    const open = ui.openRef[key] ? ' open' : '';
+    const body = items.length
+      ? '<ul class="pts"><li class="head"><span>Пункт</span><span>' + esc(head) + '</span></li>'
+        + items.map(i => '<li><span>' + esc(i.t) + '</span><span>' + esc(i.o + (i.s === '' ? '' : ' / ' + i.s)) + '</span></li>').join('') + '</ul>'
+      : '<div class="small-text">Ни один пункт не набрал баллов.</div>';
+    return '<details class="more" data-ref="' + key + '"' + open + '><summary>Состав суммы</summary><div class="more-body">' + body + '</div></details>';
+  }
+
+  function outCommon() {
+    return '<div class="note-line">Эти значения вводятся один раз и используются в нескольких шкалах: возраст и ЧСС в Geneva и PESI, кровохарканье в Geneva и YEARS.</div>';
+  }
+  function outGeneva(g) {
+    let h = '';
+    if (!g.ready) h += missingHtml(g.missing);
+    else {
+      const col = ['si-green', 'si-yellow', 'si-red'][g.l3o];
+      h += '<div class="si-block ' + col + '"><div class="si-label">Оригинальная версия</div><div class="si-value">' + pts(g.o) + '</div>'
+        + '<div class="si-interp">Трёхуровневая шкала: <b>' + G3[g.l3o] + '</b> (' + G3_RANGE.o[g.l3o] + ').<br>Двухуровневая шкала: <b>' + G2[g.l2o] + '</b> (' + G2_RANGE.o[g.l2o] + ').</div></div>'
+        + '<div class="result-box"><div class="rule-line"><b>Упрощённая версия: ' + pts(g.s) + '.</b> Трёхуровневая шкала: ' + G3[g.l3s] + ' (' + G3_RANGE.s[g.l3s] + '). Двухуровневая шкала: ' + G2[g.l2s] + ' (' + G2_RANGE.s[g.l2s] + ').</div></div>'
+        + breakdown('geneva', g.items, 'ориг. / упрощ.');
+    }
+    h += '<div class="note-line">' + srcBtn('geneva') + '</div>'
+      + '<div class="info-box"><div class="box-title">Комментарий КР</div><div class="rule-line">Шкала Geneva не была изучена и подтверждена в популяции беременных женщин. Основной вклад в балльную оценку вносят такие показатели как ЧСС, АД, мужской пол, пожилой возраст, наличие активного онкологического процесса. Физиологические особенности беременности имеют свои отличительные черты, что делает применение этой шкалы неоднозначным.</div></div>';
+    return h;
+  }
+  function yearsCount(y) {
+    return y.n + ' ' + plural(y.n, ['пункт', 'пункта', 'пунктов']) + ' из 3' + (y.items.length ? ' (' + y.items.join(', ') + ')' : '');
+  }
+  function outYears(y) {
+    let h = '';
+    if (y.state === 'missing') h += missingHtml(y.missing);
+    else if (y.state === 'dvt') {
+      h += '<div class="si-block si-orange"><div class="si-label">Вывод по схеме КР</div><div class="si-value">ТГВ выявлен</div>'
+        + '<div class="si-interp">Признаки ТГВ, при УЗДГ вен ног ТГВ выявлен. По схеме: <b>начало АТ терапии</b>.</div></div>';
+    } else if (y.state === 'usg') {
+      h += '<div class="si-block si-plain"><div class="si-label">YEARS: ' + esc(yearsCount(y)) + '</div><div class="si-value">УЗДГ вен ног</div>'
+        + '<div class="si-interp">При признаках ТГВ схема предусматривает УЗДГ вен ног. Укажите результат: при выявленном ТГВ схема ведёт к началу АТ терапии, при невыявленном оценка продолжается по D-димеру с порогом ' + y.thr + ' нг/мл.</div></div>';
+    } else if (y.state === 'needD') {
+      h += '<div class="si-block si-plain"><div class="si-label">YEARS: ' + esc(yearsCount(y)) + '</div><div class="si-value">Порог D-димера ' + y.thr + ' нг/мл</div>'
+        + '<div class="si-interp">Введите D-димер, чтобы получить вывод по схеме.</div></div>';
+    } else {
+      const ex = y.state === 'excluded';
+      h += '<div class="si-block ' + (ex ? 'si-green' : 'si-orange') + '"><div class="si-label">Вывод по схеме КР</div><div class="si-value">' + (ex ? 'ТЭЛА исключена' : 'КТ АПГ') + '</div>'
+        + '<div class="si-interp">YEARS: ' + esc(yearsCount(y)) + '. D-димер ' + num(y.d) + ' нг/мл ' + (ex ? '&lt;' : '≥') + ' ' + y.thr + ' нг/мл.<br>По схеме: <b>'
+        + (ex ? 'АТ терапия не показана' : 'начало АТ терапии при верификации ТЭЛА при КТ АПГ') + '</b>.</div></div>';
+    }
+    h += '<div class="note-line">' + srcBtn('years') + '</div>'
+      + '<div class="info-box"><div class="box-title">Ограничения по КР</div>'
+      + '<div class="rule-line">В КР алгоритм приведён для беременных: схема начинается с подозрения на ТЭЛА при беременности.</div>'
+      + '<div class="rule-line">Необходимо учитывать референсные значения Д-димера лабораторий (у беременных/рожениц/родильниц).</div>'
+      + '<div class="rule-line">Не рекомендуется использовать Д-димер в качестве основного биомаркера для диагностики ВТЭО в период беременности и в послеродовом периоде, а также для коррекции антикоагулянтной терапии. ' + srcBtn('ddimer') + '</div></div>';
+    return h;
+  }
+  function outPesi(p) {
+    let h = '';
+    if (!p.ready) h += missingHtml(p.missing);
+    else {
+      const c = PESI_CLASS[p.cls];
+      const col = ['si-green', 'si-yellow', 'si-orange', 'si-red', 'si-darkred'][p.cls];
+      h += '<div class="si-block ' + col + '"><div class="si-label">Первоначальная версия</div><div class="si-value">' + pts(p.o) + ' · класс ' + c[0] + '</div>'
+        + '<div class="si-interp">Класс ' + c[0] + ' (' + c[3] + ' баллов): <b>' + c[1] + ' ожидаемая смертность</b> в ближайшие 30 суток (' + c[2] + ').</div></div>'
+        + '<div class="result-box"><div class="rule-line"><b>Упрощённая версия: ' + pts(p.s) + '.</b> Ожидаемая смертность в ближайшие 30 суток ' + SPESI[p.s === 0 ? 0 : 1] + '.</div></div>'
+        + breakdown('pesi', p.items, 'первонач. / упрощ.');
+    }
+    h += '<div class="note-line">' + srcBtn('pesi') + '</div>'
+      + '<div class="note-line">В КР индекс PESI предназначен для оценки прогноза при ТЭЛА у женщин во время беременности или в послеродовом периоде.</div>';
+    return h;
+  }
+
+  function reportText(R) {
+    const L = [];
+    if (R.g.ready) {
+      L.push('Шкала Geneva: оригинальная версия ' + pts(R.g.o) + ' (трёхуровневая шкала: ' + G3[R.g.l3o] + '; двухуровневая шкала: ' + G2[R.g.l2o] + '); упрощённая версия '
+        + pts(R.g.s) + ' (' + G3[R.g.l3s] + '; ' + G2[R.g.l2s] + ').'
+        + (R.g.items.length ? ' Учтено: ' + used(R.g.items) + '.' : ''));
+    }
+    const y = R.y;
+    if (y.state === 'dvt') L.push('Алгоритм YEARS для беременных: признаки ТГВ, при УЗДГ вен ног ТГВ выявлен. По схеме КР: начало АТ терапии.');
+    else if (y.state === 'usg') L.push('Алгоритм YEARS для беременных: ' + yearsCount(y) + '. При признаках ТГВ схема КР предусматривает УЗДГ вен ног, ' + (y.usg === 'nd' ? 'исследование не выполнено.' : 'результат не указан.'));
+    else if (y.state === 'needD') L.push('Алгоритм YEARS для беременных: ' + yearsCount(y) + '.' + (y.usg === 'neg' ? ' УЗДГ вен ног: ТГВ не выявлен.' : '') + ' Порог D-димера по схеме КР ' + y.thr + ' нг/мл, значение D-димера не указано.');
+    else if (y.state === 'excluded' || y.state === 'ctpa') {
+      L.push('Алгоритм YEARS для беременных: ' + yearsCount(y) + (y.usg === 'neg' ? '; УЗДГ вен ног: ТГВ не выявлен' : '') + '; D-димер ' + num(y.d) + ' нг/мл при пороге ' + y.thr + ' нг/мл. По схеме КР: '
+        + (y.state === 'excluded' ? 'ТЭЛА исключена, АТ терапия не показана.' : 'КТ АПГ, начало АТ терапии при верификации ТЭЛА при КТ АПГ.'));
+    }
+    if (R.p.ready) {
+      const c = PESI_CLASS[R.p.cls];
+      L.push('Индекс PESI: ' + pts(R.p.o) + ', класс ' + c[0] + ', ' + c[1] + ' ожидаемая смертность в ближайшие 30 суток (' + c[2] + '); упрощённая версия '
+        + pts(R.p.s) + ', ожидаемая смертность ' + SPESI[R.p.s === 0 ? 0 : 1] + '.'
+        + ' Учтено: ' + used(R.p.items) + '.');
+    }
+    if (!L.length) return '';
+    const head = ['ТЭЛА в акушерстве. Оценка по шкалам (КР РФ, ID 723_2, 2025)', 'Дата и время оценки: ' + R.time];
+    const d = [];
+    if (S.age !== undefined) d.push('возраст ' + yrs(S.age));
+    if (S.hr !== undefined) d.push('ЧСС ' + S.hr + ' уд./мин');
+    if (S.sbp !== undefined) d.push('систолическое АД ' + S.sbp + ' мм рт. ст.');
+    if (S.rr !== undefined) d.push('ЧДД ' + S.rr + ' в 1 мин');
+    if (S.temp !== undefined) d.push('температура тела ' + num(S.temp) + ' °C');
+    if (S.spo2 !== undefined) d.push('насыщение крови кислородом ' + S.spo2 + '%');
+    if (d.length) head.push('Показатели: ' + d.join(', ') + '.');
+    return head.concat(L, ['Расчёт справочный. По КР: шкала Geneva не была изучена и подтверждена в популяции беременных женщин; необходимо учитывать референсные значения Д-димера лабораторий (у беременных/рожениц/родильниц).']).join('\n');
+  }
+
+  function compute() {
+    return { g: calcGeneva(S), y: calcYears(S), p: calcPesi(S), time: nowStamp() };
+  }
+  function render(R) {
+    $('out-1').innerHTML = outCommon();
+    $('out-2').innerHTML = outGeneva(R.g);
+    $('out-3').innerHTML = outYears(R.y);
+    $('out-4').innerHTML = outPesi(R.p);
+    const txt = reportText(R);
+    $('out-5').innerHTML = txt ? '<div class="report" id="report" tabindex="0">' + esc(txt) + '</div>'
+      : '<div class="empty">Заключение появится после расчёта хотя бы одной шкалы.</div>';
+
+    // видимость зависимых полей
+    Object.keys(FIELDS).forEach(id => { if (FIELDS[id].show) $('w-' + id).hidden = !FIELDS[id].show(S); });
+
+    // счётчики, шаги, свёрнутые карточки
+    const yDone = ['dvt', 'excluded', 'ctpa'].indexOf(R.y.state) >= 0;
+    const done = { 1: COMMON.every(id => S[id] !== undefined), 2: R.g.ready, 3: yDone, 4: R.p.ready, 5: !!txt };
+    const sum = {
+      2: R.g.ready ? pts(R.g.o) + ': ' + G3[R.g.l3o] + ', ' + G2[R.g.l2o] : '',
+      3: R.y.state === 'dvt' ? 'ТГВ выявлен' : R.y.state === 'excluded' ? 'ТЭЛА исключена' : R.y.state === 'ctpa' ? 'КТ АПГ' : '',
+      4: R.p.ready ? pts(R.p.o) + ', класс ' + PESI_CLASS[R.p.cls][0] : ''
+    };
+    BLOCKS.forEach(b => {
+      const vis = b.f.filter(id => !FIELDS[id].show || FIELDS[id].show(S));
+      const filled = vis.filter(id => S[id] !== undefined).length;
+      $('cnt-' + b.n).textContent = filled + ' из ' + vis.length;
+    });
+    $('cnt-5').hidden = true;
+    BLOCKS.concat(OUT_BLOCKS).forEach(b => {
+      $('step-' + b.n).classList.toggle('done', !!done[b.n]);
+      const c = $('card-' + b.n), closed = !!ui.closed[b.n];
+      c.classList.toggle('closed', closed);
+      c.querySelector('.card-toggle').setAttribute('aria-expanded', closed ? 'false' : 'true');
+      const s = $('sum-' + b.n);
+      s.hidden = !(closed && sum[b.n]);
+      s.textContent = sum[b.n] || '';
+    });
+  }
+  function update() {
+    if (S.dvtSigns !== 'y' && S.usg !== undefined) setSeg('usg', undefined);
+    lastR = compute();
+    render(lastR);
+  }
+
+  // ---------- Действия ----------
+  function say(t) { $('msg').textContent = t; if (t) setTimeout(() => { if ($('msg').textContent === t) $('msg').textContent = ''; }, 6000); }
+  function copyReport() {
+    const node = $('report');
+    if (!node) { say('Нет данных для заключения'); return; }
+    const text = node.textContent;
+    const manual = () => {
+      let ok = false;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); document.body.removeChild(ta);
+      } catch (e) { ok = false; }
+      if (ok) say('Заключение скопировано');
+      else {
+        const r = document.createRange(); r.selectNodeContents(node);
+        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        say('Текст выделен: скопируйте его вручную');
+      }
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => say('Заключение скопировано'), manual);
+    else manual();
+  }
+  function newPatient() {
+    Object.keys(FIELDS).forEach(clearField);
+    ui.openSrc = {}; ui.openRef = {}; ui.closed = {};
+    update();
+    say('');
+    window.scrollTo(0, 0);
+  }
+  function openCard(n, scroll) {
+    ui.closed[n] = false;
+    render(lastR);
+    if (scroll) $('card-' + n).scrollIntoView({ block: 'start' });
+  }
+
+  // ---------- События ----------
+  document.addEventListener('click', ev => {
+    const t = ev.target.closest('button');
+    if (!t) return;
+    if (t.dataset.seg) {
+      const id = t.dataset.seg;
+      setSeg(id, S[id] === t.dataset.val ? undefined : t.dataset.val);
+      update();
+    } else if (t.dataset.toggle !== undefined) {
+      const n = +t.dataset.toggle;
+      ui.closed[n] = !ui.closed[n];
+      render(lastR);
+    } else if (t.dataset.src) {
+      ui.openSrc[t.dataset.src] = !ui.openSrc[t.dataset.src];
+      render(lastR);
+      const again = document.querySelector('[data-src="' + t.dataset.src + '"]');
+      if (again) again.focus();
+    } else if (t.dataset.step !== undefined) {
+      openCard(+t.dataset.step, true);
+    } else if (t.id === 'btnCopy') copyReport();
+    else if (t.id === 'btnNew') { const d = $('dlgNew'); if (d.showModal) d.showModal(); else newPatient(); }
+    else if (t.id === 'dlgNewYes') { $('dlgNew').close(); newPatient(); }
+    else if (t.id === 'dlgNewNo') $('dlgNew').close();
+  });
+  document.addEventListener('input', ev => {
+    const id = ev.target.dataset && ev.target.dataset.num;
+    if (!id) return;
+    readNum(id);
+    update();
+  });
+  document.addEventListener('keydown', ev => {
+    const t = ev.target;
+    if (!t.dataset || !t.dataset.seg || (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft')) return;
+    const bs = Array.prototype.slice.call(t.parentNode.querySelectorAll('button'));
+    const i = bs.indexOf(t) + (ev.key === 'ArrowRight' ? 1 : -1);
+    if (bs[i]) { bs[i].focus(); ev.preventDefault(); }
+  });
+  document.addEventListener('toggle', ev => {
+    const d = ev.target;
+    if (d.dataset && d.dataset.ref !== undefined) ui.openRef[d.dataset.ref] = d.open;
+  }, true);
+  document.addEventListener('wheel', ev => { if (ev.target.type === 'number' && document.activeElement === ev.target) ev.target.blur(); }, { passive: true });
+
+  build();
+  update();
+})();
+</script>
+</body>
+</html>

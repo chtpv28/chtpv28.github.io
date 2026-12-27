@@ -1,0 +1,2826 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex">
+    <title>ШОК. Дифференциальная диагностика и гемодинамический мониторинг</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            background: #f0f4f8;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            padding: 20px;
+            color: #1e2a3e;
+            line-height: 1.4;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 0.25rem;
+            color: #0b3b5f;
+            line-height: 1.2;
+        }
+
+        .sub {
+            color: #2c5282;
+            border-left: 4px solid #e53e3e;
+            padding-left: 16px;
+            margin-bottom: 16px;
+            font-weight: 500;
+        }
+
+        /* ====== Шаги ====== */
+        .steps {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding: 10px 2px;
+            margin: 0 -2px 16px;
+            background: #f0f4f8;
+            scrollbar-width: thin;
+        }
+
+        .step {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 40px;
+            margin: 0;
+            padding: 6px 14px 6px 8px;
+            border-radius: 40px;
+            border: 1px solid #cbd5e0;
+            background: white;
+            color: #2c5282;
+            font-size: 0.82rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .step:hover {
+            background: #f8fafc;
+        }
+
+        .step .num {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 26px;
+            height: 26px;
+            border-radius: 40px;
+            background: #EDF0F3;
+            color: #697580;
+            font-size: 0.78rem;
+        }
+
+        .step.done .num {
+            background: #2c5282;
+            color: white;
+        }
+
+        .step.flag .num {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+            gap: 24px;
+            margin-bottom: 24px;
+            align-items: start;
+        }
+
+        .card {
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            padding: 1.5rem;
+            border: 1px solid #e2edf2;
+            scroll-margin-top: 70px;
+            min-width: 0;
+        }
+
+        .card-wide {
+            margin-bottom: 24px;
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #1e4a76;
+            border-left: 5px solid #e53e3e;
+            padding-left: 12px;
+            line-height: 1.25;
+        }
+
+        .card-toggle {
+            all: unset;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            min-height: 44px;
+            cursor: pointer;
+            font: inherit;
+            color: inherit;
+        }
+
+        .card-toggle:focus-visible,
+        .step:focus-visible,
+        .src-btn:focus-visible,
+        .seg button:focus-visible,
+        summary:focus-visible {
+            outline: 3px solid rgba(229,62,62,0.45);
+            outline-offset: 2px;
+            border-radius: 12px;
+        }
+
+        .card-toggle .ttl {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .card-toggle .cnt {
+            flex: 0 0 auto;
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #697580;
+            background: #EDF0F3;
+            border-radius: 40px;
+            padding: 3px 10px;
+            white-space: nowrap;
+        }
+
+        .card-toggle .chev {
+            flex: 0 0 auto;
+            width: 10px;
+            height: 10px;
+            border-right: 2px solid #2c5282;
+            border-bottom: 2px solid #2c5282;
+            transform: rotate(45deg);
+            transition: transform 0.2s;
+            margin-right: 4px;
+        }
+
+        .card.closed .chev {
+            transform: rotate(-45deg);
+        }
+
+        .card.closed .card-body {
+            display: none;
+        }
+
+        .card-body {
+            margin-top: 0.75rem;
+        }
+
+        label, .lbl {
+            display: block;
+            font-weight: 500;
+            margin-top: 12px;
+            margin-bottom: 4px;
+            font-size: 0.85rem;
+            color: #2c5282;
+        }
+
+        input[type=number] {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            border-radius: 16px;
+            border: 1px solid #cbd5e0;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: 0.2s;
+            background: #fefefe;
+            color: #1e2a3e;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #e53e3e;
+            box-shadow: 0 0 0 3px rgba(229,62,62,0.2);
+        }
+
+        input.bad {
+            border-color: #c53030;
+            background: #fff5f5;
+        }
+
+        .field-err {
+            font-size: 0.75rem;
+            color: #c53030;
+            margin-top: 4px;
+        }
+
+        .field[hidden] {
+            display: none;
+        }
+
+        .mini-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr));
+            gap: 0 14px;
+            align-items: end;
+        }
+
+        .mini-grid .wide {
+            grid-column: 1 / -1;
+        }
+
+        .subhead {
+            font-weight: 600;
+            color: #1e4a76;
+            margin-top: 18px;
+            padding-top: 12px;
+            border-top: 1px dashed #cbd5e0;
+        }
+
+        /* ====== Сегментированный переключатель ====== */
+        .seg {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+            background: #EDF0F3;
+            border-radius: 14px;
+            padding: 3px;
+            min-height: 48px;
+            isolation: isolate;
+        }
+
+        .seg-thumb {
+            position: absolute;
+            z-index: -1;
+            top: 3px;
+            bottom: 3px;
+            left: 3px;
+            width: calc((100% - 6px) / var(--n));
+            border-radius: 10px;
+            background: #ffffff;
+            box-shadow: 0 1px 3px rgba(16,24,40,0.14), 0 1px 2px rgba(16,24,40,0.08);
+            transform: translateX(calc(var(--i, 0) * 100%));
+            transition: transform 250ms cubic-bezier(0.4, 0, 0.2, 1), opacity 150ms;
+            opacity: 0;
+        }
+
+        .seg.has-value .seg-thumb {
+            opacity: 1;
+        }
+
+        .seg button {
+            all: unset;
+            box-sizing: border-box;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 42px;
+            padding: 4px 6px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            line-height: 1.15;
+            color: #697580;
+            cursor: pointer;
+            transition: color 250ms;
+            overflow-wrap: anywhere;
+        }
+
+        .seg button[aria-checked="true"] {
+            color: #087F83;
+        }
+
+        .seg button:hover {
+            color: #1e2a3e;
+        }
+
+        .seg button[aria-checked="true"]:hover {
+            color: #087F83;
+        }
+
+        /* ====== Вывод ====== */
+        .result-box {
+            background: #f8fafc;
+            padding: 14px 16px;
+            border-radius: 20px;
+            margin-top: 16px;
+            border-left: 4px solid #3182ce;
+            font-size: 0.9rem;
+        }
+
+        .alert {
+            background: #fff5f0;
+            border-left: 5px solid #e53e3e;
+            padding: 12px 14px;
+            border-radius: 20px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+
+        .info-box {
+            background: #f8fafc;
+            border-left: 5px solid #2c5282;
+            padding: 12px 14px;
+            border-radius: 20px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+
+        .steps-box {
+            background: #f0fff4;
+            border-left: 5px solid #38a169;
+            padding: 12px 14px;
+            border-radius: 20px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+
+        .box-title {
+            font-weight: 700;
+            margin-bottom: 2px;
+            color: #1e4a76;
+        }
+
+        .alert .box-title {
+            color: #9b2c2c;
+        }
+
+        .steps-box .box-title {
+            color: #276749;
+        }
+
+        .rule-line {
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .rule-line:first-child {
+            margin-top: 0;
+        }
+
+        .rule-next {
+            display: block;
+            font-size: 0.8rem;
+            color: #4a5568;
+        }
+
+        .badge {
+            background: #e53e3e10;
+            color: #c53030;
+            padding: 2px 10px;
+            border-radius: 40px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            display: inline-block;
+            white-space: nowrap;
+            vertical-align: baseline;
+        }
+
+        .badge.b-ref { background: #EDF0F3; color: #4a5568; }
+        .badge.b-rec { background: #e6f4ea; color: #276749; }
+        .badge.b-cond { background: #fffaf0; color: #9c4221; }
+        .badge.b-calc { background: #ebf4ff; color: #2c5282; }
+
+        .src-btn {
+            all: unset;
+            box-sizing: border-box;
+            cursor: pointer;
+            font-size: 0.75rem;
+            color: #2c5282;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            text-underline-offset: 3px;
+            padding: 11px 6px;
+            margin: -11px 0;
+            white-space: nowrap;
+        }
+
+        .src-body {
+            font-size: 0.78rem;
+            color: #4a5568;
+            margin-top: 6px;
+            padding: 8px 10px;
+            border-top: 1px dashed #cbd5e0;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        .src-body a, .small-text a, .footer a {
+            color: #2c5282;
+        }
+
+        .note-line {
+            font-size: 0.8rem;
+            color: #4a5568;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .gate-note {
+            font-size: 0.8rem;
+            font-weight: 500;
+            margin-top: 10px;
+            padding: 10px 14px;
+            border-radius: 16px;
+            line-height: 1.5;
+        }
+
+        .gate-note.locked   { background: #fff5f5; color: #c53030; border-left: 4px solid #c53030; }
+        .gate-note.unlocked { background: #f0fff4; color: #276749; border-left: 4px solid #38a169; }
+
+        details.more {
+            margin-top: 12px;
+            border-top: 1px dashed #cbd5e0;
+            padding-top: 4px;
+        }
+
+        details.more > summary {
+            cursor: pointer;
+            list-style: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #2c5282;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        details.more > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        details.more > summary::before {
+            content: '';
+            width: 7px;
+            height: 7px;
+            border-right: 2px solid #2c5282;
+            border-bottom: 2px solid #2c5282;
+            transform: rotate(-45deg);
+            transition: transform 0.2s;
+            flex: 0 0 auto;
+        }
+
+        details.more[open] > summary::before {
+            transform: rotate(45deg);
+        }
+
+        details.more .more-body {
+            font-size: 0.82rem;
+            color: #2d3748;
+            padding-bottom: 6px;
+        }
+
+        .help-fig {
+            margin: 10px 0 4px;
+            background: #f8fafc;
+            border: 1px solid #e2edf2;
+            border-radius: 16px;
+            padding: 8px;
+        }
+
+        .help-fig svg {
+            display: block;
+            width: 100%;
+            height: auto;
+            max-width: 520px;
+            margin: 0 auto;
+        }
+
+        .help-cap {
+            font-size: 0.82rem;
+            line-height: 1.5;
+            margin-top: 8px;
+        }
+
+        .small-text {
+            font-size: 0.75rem;
+            color: #4a5568;
+            margin-top: 8px;
+            line-height: 1.5;
+        }
+
+        .empty {
+            font-size: 0.85rem;
+            color: #4a5568;
+            margin-top: 12px;
+        }
+
+        /* ====== Шоковый индекс (как в калькуляторе кровотечения) ====== */
+        .si-block {
+            margin-top: 12px;
+            border-radius: 20px;
+            padding: 14px 16px;
+            border-left: 5px solid #aaa;
+            transition: background 0.3s, border-color 0.3s;
+        }
+        .si-block.si-plain  { background:#f8fafc; border-color:#3182ce; }
+        .si-block.si-green  { background:#f0fff4; border-color:#38a169; }
+        .si-block.si-yellow { background:#fffff0; border-color:#d69e2e; }
+        .si-block.si-orange { background:#fffaf0; border-color:#dd6b20; }
+        .si-block.si-red    { background:#fff5f5; border-color:#c53030; }
+        .si-block.si-darkred{ background:#ffe5e5; border-color:#742a2a; }
+
+        .si-value {
+            font-size: 1.6rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            color: #1e4a76;
+        }
+        .si-green  .si-value  { color: #276749; }
+        .si-yellow .si-value  { color: #744210; }
+        .si-orange .si-value  { color: #9c4221; }
+        .si-red    .si-value  { color: #c53030; }
+        .si-darkred .si-value { color: #742a2a; }
+
+        .si-label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+            color: #2c5282;
+        }
+        .si-green  .si-label  { color: #276749; }
+        .si-yellow .si-label  { color: #744210; }
+        .si-orange .si-label  { color: #9c4221; }
+        .si-red    .si-label  { color: #c53030; }
+        .si-darkred .si-label { color: #742a2a; }
+
+        .si-interp {
+            font-size: 0.82rem;
+            margin-top: 6px;
+            color: #2d3748;
+            line-height: 1.5;
+        }
+        .si-range-bar {
+            display: flex;
+            height: 8px;
+            border-radius: 8px;
+            overflow: hidden;
+            margin: 10px 0 4px 0;
+            gap: 2px;
+        }
+        .si-range-bar div { flex: 1; border-radius: 4px; }
+        .si-range-bar .r1 { background:#38a169; }
+        .si-range-bar .r2 { background:#d69e2e; }
+        .si-range-bar .r3 { background:#dd6b20; }
+        .si-range-bar .r4 { background:#c53030; }
+        .si-range-bar .r5 { background:#742a2a; }
+        .si-range-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.68rem;
+            color: #4a5568;
+        }
+
+        /* ====== Блоки 11–13 ====== */
+        .mech {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid #e2edf2;
+        }
+
+        .mech:first-child {
+            border-top: none;
+            padding-top: 0;
+        }
+
+        .mech h3 {
+            font-size: 1rem;
+            color: #1e4a76;
+            margin-bottom: 4px;
+        }
+
+        .side {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            margin-right: 6px;
+        }
+
+        .side.pro { color: #276749; }
+        .side.con { color: #c53030; }
+        .side.crit { color: #2c5282; }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+            gap: 0 32px;
+        }
+
+        .mon-phrase {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #9b2c2c;
+        }
+
+        .dyn {
+            margin-top: 12px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+            gap: 8px 16px;
+        }
+
+        .dyn-item {
+            background: #f8fafc;
+            border-radius: 16px;
+            padding: 10px 14px;
+            font-size: 0.85rem;
+        }
+
+        .dyn-item .k {
+            color: #2c5282;
+            font-weight: 500;
+            font-size: 0.78rem;
+        }
+
+        .dyn-item .v {
+            font-weight: 700;
+            font-size: 1rem;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .report {
+            margin-top: 12px;
+            background: #f8fafc;
+            border: 1px solid #e2edf2;
+            border-radius: 16px;
+            padding: 12px 14px;
+            font-family: inherit;
+            font-size: 0.82rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            max-height: 340px;
+            overflow-y: auto;
+        }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .btn {
+            background: #2c5282;
+            border: none;
+            color: white;
+            min-height: 46px;
+            padding: 10px 22px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #1a3a5f;
+        }
+
+        .btn.reset-btn {
+            background: #c53030;
+        }
+
+        .btn.reset-btn:hover {
+            background: #9b2c2c;
+        }
+
+        .btn.ghost {
+            background: white;
+            color: #2c5282;
+            border: 1px solid #cbd5e0;
+        }
+
+        .btn.ghost:hover {
+            background: #f8fafc;
+        }
+
+        .copied {
+            font-size: 0.85rem;
+            color: #276749;
+            font-weight: 600;
+            align-self: center;
+        }
+
+        dialog.confirm {
+            border: 1px solid #e2edf2;
+            border-radius: 28px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.15);
+            width: min(380px, calc(100vw - 24px));
+            margin: auto;
+            color: #1e2a3e;
+        }
+
+        dialog.confirm::backdrop {
+            background: rgba(11, 59, 95, 0.35);
+        }
+
+        dialog.confirm h3 {
+            font-size: 1.1rem;
+            color: #1e4a76;
+            border-left: 5px solid #e53e3e;
+            padding-left: 12px;
+            margin-bottom: 10px;
+        }
+
+        .footer {
+            background: white;
+            border-radius: 28px;
+            border: 1px solid #e2edf2;
+            padding: 1.5rem;
+            margin-bottom: 24px;
+            font-size: 0.85rem;
+            line-height: 1.55;
+        }
+
+        .footer h2 {
+            font-size: 1.1rem;
+            color: #1e4a76;
+            border-left: 5px solid #e53e3e;
+            padding-left: 12px;
+            margin-bottom: 10px;
+        }
+
+        .footer ul {
+            padding-left: 20px;
+        }
+
+        .footer li {
+            margin-top: 6px;
+        }
+
+        .footer ol {
+            padding-left: 22px;
+            font-size: 0.78rem;
+            color: #4a5568;
+            overflow-wrap: anywhere;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0 0 0 0);
+            white-space: nowrap;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; scroll-behavior: auto !important; }
+        }
+
+        @media (max-width: 760px) {
+            body {
+                padding: 12px;
+            }
+            h1 {
+                font-size: 1.35rem;
+            }
+            .sub {
+                font-size: 0.9rem;
+            }
+            .card, .footer {
+                padding: 1rem;
+                border-radius: 22px;
+            }
+            .card h2 {
+                font-size: 1.08rem;
+            }
+            .grid {
+                gap: 14px;
+                margin-bottom: 14px;
+            }
+            .card-wide {
+                margin-bottom: 14px;
+            }
+            .seg button {
+                font-size: 0.82rem;
+                padding: 4px 3px;
+            }
+        }
+
+        /* ====== Дополнения: сводка карточки, подсказки, группы ====== */
+        .card h2.card-h {
+            border-left: 5px solid #e53e3e;
+            padding-left: 12px;
+        }
+
+        .card-sum {
+            margin-top: 6px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .card-sum[hidden] {
+            display: none;
+        }
+
+        .seg button {
+            hyphens: manual;
+            -webkit-hyphens: manual;
+        }
+
+        ol.legend {
+            margin: 8px 0 0 22px;
+            font-size: 0.82rem;
+            line-height: 1.5;
+        }
+
+        ol.legend li {
+            margin-top: 2px;
+        }
+
+        .wave-title {
+            font-weight: 600;
+            font-size: 0.82rem;
+            color: #1e4a76;
+            margin-top: 10px;
+        }
+
+        .wave-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .wave-grid figure {
+            margin: 0;
+        }
+
+        .wave-grid svg {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .wave-grid figcaption {
+            font-size: 0.75rem;
+            line-height: 1.3;
+            color: #2d3748;
+            margin-top: 4px;
+        }
+
+        .mech {
+            background: #f8fafc;
+            border: 1px solid #e2edf2;
+            border-radius: 20px;
+            padding: 12px 14px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+        }
+
+        .mech:first-child {
+            border-top: 1px solid #e2edf2;
+            padding-top: 12px;
+        }
+
+        .two-col {
+            gap: 0 16px;
+            align-items: start;
+        }
+
+        ol.crit {
+            margin: 6px 0 0 20px;
+            line-height: 1.5;
+        }
+
+        ol.crit li {
+            margin-top: 4px;
+        }
+
+        .st-y { color: #276749; font-weight: 700; }
+        .st-n { color: #c53030; font-weight: 700; }
+        .st-u { color: #697580; font-weight: 700; }
+
+        .points {
+            margin-top: 10px;
+            font-size: 0.85rem;
+            color: #2d3748;
+        }
+
+        ul.goals {
+            margin: 6px 0 0 20px;
+            line-height: 1.5;
+        }
+
+        .disc {
+            font-size: 0.8rem;
+            color: #4a5568;
+            margin-top: 12px;
+            line-height: 1.5;
+        }
+
+        details.srcs {
+            margin-top: 12px;
+        }
+
+        details.srcs > summary {
+            cursor: pointer;
+            font-weight: 600;
+            color: #2c5282;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+        }
+
+        @media (max-width: 520px) {
+            .btn-row .btn {
+                flex: 1 1 100%;
+            }
+        }
+
+.two-col .mech.wide { grid-column: 1 / -1; }
+
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>ШОК. Дифференциальная диагностика и гемодинамический мониторинг</h1>
+    <div class="sub" id="sub"></div>
+    <nav class="steps" id="steps" aria-label="Этапы"></nav>
+    <noscript><div class="alert">Для работы калькулятора нужен JavaScript.</div></noscript>
+    <div class="grid" id="grid"></div>
+    <div id="outs"></div>
+    <div class="footer" id="footer"></div>
+</div>
+
+<dialog class="confirm" id="dlgNew" aria-labelledby="dlgNewTitle">
+    <h3 id="dlgNewTitle">Новый пациент</h3>
+    <p>Все введённые данные и сохранённые временные точки будут удалены.</p>
+    <div class="btn-row">
+        <button type="button" class="btn reset-btn" id="dlgNewYes">Очистить</button>
+        <button type="button" class="btn ghost" id="dlgNewNo">Отмена</button>
+    </div>
+</dialog>
+
+<script>
+const RULES={"CAT-01":{"b":0,"t":"Режим определяет набор этиологических ветвей и ограничений методов","w":"Справочно","l":"—","n":"—","loc":"решение 1 этапа 0","g":"—","c":"B","s":["PRJ"]},"CAT-02":{"b":0,"t":"Положение на спине: возможна аортокавальная компрессия. Смещение матки влево уменьшает аортокавальную компрессию","w":"Справочно","l":"В КР срок указан для остановки кровообращения: 20 недель и более — критерий качества; более 20 недель — комментарий о реанимационных мероприятиях; ≥ 23 недель — рекомендация раздела 3 (УУР C, УДД 5). В калькуляторе принят порог 20 недель. Для шока без остановки кровообращения отдельной рекомендации нет","n":"—","loc":"критерий качества 5; раздел 3, комментарий о реанимационных мероприятиях; раздел 3, рекомендация о ротации матки влево","g":"срок ≥ 23 недель: УУР C, УДД 5; срок 20 недель и более: критерий качества и комментарий, без градации","c":"B","s":["KR_AFE"]},"CAT-03":{"b":0,"t":"При анафилактическом шоке беременную рекомендуется уложить на левый бок","w":"Показано","l":"Только ветвь «анафилаксия»","n":"—","loc":"рекомендация 10","g":"УУР C, УДД 5","c":"B","s":["KR_ANA"]},"CAT-04":{"b":0,"t":"Диаметр НПВ и индекс коллабирования меняются с гестационным сроком и в первые 48 ч после родов; пороги, полученные у небеременных, в этой популяции не валидированы","w":"Справочно","l":"Источник — тезисы конференции (n = 255 здоровых женщин), полный текст не опубликован","n":"—","loc":"тезисы OC14.02; ASE 2025, раздел RAP: «caval enlargement is common in pregnant women»","g":"—","c":"B","s":["IVCP","ASE"]},"GEN-01":{"b":1,"t":"ИМТ, кг/м²","w":"Расчёт","l":"—","n":"—","loc":"—","g":"—","c":"A","s":["STD"]},"GEN-03":{"b":1,"t":"Возраст ≥ 65 лет учитывается при выборе целевого среднего АД в ветви «сепсис»","w":"Справочно","l":"См. TGT-SEP-03","n":"—","loc":"рекомендация 14","g":"условная, низкая достоверность","c":"B","s":["SSC"]},"HEM-01":{"b":2,"t":"Среднее АД, мм рт. ст.","w":"Расчёт","l":"Расчётное значение при неинвазивном измерении; при инвазивном мониторинге вводится измеренное","n":"—","loc":"—","g":"—","c":"A","s":["STD"]},"HEM-02":{"b":2,"t":"Пульсовое АД, мм рт. ст.","w":"Расчёт","l":"—","n":"—","loc":"—","g":"—","c":"A","s":["STD"]},"HEM-03":{"b":2,"t":"Шоковый индекс","w":"Расчёт","l":"Неинформативен при приёме β-блокаторов, аритмиях, нарушениях проводимости, кардиостимуляторе","n":"—","loc":"ФАР 2024, рекомендация 10 и комментарий; КР ПРК 2025, определение ШИ","g":"ФАР: УДД 2, УУР B; КР ПРК: УУР C, УДД 4","c":"A","s":["FAR_HYP","KR_PPH"]},"HEM-04":{"b":2,"t":"Артериальная гипотензия (наиболее употребительный критерий: среднее АД < 65 или САД < 90 мм рт. ст.)","w":"Признак","l":"Критерий приведён в обосновании, это не рекомендация. При хронической гипертензии значимо относительное снижение АД","n":"Оценка тканевой перфузии (блок 4)","loc":"ESICM: обоснование к вопросу 1.1; SSC 2026: текст к рекомендации 10 («MAP < 65 mmHg, SBP < 90 mmHg, relative hypotension»)","g":"—","c":"C","s":["ESICM","SSC"]},"HEM-05":{"b":2,"t":"Отсутствие гипотензии не исключает шок. Оцените тканевую перфузию","w":"Справочно","l":"—","n":"Блоки 4 и 5","loc":"положение 2","g":"НПС, сильное согласие","c":"B","s":["ESICM"]},"HEM-06":{"b":2,"t":"Снижение САД на ≥ 30 % от рабочего уровня (критерий КР «Анафилактический шок»)","w":"Признак","l":"Критерий относится к анафилактическому шоку","n":"Ветвь «анафилаксия»","loc":"раздел «Термины и определения», определение АШ","g":"—","c":"C","s":["KR_ANA"]},"HEM-07":{"b":2,"t":"Снижение САД на ≥ 40 мм рт. ст. более 15 мин (критерий персистирующей гипотензии ESC для ТЭЛА)","w":"Признак","l":"Критерий применим, если снижение не вызвано впервые возникшей аритмией, гиповолемией или сепсисом","n":"Ветвь «ТЭЛА»","loc":"таблица 4","g":"—","c":"C","s":["ESC_PE"]},"HEM-08":{"b":2,"t":"Профиль АД: низкое ДАД при сохранном пульсовом АД соответствует вазодилатации","w":"Справочно","l":"В ESICM числовых порогов нет (мнение экспертов), поэтому автоматическим признаком не служит","n":"Блоки 6 и 11","loc":"обоснование к вопросу 1.1","g":"мнение экспертов","c":"B","s":["ESICM"]},"HEM-09":{"b":2,"t":"ПД ≥ 40 и ДАД < 50 мм рт. ст.: в протоколе ANDROMEDA-SHOCK-2 такой профиль служил основанием для вазопрессорной коррекции ДАД","w":"Признак","l":"Пороги протокола РКИ при септическом шоке у взрослых; не являются рекомендацией. В акушерской популяции не применялись","n":"Блок 11","loc":"раздел Methods, описание алгоритма (tier 1)","g":"РКИ, n = 1467","c":"C","s":["ANDRO"]},"HEM-10":{"b":2,"t":"ПД < 40 мм рт. ст.: в протоколе ANDROMEDA-SHOCK-2 — основание для оценки ответа на увеличение преднагрузки","w":"Признак","l":"То же","n":"Блок 9","loc":"раздел Methods, описание алгоритма (tier 1)","g":"РКИ, n = 1467","c":"C","s":["ANDRO"]},"HEM-11":{"b":2,"t":"Профиль АД: низкое пульсовое АД при сохранном ДАД соответствует низкому ударному объёму (гиповолемический или кардиогенный профиль)","w":"Справочно","l":"Числовых порогов в ESICM нет, поэтому автоматическим признаком не служит","n":"Блоки 6, 8, 9","loc":"обоснование к вопросу 1.1","g":"мнение экспертов","c":"B","s":["ESICM"]},"HEM-12":{"b":2,"t":"Числовые пороги профиля АД (ПД 40, ДАД 50 мм рт. ст.) получены у небеременных взрослых; у беременных и родильниц выводятся значения без интерпретации","w":"Справочно","l":"—","n":"—","loc":"критерии включения исследования","g":"—","c":"B","s":["ANDRO"]},"HEM-13":{"b":2,"t":"Шоковый индекс выводится числом без цветовой шкалы","w":"Справочно","l":"Градации разработаны для кровопотери","n":"—","loc":"решение 4 этапа 1","g":"—","c":"B","s":["PRJ"]},"HEM-14":{"b":2,"t":"Шоковый индекс ≥ 1: значение, характерное для острой массивной кровопотери. Норма у взрослых 0,5–0,7","w":"Признак","l":"См. HEM-03","n":"Hb, Ht, лактат, BE; поиск источника кровотечения","loc":"рекомендация 10, комментарий","g":"УДД 2, УУР B","c":"C","s":["FAR_HYP"]},"HEM-15":{"b":2,"t":"Шоковый индекс > 1,0: может использоваться для оценки кровопотери и прогноза потребности в трансфузии. Норма после родов 0,7–0,9","w":"Признак","l":"—","n":"Калькулятор акушерского кровотечения","loc":"раздел 2, рекомендация о шоковом индексе и комментарий","g":"УУР C, УДД 4","c":"C","s":["KR_PPH"]},"HEM-16":{"b":2,"t":"Цветовая шкала шокового индекса: ≤ 0,9 — норма после родов (0,7–0,9); 0,9–1,0 — выше нормы; > 1,0 — может быть использован для оценки кровопотери и прогноза потребности в трансфузии","w":"Справочно","l":"Градации 1,1 / 1,3 / 1,7 и фразы «нормальный ШИ не исключает массивную кровопотерю», «ШИ не служит показанием к ПМТ, ИВЛ или гистерэктомии» из калькулятора акушерского кровотечения v2.4 в КР отсутствуют и в калькулятор шока не перенесены","n":"—","loc":"раздел 2, рекомендация о шоковом индексе и комментарий","g":"УУР C, УДД 4","c":"B","s":["HCALC"]},"HEM-17":{"b":2,"t":"SpO₂ < 90 %: гипоксемия","w":"Признак","l":"Порог 90 % в использованных источниках — критерий гипоксии при ЭАЖ; для прочих ветвей служит ориентиром","n":"УЗИ лёгких, ЭхоКГ","loc":"критерии установления диагноза ЭАЖ, признак 2","g":"—","c":"C","s":["KR_AFE"]},"HEM-18":{"b":2,"t":"Первоочередные действия: мониторинг АД, ЧСС, ЭКГ, ЧДД, SpO₂ и диуреза; венозный доступ; лактат; прикроватная ЭхоКГ","w":"Показано / Предлагается (ЭхоКГ)","l":"Перечень, не алгоритм; последовательность определяется клинической ситуацией","n":"—","loc":"ФАР 2024, рекомендации 1 и 19; ESICM, положения 34 и 36; SSC 2026, рекомендация 8","g":"ФАР: УДД 5, УУР C (1), УДД 2, УУР B (19); ESICM 34: слабая, низкая; SSC 8: условная, низкая","c":"B","s":["FAR_HYP","ESICM","SSC"]},"HEM-19":{"b":2,"t":"Режим дыхания определяет применимые формулы НПВ и перечень функциональных проб","w":"Справочно","l":"—","n":"Блоки 8 и 9","loc":"ESICM, положения 17–24; ASE 2025, рис. 3","g":"—","c":"B","s":["ESICM","ASE"]},"HEM-20":{"b":2,"t":"Наличие вазопрессорной поддержки и факт начальной инфузии используются в критериях септического шока, ТЭЛА высокого риска и в условии фразы о расширенном мониторинге","w":"Справочно","l":"—","n":"Блоки 11, 12","loc":"КР ПИО, критерии септического шока; ESC 2019, таблица 4; ESICM, положения 27 и 37","g":"—","c":"B","s":["KR_PIO","ESC_PE","ESICM"]},"ETI-01":{"b":3,"t":"Открыта ветвь «кровотечение»","w":"Справочно","l":"—","n":"Блок 12; в акушерском режиме — калькулятор акушерского кровотечения","loc":"—","g":"—","c":"B","s":["PRJ"]},"ETI-02":{"b":3,"t":"Открыта ветвь «сепсис»","w":"Справочно","l":"—","n":"Лактат, блок 12","loc":"—","g":"—","c":"B","s":["PRJ"]},"ETI-03":{"b":3,"t":"Открыта ветвь «анафилаксия»","w":"Справочно","l":"—","n":"Блок 11","loc":"—","g":"—","c":"B","s":["PRJ"]},"ETI-04":{"b":3,"t":"Открыта ветвь «ТЭЛА». При гемодинамической нестабильности прикроватная ЭхоКГ — первый шаг дифференциальной диагностики","w":"Показано","l":"—","n":"Блок 6","loc":"ключевое положение 1 (раздел 12)","g":"—","c":"B","s":["ESC_PE"]},"ETI-05":{"b":3,"t":"Открыта ветвь «ЭАЖ»","w":"Справочно","l":"Временное окно ЭАЖ по КР: беременность, роды, кесарево сечение, до 12 ч после родов","n":"Блок 11","loc":"критерии установления диагноза ЭАЖ","g":"—","c":"B","s":["KR_AFE"]},"ETI-06":{"b":3,"t":"Открыта ветвь «кардиогенный механизм»","w":"Справочно","l":"—","n":"ЭКГ, тропонин, ЭхоКГ","loc":"рекомендации 3, 13, 15","g":"УДД 3, УУР C","c":"B","s":["FAR_CARD"]},"ETI-07":{"b":3,"t":"Открыта ветвь «обструктивный механизм»","w":"Справочно","l":"—","n":"ЭхоКГ, УЗИ лёгких","loc":"ESC 2025, таблица 17; Volpicelli 2012, B-D1-S4","g":"LUS: сильная, уровень A","c":"B","s":["ESC_PERI","LUS"]},"ETI-08":{"b":3,"t":"Высокая спинальная анестезия и токсическое действие местного анестетика входят в дифференциальный ряд ЭАЖ","w":"Справочно","l":"—","n":"—","loc":"раздел 1.6 / дифференциальная диагностика","g":"—","c":"B","s":["KR_AFE"]},"ETI-09":{"b":3,"t":"Критерий КР: жизнеугрожающие нарушения дыхания и/или снижение АД в сочетании с поражением других органов и систем, острое начало через минуты–часы после контакта с триггером","w":"Справочно","l":"Диагноз клинический","n":"Блок 11","loc":"раздел 2, критерии установления диагноза","g":"—","c":"B","s":["KR_ANA"]},"PERF-01":{"b":4,"t":"Время наполнения капилляров > 3 с: признак нарушения кожной перфузии","w":"Признак","l":"Зависит от освещения, температуры, пигментации кожи, заболеваний периферических сосудов","n":"Повторная оценка после вмешательства","loc":"ANDROMEDA-SHOCK-2, раздел CRT Assessment; SSC 2026, обоснование к рекомендации 52","g":"РКИ","c":"C","s":["ANDRO","SSC"]},"PERF-02":{"b":4,"t":"Как измерить: надавить предметным стеклом на ладонную поверхность дистальной фаланги пальца до побледнения, удерживать 10 с, отпустить, измерить время восстановления цвета секундомером","w":"Справочно","l":"Стандартизованная методика исследования; требует обучения","n":"—","loc":"раздел CRT Assessment","g":"—","c":"B","s":["ANDRO"]},"PERF-03":{"b":4,"t":"Кожную перфузию оценивают по времени наполнения капилляров; оценка может быть дополнена температурой кожи и мраморностью","w":"Показано","l":"—","n":"—","loc":"положение 5","g":"НПС, сильное согласие","c":"B","s":["ESICM"]},"PERF-04":{"b":4,"t":"Мраморность кожи: признак нарушения микроциркуляции","w":"Признак","l":"—","n":"—","loc":"ESICM, положение 5; Ait-Oufella 2011","g":"—","c":"C","s":["ESICM","AIT"]},"PERF-06":{"b":4,"t":"Темп диуреза, мл/кг/ч и мл/ч","w":"Расчёт","l":"—","n":"—","loc":"—","g":"—","c":"A","s":["STD"]},"PERF-07":{"b":4,"t":"Олигурия (< 30 мл/ч): признак тканевой гипоперфузии","w":"Признак","l":"Порог из критериев кардиогенного шока; в ESC 2019 — «олигурия/анурия» без числа","n":"—","loc":"ФАР 2025, диагностический критерий 2; ESC 2019, таблица 4","g":"—","c":"C","s":["FAR_CARD","ESC_PE"]},"PERF-08":{"b":4,"t":"Нарушение сознания: признак тканевой гипоперфузии","w":"Признак","l":"Исключить иные причины (седация, гипогликемия, ЧМТ)","n":"—","loc":"ФАР 2025, критерий 2; ESC 2019, таблица 4","g":"—","c":"C","s":["FAR_CARD","ESC_PE"]},"PERF-09":{"b":4,"t":"Холодные липкие кожные покровы: признак тканевой гипоперфузии","w":"Признак","l":"—","n":"—","loc":"там же","g":"—","c":"C","s":["FAR_CARD","ESC_PE"]},"PERF-10":{"b":4,"t":"Есть признаки тканевой гипоперфузии: [перечень]","w":"Признак","l":"Число признаков не переводится в вероятность или степень","n":"Блок 11","loc":"положения 1, 4, 5","g":"НПС","c":"C","s":["ESICM"]},"PERF-11":{"b":4,"t":"Гипоперфузия при отсутствии гипотензии: шок не исключён","w":"Признак","l":"—","n":"Лактат, ЭхоКГ","loc":"положение 2","g":"НПС","c":"C","s":["ESICM"]},"PERF-12":{"b":4,"t":"Гипотензия без признаков гипоперфузии по введённым данным. Критерии шока по ESICM включают снижение тканевой перфузии","w":"Признак","l":"Вывод зависит от полноты введённых данных","n":"Повторная оценка; поиск причины гипотензии","loc":"положения 1 и 4","g":"НПС","c":"C","s":["ESICM"]},"PERF-13":{"b":4,"t":"Тканевую перфузию оценивают повторно для наблюдения за динамикой шока","w":"Показано","l":"—","n":"Блок 13","loc":"положение 4","g":"НПС, сильное согласие","c":"B","s":["ESICM"]},"LAB-01":{"b":5,"t":"Лактат > 2 ммоль/л: гиперлактатемия (при шоке уровень лактата обычно > 2 ммоль/л)","w":"Признак","l":"Повышение лактата неспецифично; оценивается вместе с показателями перфузии","n":"Повторное измерение","loc":"ESICM, положение 3; SSC 2026, текст к рекомендации 10","g":"ESICM: НПС, сильное согласие","c":"C","s":["ESICM","SSC"]},"LAB-02":{"b":5,"t":"Целесообразно рассмотреть повторные измерения лактата как ориентир при проведении интенсивной терапии","w":"Предлагается","l":"Числовая цель снижения не задаётся","n":"Блок 13","loc":"рекомендация 51","g":"условная, низкая достоверность","c":"B","s":["SSC"]},"LAB-03":{"b":5,"t":"Изменение лактата между оценками, ммоль/л и %","w":"Расчёт","l":"Порог «достаточного» снижения в калькулятор не включён","n":"—","loc":"—","g":"—","c":"A","s":["STD"]},"LAB-04":{"b":5,"t":"При подозрении на сепсис рекомендуется исследование уровня лактата","w":"Показано","l":"—","n":"—","loc":"КР ПИО, раздел 2 (лабораторная диагностика); SMFM 67, рекомендация 7","g":"КР: УУР B, УДД 2; SMFM: 1B","c":"B","s":["KR_PIO","SMFM"]},"LAB-05":{"b":5,"t":"Лактат и дефицит оснований рекомендуется использовать для оценки тяжести гиповолемического шока","w":"Показано","l":"Числовые градации в калькулятор не включены","n":"—","loc":"рекомендация 7","g":"УДД 5, УУР C","c":"B","s":["FAR_HYP"]},"LAB-06":{"b":5,"t":"Значения выводятся в заключении без автоматической интерпретации","w":"Справочно","l":"Пороги для недифференцированного шока в использованных источниках не заданы","n":"В акушерском режиме при кровотечении — калькулятор кровотечения","loc":"—","g":"—","c":"B","s":["PRJ"]},"LAB-07":{"b":5,"t":"Триптаза: забор через 15 мин – 3 ч от начала реакции и после выздоровления. Нормальный уровень не исключает анафилактический шок","w":"Показано","l":"Числовой критерий прироста в калькулятор не включён (в тексте КР единицы измерения вызывают сомнение)","n":"—","loc":"рекомендация 5","g":"УУР C, УДД 5","c":"B","s":["KR_ANA"]},"LAB-08":{"b":5,"t":"При подозрении на ОКС рекомендуется исследование сердечных тропонинов и ЭКГ в 12 отведениях","w":"Показано","l":"Значение тропонина автоматически не интерпретируется","n":"—","loc":"рекомендации 3 и 13","g":"УДД 3, УУР C","c":"B","s":["FAR_CARD"]},"LAB-09":{"b":5,"t":"Коагулопатия: третий основной признак ЭАЖ по КР (при отсутствии других причин)","w":"Признак","l":"—","n":"Блок 11; калькулятор кровотечения","loc":"критерии установления диагноза ЭАЖ","g":"—","c":"C","s":["KR_AFE"]},"ECHO-01":{"b":6,"t":"Эхокардиография предлагается как метод визуализации первой линии для определения типа шока","w":"Предлагается","l":"—","n":"—","loc":"положение 34","g":"слабая, низкая достоверность, сильное согласие","c":"B","s":["ESICM"]},"ECHO-02":{"b":6,"t":"Эхокардиография рекомендуется для оценки гемодинамического статуса","w":"Показано","l":"—","n":"—","loc":"раздел 2 (инструментальная диагностика)","g":"УУР C, УДД 4","c":"B","s":["KR_PIO"]},"ECHO-03":{"b":6,"t":"ФВ ЛЖ < 40 %: соответствует критерию «сердечная причина» кардиогенного шока","w":"Признак","l":"Один из четырёх диагностических критериев; изолированно диагноз не определяет. При сепсисе возможна сепсис-индуцированная дисфункция миокарда","n":"Блок 11","loc":"диагностические критерии, пункт 4","g":"—","c":"C","s":["FAR_CARD"]},"ECHO-04":{"b":6,"t":"Гипердинамический ЛЖ малого размера: ультразвуковой признак, описанный при гиповолемическом и дистрибутивном шоке","w":"Признак","l":"Качественная оценка; признак неспецифичен","n":"Блоки 8, 9","loc":"приложение 3, таблица П3.1 (протокол RUSH HI-MAP)","g":"—","c":"C","s":["FAR_HYP"]},"ECHO-05":{"b":6,"t":"ПЖ/ЛЖ > 1,0: признак перегрузки правого желудочка","w":"Признак","l":"Критерий ESC для неотложной ситуации при подозрении на ТЭЛА; перегрузка ПЖ возможна и при других состояниях","n":"Блок 11","loc":"рис. 4, сноска c","g":"—","c":"C","s":["ESC_PE"]},"ECHO-06":{"b":6,"t":"Базальный диаметр ПЖ ≥ 4,1 см: выше референсного предела (норма < 4,1 см)","w":"Признак","l":"ПЖ-фокусированная четырёхкамерная позиция. Референс получен у небеременных","n":"—","loc":"таблица 1","g":"—","c":"C","s":["ASE"]},"ECHO-07":{"b":6,"t":"TAPSE ≤ 1,7 см: ниже референсного предела. Градации: ≤ 1,7 до > 1,3 — лёгкое снижение; ≤ 1,3 до > 1,0 — умеренное; ≤ 1,0 — выраженное","w":"Признак","l":"Отражает продольную функцию; зависит от угла сканирования","n":"—","loc":"ASE 2025, таблица 1; КР ЭАЖ: норма TAPSE > 1,7 см","g":"КР ЭАЖ: УУР C, УДД 4","c":"C","s":["ASE","KR_AFE"]},"ECHO-08":{"b":6,"t":"TAPSE < 16 мм: в ESC 2019 — показатель дисфункции ПЖ с прогностическим значением при ТЭЛА","w":"Признак","l":"Порог отличается от референса ASE (1,7 см): выводятся оба с указанием источника","n":"—","loc":"рис. 3 и раздел об эхокардиографии","g":"—","c":"C","s":["ESC_PE"]},"ECHO-09":{"b":6,"t":"Уплощение межжелудочковой перегородки (D-образный ЛЖ): признак перегрузки ПЖ","w":"Признак","l":"Не различает перегрузку давлением и объёмом без оценки фазы цикла","n":"—","loc":"таблица 1, примечание об индексе эксцентричности ЛЖ","g":"—","c":"C","s":["ASE"]},"ECHO-10":{"b":6,"t":"Признак 60/60 или признак МакКоннелла: свидетельствует в пользу ТЭЛА","w":"Признак","l":"Встречаются примерно у 12 % и 20 % неотобранных пациентов с ТЭЛА соответственно: отсутствие не исключает ТЭЛА","n":"—","loc":"раздел об эхокардиографии","g":"—","c":"C","s":["ESC_PE"]},"ECHO-11":{"b":6,"t":"Отсутствие эхокардиографических признаков перегрузки или дисфункции ПЖ практически исключает ТЭЛА как причину гемодинамической нестабильности","w":"Признак","l":"Только при достаточном качестве визуализации правых отделов","n":"Поиск другой причины шока","loc":"раздел об эхокардиографии; рис. 4","g":"—","c":"C","s":["ESC_PE"]},"ECHO-12":{"b":6,"t":"Перикардиальный выпот с коллапсом правых камер: эхокардиографические признаки тампонады","w":"Признак","l":"Чувствительность и специфичность признаков широко варьируют (коллапс ПП: Se 50–100 %, Sp 33–100 %; коллапс ПЖ: Se 48–100 %, Sp 72–100 %)","n":"Блок 11","loc":"таблица 17","g":"—","c":"C","s":["ESC_PERI"]},"ECHO-13":{"b":6,"t":"Плетора НПВ при перикардиальном выпоте: чувствительный, но малоспецифичный признак тампонады (Se 97 %, Sp 40 %)","w":"Признак","l":"—","n":"—","loc":"таблица 17","g":"—","c":"C","s":["ESC_PERI"]},"ECHO-14":{"b":6,"t":"Диагноз тампонады клинический, эхокардиография его подтверждает","w":"Справочно","l":"—","n":"—","loc":"раздел о тампонаде, таблица 17","g":"—","c":"B","s":["ESC_PERI"]},"ECHO-15":{"b":6,"t":"Площадь ВТЛЖ, см²","w":"Расчёт","l":"Ошибка диаметра на 2 мм меняет ударный объём примерно на 26 %","n":"—","loc":"раздел о расчёте ударного объёма","g":"—","c":"A","s":["BLANCO"]},"ECHO-16":{"b":6,"t":"Ударный объём, мл","w":"Расчёт","l":"См. ECHO-15","n":"—","loc":"там же","g":"—","c":"A","s":["BLANCO"]},"ECHO-17":{"b":6,"t":"Сердечный выброс, л/мин","w":"Расчёт","l":"—","n":"—","loc":"там же","g":"—","c":"A","s":["BLANCO"]},"ECHO-19":{"b":6,"t":"VTI ВТЛЖ: опубликованный диапазон 17–23 см при нормальной ЧСС. При ЧСС < 55 в минуту ожидается > 18 см, при ЧСС > 95 в минуту — < 22 см","w":"Справочно","l":"Диапазон приведён в обзоре со ссылкой на вторичный источник; не является критерием шока","n":"—","loc":"раздел о нормальных значениях VTI","g":"обзор","c":"B","s":["BLANCO"]},"ECHO-20":{"b":6,"t":"Для оценки динамики используется VTI, а не ударный объём: исключается ошибка измерения диаметра ВТЛЖ","w":"Справочно","l":"—","n":"—","loc":"раздел об ограничениях","g":"—","c":"B","s":["BLANCO"]},"ECHO-21":{"b":6,"t":"Следует проводить серийные эхокардиографические исследования","w":"Показано","l":"—","n":"Блок 13","loc":"положение 35","g":"НПС, сильное согласие","c":"B","s":["ESICM"]},"ECHO-22":{"b":6,"t":"Всем пациенткам с подозрением на ЭАЖ рекомендуется трансторакальная ЭхоКГ: лёгочная гипертензия, острая правожелудочковая недостаточность, сократимость. Ориентиры КР: TAPSE > 1,7 см, ФВ ПЖ > 35 %","w":"Показано","l":"—","n":"—","loc":"раздел 2 (инструментальная диагностика)","g":"УУР C, УДД 4","c":"B","s":["KR_AFE"]},"ECHO-23":{"b":6,"t":"Референсные значения размеров камер, VTI и TAPSE получены у небеременных. Источник с референсами для беременных и родильниц не получен","w":"Справочно","l":"Все автоматические интерпретации блока 6 в акушерском режиме сопровождаются этой оговоркой","n":"—","loc":"—","g":"—","c":"B","s":["PRJ"]},"LUS-01":{"b":7,"t":"Ультразвуковые признаки пневмоторакса: отсутствие скольжения плевры, отсутствие В-линий, отсутствие lung pulse, наличие lung point","w":"Признак","l":"—","n":"Блок 11","loc":"положение B-D1-S1","g":"сильная, уровень A","c":"C","s":["LUS"]},"LUS-02":{"b":7,"t":"В экстренной ситуации отсутствие скольжения плевры и lung pulse в сочетании с отсутствием В-линий позволяет предположить пневмоторакс без поиска lung point","w":"Признак","l":"—","n":"Блок 11","loc":"текст к рис. 1 (раздел о пневмотораксе)","g":"—","c":"C","s":["LUS"]},"LUS-03":{"b":7,"t":"Скольжение плевры, В-линии и lung pulse — признаки, по которым пневмоторакс исключают в исследуемой точке (блок-схема)","w":"Признак","l":"Только для исследованной зоны","n":"—","loc":"рис. 1 (блок-схема)","g":"—","c":"C","s":["LUS"]},"LUS-04":{"b":7,"t":"Зона положительная (≥ 3 В-линий в продольном срезе между двумя рёбрами)","w":"Признак","l":"—","n":"—","loc":"положение B-D2-S2","g":"сильная, уровень A","c":"C","s":["LUS"]},"LUS-05":{"b":7,"t":"Двусторонний интерстициальный синдром","w":"Признак","l":"Не различает кардиогенный отёк, ОРДС, интерстициальное заболевание","n":"ЭхоКГ; блок 10","loc":"положения B-D2-S1 и B-D2-S4","g":"сильная, уровни A и B","c":"C","s":["LUS"]},"LUS-06":{"b":7,"t":"Данные УЗИ лёгких входят в число маркеров риска вреда от инфузионной терапии","w":"Справочно","l":"Балльная шкала УЗИ лёгких в версию 1.0 не включена","n":"Блок 10","loc":"положение 12","g":"НПС, сильное согласие","c":"B","s":["ESICM"]},"LUS-07":{"b":7,"t":"Критерии получены у небеременных; отдельных акушерских критериев в использованных источниках нет","w":"Справочно","l":"—","n":"—","loc":"—","g":"—","c":"B","s":["PRJ"]},"IVC-01":{"b":8,"t":"Индекс коллабирования НПВ, %","w":"Расчёт","l":"—","n":"—","loc":"слайд 4","g":"—","c":"A","s":["PRJ_NPV"]},"IVC-02":{"b":8,"t":"Индекс растяжимости НПВ, %","w":"Расчёт","l":"Первоисточники формулы и порогов не сверялись","n":"—","loc":"слайд 4","g":"—","c":"A","s":["PRJ_NPV"]},"IVC-03":{"b":8,"t":"Как измерить: субкостальный доступ, продольный срез, конец выдоха, на 0,5–3,0 см проксимальнее устья правого предсердия, дистальнее печёночной вены; М-режим; исключить смещение НПВ из плоскости сканирования","w":"Справочно","l":"Эффект цилиндра при срезе не по центру сосуда","n":"—","loc":"ASE 2025, раздел RAP, рекомендация 1; Assavapokee 2024, раздел IVC, pitfalls","g":"—","c":"B","s":["ASE","ASSAV"]},"IVC-RAP-01":{"b":8,"t":"Оценка ДПП: 3 мм рт. ст. (диапазон 0–5)","w":"Признак","l":"См. IVC-RAP-08, IVC-OB-01","n":"—","loc":"рис. 3, таблица 4","g":"—","c":"C","s":["ASE"]},"IVC-RAP-02":{"b":8,"t":"Оценка ДПП: 15 мм рт. ст. (диапазон 10–20)","w":"Признак","l":"—","n":"—","loc":"рис. 3, таблица 4","g":"—","c":"C","s":["ASE"]},"IVC-RAP-03":{"b":8,"t":"Оценка ДПП неопределённая: 8 мм рт. ст. (диапазон 5–10). Уточняется по вторичным признакам повышенного ДПП","w":"Признак","l":"Вторичные признаки (рестриктивный тип наполнения, E/e′ трикуспидального клапана > 6, соотношение волн печёночных вен) в калькуляторе не собираются","n":"ЭхоКГ; блок 10","loc":"рис. 3","g":"—","c":"C","s":["ASE"]},"IVC-RAP-04":{"b":8,"t":"Оценка ДПП при спокойном дыхании: ≤ 2,1 см и ≥ 20 % — 3; ≤ 2,1 см и < 20 % — 8; > 2,1 см и ≥ 20 % — 8; > 2,1 см и < 20 % — 15 мм рт. ст.","w":"Признак","l":"Порог 20 % приведён только на рисунке 3; сверен по изображению рисунка","n":"—","loc":"рис. 3","g":"—","c":"C","s":["ASE"]},"IVC-RAP-05":{"b":8,"t":"Может быть рассмотрена оценка ДПП 20 мм рт. ст.","w":"Может быть рассмотрено","l":"Требует данных блока 10","n":"Блок 10","loc":"рис. 3","g":"—","c":"C","s":["ASE"]},"IVC-RAP-06":{"b":8,"t":"Малая спавшаяся НПВ: ДПП, вероятно, низкое (< 3 мм рт. ст.), что соответствует гиповолемии","w":"Признак","l":"При внутрибрюшной гипертензии НПВ может быть спавшейся при повышенном ДПП","n":"Блок 9","loc":"ASE 2025, раздел RAP и рис. 3; Assavapokee 2024, pitfalls","g":"—","c":"C","s":["ASE","ASSAV"]},"IVC-RAP-07":{"b":8,"t":"При вентиляции с положительным давлением степень коллабирования НПВ не позволяет надёжно оценить ДПП. Диаметр ≤ 2,1 см у интубированного пациента соответствует ДПП < 10 мм рт. ст.","w":"Справочно","l":"Расчёт IVC-RAP-01–05 блокируется","n":"Вторичные признаки; при клинической необходимости — инвазивное измерение","loc":"раздел RAP; рис. 3","g":"—","c":"B","s":["ASE"]},"IVC-RAP-08":{"b":8,"t":"Оценка ДПП по НПВ ненадёжна у молодых здоровых лиц, спортсменов и беременных: расширение НПВ возможно без повышения ДПП","w":"Справочно","l":"—","n":"—","loc":"ASE 2025, раздел RAP; Assavapokee 2024, pitfalls","g":"—","c":"B","s":["ASE","ASSAV"]},"IVC-FR-01":{"b":8,"t":"Вариабельность диаметра НПВ не рекомендуется использовать как единственный метод оценки ответа на инфузию","w":"Не рекомендуется","l":"—","n":"Блок 9","loc":"положение 26","g":"умеренная достоверность, слабое согласие","c":"B","s":["ESICM"]},"IVC-FR-02":{"b":8,"t":"Индексы НПВ выводятся числом без автоматического заключения об ответе на инфузию. Надёжность низкая при самостоятельном дыхании, малом дыхательном объёме, низкой податливости лёгких, внутрибрюшной гипертензии","w":"Справочно","l":"—","n":"Блок 9","loc":"Monnet 2022, раздел о вариабельности диаметра полых вен, таблица 2; SSC 2026, текст к рекомендации 49","g":"—","c":"B","s":["MON22","SSC"]},"IVC-OB-01":{"b":8,"t":"У беременных и в первые 48 ч после родов диаметр и коллабирование НПВ меняются физиологически; оценки ДПП и степень VExUS сопровождаются оговоркой о невалидированных порогах","w":"Справочно","l":"См. CAT-04","n":"—","loc":"ASE 2025, раздел RAP; тезисы OC14.02","g":"—","c":"B","s":["ASE","IVCP"]},"IVC-OB-02":{"b":8,"t":"При тяжёлой преэклампсии с олигурией дыхательные изменения НПВ не предсказывали ответ на инфузию","w":"Справочно","l":"Одно исследование, n = 23","n":"—","loc":"аннотация","g":"наблюдательное исследование","c":"B","s":["BRUN"]},"IVC-CONF-01":{"b":8,"t":"Расхождение источников: ФАР «Кардиогенный шок» 2025 (рекомендация 17) — на ИВЛ НПВ ≤ 12 мм соответствует ДПП ≤ 10 мм рт. ст.; ASE 2025 — ≤ 2,1 см соответствует ДПП < 10 мм рт. ст. В калькуляторе выводится формулировка ASE","w":"Справочно","l":"—","n":"—","loc":"ФАР 2025, рекомендация 17; ASE 2025, раздел RAP","g":"ФАР: УДД 5, УУР C","c":"B","s":["FAR_CARD","ASE"]},"FR-01":{"b":9,"t":"При сохранении шока после начальной инфузионной терапии ответ на увеличение преднагрузки оценивают до её продолжения","w":"Показано","l":"—","n":"—","loc":"положение 10","g":"НПС, сильное согласие","c":"B","s":["ESICM"]},"FR-02":{"b":9,"t":"Прогнозируемую пользу инфузии сопоставляют с её риском","w":"Показано","l":"—","n":"Блок 10","loc":"положение 11","g":"НПС, сильное согласие","c":"B","s":["ESICM"]},"FR-03":{"b":9,"t":"Для прогноза ответа на инфузию рекомендуются динамические показатели, а не статические маркеры преднагрузки","w":"Показано","l":"«Когда это применимо»","n":"—","loc":"ESICM, положение 16; SSC 2026, рекомендация 49; КР ПИО, раздел 3.4.2 (инфузионная терапия под контролем динамических гемодинамических характеристик); SMFM 67, рекомендация 13","g":"ESICM: сильная, высокая; SSC: условная, низкая; КР: УУР C, УДД 5; SMFM: 1B","c":"B","s":["ESICM","SSC","KR_PIO","SMFM"]},"FR-04":{"b":9,"t":"Изменение показателя, %","w":"Расчёт","l":"—","n":"—","loc":"—","g":"—","c":"A","s":["STD"]},"FR-PLR-01":{"b":9,"t":"Проба с пассивным подъёмом ног положительная: признаки зависимости от преднагрузки","w":"Признак","l":"Порог из метаанализа: 10 ± 2 %; Se 0,85, Sp 0,91. Точность эхокардиографического измерения VTI около 10 %","n":"Блок 10 (переносимость)","loc":"ESICM, положение 17; Monnet 2016, результаты","g":"ESICM: сильная, высокая достоверность; метаанализ 21 исследования, n = 991","c":"C","s":["ESICM","PLR16"]},"FR-PLR-02":{"b":9,"t":"Проба с пассивным подъёмом ног отрицательная","w":"Признак","l":"Ложноотрицательный результат при внутрибрюшной гипертензии","n":"—","loc":"Monnet 2016; Monnet 2022, раздел о пассивном подъёме ног","g":"—","c":"C","s":["PLR16","MON22"]},"FR-PLR-03":{"b":9,"t":"Интерпретация недоступна: эффект пробы оценивают по сердечному выбросу или его суррогату в реальном времени. Изменение пульсового АД малочувствительно (Se 0,56)","w":"Справочно","l":"—","n":"Повторить пробу с измерением VTI","loc":"Monnet 2022; Monnet 2016, результаты","g":"—","c":"B","s":["MON22","PLR16"]},"FR-PLR-04":{"b":9,"t":"Внутрибрюшная гипертензия: отрицательный результат пробы ненадёжен","w":"Справочно","l":"—","n":"—","loc":"раздел о пассивном подъёме ног","g":"—","c":"B","s":["MON22"]},"FR-PLR-05":{"b":9,"t":"Проба с пассивным подъёмом ног применима при самостоятельном дыхании, аритмии, малом дыхательном объёме","w":"Справочно","l":"Положение 17 ESICM сформулировано для пациентов на ИВЛ; применимость при самостоятельном дыхании — по обзору","n":"—","loc":"Monnet 2022, таблица 2; ESICM, положение 17 и обоснование","g":"—","c":"B","s":["MON22","ESICM"]},"FR-PLR-06":{"b":9,"t":"Как выполнить: из полусидячего положения перевести в положение с горизонтальным туловищем и ногами, поднятыми на 30–45°; эффект оценивают в течение 1 мин","w":"Справочно","l":"—","n":"—","loc":"раздел о пассивном подъёме ног","g":"—","c":"B","s":["MON22"]},"FR-PLR-07":{"b":9,"t":"У беременных проба изучена ограниченно: при сроке 22–24 нед гемодинамический ответ сходен с небеременными; при тяжёлой преэклампсии прирост VTI > 12 % предсказывал ответ на инфузию (Se 75 %, Sp 100 %, n = 23). Для поздних сроков валидированного порога нет; возможна аортокавальная компрессия в положении на спине","w":"Справочно","l":"Автоматическое заключение «проба положительная» в режиме «беременная» не выводится: показывается значение и эта справка","n":"—","loc":"Vårtun 2014; Brun 2013, аннотация; КР ЭАЖ, комментарий о ротации матки","g":"наблюдательные исследования","c":"B","s":["VART","BRUN","KR_AFE"]},"FR-PLR-08":{"b":9,"t":"У родильниц порог пробы отдельно не валидирован; применяется порог небеременных с оговоркой","w":"Справочно","l":"—","n":"—","loc":"—","g":"—","c":"B","s":["PRJ"]},"FR-FC-01":{"b":9,"t":"Инфузионная проба — это болюс 200–500 мл за 5–10 мин с одновременной оценкой эффекта (определение ESICM)","w":"Справочно","l":"Определение пробы, а не назначение. Объём и скорость калькулятор не рассчитывает","n":"—","loc":"положение 13","g":"определение, низкая достоверность, сильное согласие","c":"B","s":["ESICM"]},"FR-FC-02":{"b":9,"t":"Эффект инфузионной пробы может оцениваться по сердечному выбросу, при его недоступности — по пульсовому АД, а не по среднему АД","w":"Может быть рассмотрено","l":"—","n":"—","loc":"положение 14","g":"НПС, сильное согласие","c":"B","s":["ESICM"]},"FR-FC-03":{"b":9,"t":"Прирост ударного объёма после инфузионной пробы [значение] %. В SSC 2026 ответом на инфузию считается прирост ударного объёма на 10–15 %","w":"Признак","l":"Диапазон 10–15 % приведён в тексте обоснования, не в рекомендации","n":"—","loc":"текст к рекомендации 49","g":"—","c":"C","s":["SSC"]},"FR-FC-04":{"b":9,"t":"Эффективность инфузии для тканевой перфузии оценивают по времени наполнения капилляров, мраморности и лактату","w":"Показано","l":"ScvO₂ и производные pCO₂ в версию 1.0 не включены","n":"Блок 13","loc":"положение 15","g":"НПС, сильное согласие","c":"B","s":["ESICM"]},"FR-FC-05":{"b":9,"t":"Расхождение источников: ФАР «Гиповолемический шок» 2024 не рекомендует тест с нагрузкой жидкостью для оценки необходимости инфузии (рекомендация 6); ESICM 2025 определяет инфузионную пробу (положение 13)","w":"Справочно","l":"—","n":"—","loc":"ФАР 2024, рекомендация 6; ESICM, положение 13","g":"ФАР: УДД 2, УУР B","c":"B","s":["FAR_HYP","ESICM"]},"FR-PPV-01":{"b":9,"t":"Условия интерпретации вариабельности пульсового АД выполнены","w":"Показано","l":"—","n":"—","loc":"ESICM, положение 20; Yang 2014, условия включения","g":"ESICM: сильная, высокая достоверность","c":"B","s":["ESICM","YANG"]},"FR-PPV-02":{"b":9,"t":"Интерпретация вариабельности пульсового АД недоступна: не выполнены условия применимости","w":"Не рекомендуется / нет рекомендации","l":"—","n":"Проба с пассивным подъёмом ног","loc":"положения 21 и 23","g":"21: не рекомендуется, умеренная; 23: нет рекомендации, низкая","c":"B","s":["ESICM"]},"FR-PPV-03":{"b":9,"t":"Вариабельность пульсового АД [значение] %. В метаанализе медиана порога 12 % (межквартильный размах 10–13 %); Se 0,88, Sp 0,89","w":"Признак","l":"Значения в интервале 10–13 % трактуются как пограничные; однозначное заключение не выводится","n":"—","loc":"результаты","g":"метаанализ 22 исследований","c":"C","s":["YANG"]},"FR-SVV-01":{"b":9,"t":"Вариабельность ударного объёма предлагается при тех же условиях, что и вариабельность пульсового АД; требует монитора сердечного выброса","w":"Предлагается","l":"В версии 1.0 поле ввода не предусмотрено","n":"—","loc":"положения 22 и 24","g":"22: слабая, умеренная; 24: нет рекомендации","c":"B","s":["ESICM"]},"FR-EEOT-01":{"b":9,"t":"Проба с окклюзией в конце выдоха — альтернатива пассивному подъёму ног при ИВЛ без спонтанного дыхания; требует непрерывного измерения сердечного выброса. Точность эхокардиографического VTI (около 10 %) недостаточна для изолированной пробы","w":"Показано","l":"В версии 1.0 автоматически не интерпретируется","n":"—","loc":"ESICM, положение 18; Monnet 2022, раздел об окклюзионных пробах","g":"ESICM: сильная, умеренная достоверность","c":"B","s":["ESICM","MON22"]},"FR-X-01":{"b":9,"t":"Малая инфузионная проба и проба с изменением дыхательного объёма в калькулятор не включены","w":"Нет рекомендации","l":"—","n":"—","loc":"положения 19 и 25","g":"нет рекомендации","c":"B","s":["ESICM"]},"VEX-01":{"b":10,"t":"Фракция пульсации воротной вены, %","w":"Расчёт","l":"Дыхательные колебания амплитуды можно принять за пульсацию","n":"—","loc":"Beaubien-Souligny 2020, методы; Assavapokee 2024, раздел о воротной вене","g":"—","c":"A","s":["VEXUS","ASSAV"]},"VEX-02":{"b":10,"t":"VExUS, степень 0: признаков венозного застоя нет","w":"Признак","l":"См. IVC-RAP-06, IVC-RAP-08","n":"—","loc":"рис. 1 (VExUS C)","g":"—","c":"C","s":["VEXUS"]},"VEX-03":{"b":10,"t":"Печёночная вена: S < D — лёгкие изменения; реверсия волны S — тяжёлые","w":"Признак","l":"Фибрилляция предсердий даёт S < D без повышения ДПП; при выраженной трикуспидальной регургитации реверсия S постоянна; при циррозе спектр сглажен","n":"—","loc":"Beaubien-Souligny 2020, рис. 1; Assavapokee 2024, pitfalls","g":"—","c":"C","s":["VEXUS","ASSAV"]},"VEX-04":{"b":10,"t":"Воротная вена: 30–49 % — лёгкие изменения; ≥ 50 % — тяжёлые","w":"Признак","l":"Повышенная пульсация возможна у худощавых лиц и спортсменов без повышения ДПП; при циррозе ненадёжна","n":"—","loc":"то же","g":"—","c":"C","s":["VEXUS","ASSAV"]},"VEX-05":{"b":10,"t":"Внутрипочечные вены: прерывистый двухфазный поток — лёгкие изменения; только диастолическая фаза — тяжёлые","w":"Признак","l":"Технически сложное исследование; не изучено при ХБП и после трансплантации почки","n":"—","loc":"то же","g":"—","c":"C","s":["VEXUS","ASSAV"]},"VEX-06":{"b":10,"t":"VExUS: степень 1 / степень 2 / степень 3","w":"Признак","l":"—","n":"Блок 11, блок 12","loc":"рис. 1 (VExUS C)","g":"—","c":"C","s":["VEXUS"]},"VEX-07":{"b":10,"t":"VExUS по оценённым бассейнам: не ниже степени [N]; для окончательной степени не хватает [перечень]","w":"Признак","l":"Логический вывод из определения степеней, отдельным источником не описан","n":"—","loc":"—","g":"—","c":"C","s":["PRJ"]},"VEX-08":{"b":10,"t":"Ограничения VExUS: шкала разработана у пациентов после кардиохирургических операций (степень 3 связана с ОПП, ОР 3,69); связь с исходами в общей популяции ОИТ не подтверждена. Шкала не различает перегрузку объёмом и давлением","w":"Справочно","l":"—","n":"—","loc":"Beaubien-Souligny 2020, результаты; ESICM, обоснование к положению 12; Assavapokee 2024, cautionary notes","g":"—","c":"B","s":["VEXUS","ESICM","ASSAV"]},"VEX-09":{"b":10,"t":"У беременных и родильниц VExUS не валидирована; источников с референсными венозными спектрами не найдено. Степень выводится с оговоркой","w":"Справочно","l":"—","n":"—","loc":"—","g":"—","c":"B","s":["PRJ"]},"TOL-01":{"b":10,"t":"Маркеры риска вреда от инфузии, доступные в калькуляторе: степень VExUS, двусторонний интерстициальный синдром","w":"Справочно","l":"Давление наполнения, внутрибрюшное давление, PaO₂/FiO₂ не собираются; EVLW и PVPI относятся к расширенному мониторингу","n":"—","loc":"положение 12","g":"НПС, сильное согласие","c":"B","s":["ESICM"]},"TOL-02":{"b":10,"t":"Зависимость от преднагрузки сочетается с признаками венозного застоя: прогнозируемую пользу инфузии необходимо сопоставить с риском","w":"Признак","l":"Решение об инфузии калькулятор не формулирует","n":"Блок 12","loc":"положения 11 и 12","g":"НПС, сильное согласие","c":"C","s":["ESICM"]},"TOL-03":{"b":10,"t":"При признаках перегрузки правых отделов сердца КР предусматривают снижение темпа инфузии","w":"Справочно","l":"Комментарий к рекомендации, не отдельная рекомендация","n":"—","loc":"раздел 3, комментарий к рекомендации об инфузионной терапии","g":"—","c":"B","s":["KR_PIO"]},"DDX-00":{"b":11,"t":"Блок выводит перечни признаков «за» и «против» каждого механизма и перечень недостающих данных. Вероятности, баллы и названия диагноза не выводятся","w":"Справочно","l":"—","n":"—","loc":"решение 5 этапа 1","g":"—","c":"B","s":["PRJ"]},"DDX-HYP-01":{"b":11,"t":"Признаки, соответствующие гиповолемическому (геморрагическому) механизму: [кровотечение; шоковый индекс ≥ 1; гипердинамический ЛЖ малого размера; малая спадающаяся НПВ; положительная проба на преднагрузку]","w":"Признак","l":"Положительная проба на преднагрузку неспецифична для гиповолемии. Профиль АД в перечень не входит: числового критерия нет","n":"—","loc":"ФАР 2024, рекомендации 10–12 и таблица П3.1; ASE 2025, раздел RAP","g":"ФАР: УДД 2, УУР B (10, 12)","c":"C","s":["FAR_HYP","ASE"]},"DDX-HYP-02":{"b":11,"t":"Признаки, не соответствующие гиповолемическому механизму: [расширенная НПВ без дыхательной вариации; ФВ ЛЖ < 40 %; VExUS ≥ 2]","w":"Признак","l":"—","n":"—","loc":"ФАР 2024, таблица П3.1; Beaubien-Souligny 2020","g":"—","c":"C","s":["FAR_HYP","VEXUS"]},"DDX-DIS-01":{"b":11,"t":"Признаки, соответствующие дистрибутивному механизму: [очаг инфекции; контакт с аллергеном; нейроаксиальная анестезия; ПД ≥ 40 и ДАД < 50 мм рт. ст. — только режим «взрослый», ветвь «сепсис»; гипердинамический ЛЖ]","w":"Признак","l":"Гипердинамический ЛЖ встречается и при гиповолемии. При сепсисе возможна дисфункция миокарда","n":"—","loc":"ESICM, обоснование к вопросу 1.1; ANDROMEDA-SHOCK-2, Methods; ФАР 2024, таблица П3.1","g":"—","c":"C","s":["ESICM","ANDRO","FAR_HYP"]},"DDX-SEP-01":{"b":11,"t":"Введённые данные соответствуют критериям септического шока (Сепсис-3)","w":"Признак","l":"Критерий «адекватная инфузионная терапия» вводится врачом и калькулятором не проверяется","n":"Блок 12","loc":"КР ПИО, раздел 2 (критерии септического шока); КР «Сепсис (у взрослых)», раздел 1.1 и раздел 2 (критерий септического шока); SSC 2026, текст к рекомендации 10","g":"—","c":"C","s":["KR_PIO","KR_SEP","SSC"]},"DDX-SEP-02":{"b":11,"t":"Сепсис следует рассматривать при необъяснимой органной дисфункции на фоне инфекции независимо от наличия лихорадки","w":"Показано","l":"—","n":"—","loc":"рекомендация 1","g":"1C","c":"B","s":["SMFM"]},"DDX-ANA-01":{"b":11,"t":"Введённые данные соответствуют критериям анафилактического шока по КР","w":"Признак","l":"Диагноз клинический; нормальная триптаза его не исключает","n":"Блок 12","loc":"раздел «Термины и определения» (определение АШ) и раздел 2 (критерии установления диагноза)","g":"—","c":"C","s":["KR_ANA"]},"DDX-CAR-01":{"b":11,"t":"Критерии кардиогенного шока (ФАР 2025): 1) артериальная гипотензия более 30 мин (САД < 90 мм рт. ст. или потребность в инотропах/вазопрессорах для поддержания САД > 90 мм рт. ст.); 2) гипоперфузия тканей (нарушенный ментальный статус; холодные липкие кожные покровы; диурез < 30 мл/ч; лактат > 2 ммоль/л); 3) увеличенное давление наполнения ЛЖ (застой в лёгких клинически или рентгенологически; ДЗЛА > 18 мм рт. ст., в том числе время замедления волны E ≤ 130 мс; КДД ЛЖ > 20 мм рт. ст.; новая или прогрессирующая лёгочная гипертензия); 4) сердечная причина (ФВ ЛЖ < 40 % или структурное повреждение сердца, связанное с инфарктом миокарда) — [статус каждого]","w":"Признак","l":"Каждый критерий считается выполненным при наличии хотя бы одного признака из перечня ФАР. ДЗЛА и КДД ЛЖ по данным катетеризации не вводятся (решение 4). Двусторонний интерстициальный синдром по УЗИ лёгких, время наполнения капилляров и мраморность в перечни ФАР не входят и критерии не закрывают","n":"ЭКГ, тропонин","loc":"раздел 1.1, четыре диагностических критерия КШ","g":"—","c":"C","s":["FAR_CARD"]},"DDX-CAR-02":{"b":11,"t":"Признак, не соответствующий левожелудочковому кардиогенному механизму: сохранная или гипердинамическая функция ЛЖ","w":"Признак","l":"Не исключает правожелудочковую недостаточность, клапанную и аритмогенную причины","n":"—","loc":"ФАР 2024, таблица П3.1; ФАР 2025, критерий 4","g":"—","c":"C","s":["FAR_HYP","FAR_CARD"]},"DDX-RV-01":{"b":11,"t":"Признаки перегрузки или дисфункции ПЖ: [ПЖ/ЛЖ > 1,0; базальный диаметр ПЖ ≥ 4,1 см; TAPSE ≤ 1,7 см; D-образный ЛЖ; признак МакКоннелла; признак 60/60]","w":"Признак","l":"Дифференциальный ряд: ТЭЛА, ЭАЖ, инфаркт ПЖ, декомпенсация лёгочной гипертензии","n":"—","loc":"ESC 2019, рис. 3 и рис. 4 (сноска c); ASE 2025, таблица 1","g":"—","c":"C","s":["ESC_PE","ASE"]},"DDX-PE-01":{"b":11,"t":"Гемодинамическая нестабильность по критериям ESC (подозрение на ТЭЛА высокого риска) + [перечень признаков ПЖ]","w":"Признак","l":"В КР 723_2 числовых критериев нестабильности нет, использованы критерии ESC 2019","n":"Блок 12","loc":"ESC 2019, таблица 4 и рис. 4; КР 723_2, раздел 3","g":"—","c":"C","s":["ESC_PE","KR_VTE"]},"DDX-PE-02":{"b":11,"t":"Признак против ТЭЛА как причины нестабильности: нет эхокардиографических признаков перегрузки или дисфункции ПЖ","w":"Признак","l":"См. ECHO-11","n":"—","loc":"раздел об эхокардиографии","g":"—","c":"C","s":["ESC_PE"]},"DDX-TAM-01":{"b":11,"t":"Признаки, соответствующие тампонаде: [перикардиальный выпот; коллапс ПП; диастолический коллапс ПЖ; плетора НПВ]","w":"Признак","l":"Диагноз клинический","n":"—","loc":"таблица 17","g":"—","c":"C","s":["ESC_PERI"]},"DDX-PTX-01":{"b":11,"t":"Ультразвуковые признаки пневмоторакса: [перечень]. При шоке — возможен напряжённый пневмоторакс","w":"Признак","l":"Вывод о напряжённом характере — клинический","n":"—","loc":"B-D1-S1, рис. 1 и текст к нему","g":"сильная, уровень A","c":"C","s":["LUS"]},"DDX-AFE-01":{"b":11,"t":"Введённые данные соответствуют критериям подозрения на ЭАЖ по КР: [перечень признаков]. ЭАЖ — диагноз исключения","w":"Признак","l":"Критерий «при отсутствии других причин» калькулятором не проверяется; выводится дифференциальный ряд","n":"ЭхоКГ; блок 12","loc":"раздел 2, критерии установления диагноза","g":"—","c":"C","s":["KR_AFE"]},"DDX-AFE-02":{"b":11,"t":"Дифференциальный ряд ЭАЖ: ТЭЛА, кровотечение и гиповолемический шок, острая сердечная недостаточность, анафилактический шок, сепсис, токсичность местных анестетиков, высокая спинальная анестезия, трансфузионная реакция, аспирация, расслоение аорты","w":"Справочно","l":"—","n":"—","loc":"раздел о дифференциальной диагностике","g":"—","c":"B","s":["KR_AFE"]},"DDX-MIX-01":{"b":11,"t":"Признаки смешанного механизма шока. Составляющие: [механизм (признаки); …]. Механизмы не ранжируются","w":"Признак","l":"Срабатывает, когда признаки «за» есть не менее чем у двух механизмов; один признак может входить в два перечня","n":"Серийная ЭхоКГ, повторная оценка","loc":"решение 5 этапа 1; ESICM, положение 35","g":"—","c":"C","s":["PRJ","ESICM"]},"DDX-CONF-01":{"b":11,"t":"Данные противоречивы: [пары]. Диаметр и вариабельность НПВ не используются как единственный критерий; приоритет не назначается","w":"Признак","l":"—","n":"Проба с пассивным подъёмом ног, повторная ЭхоКГ","loc":"ESICM, положение 26; ASE 2025, раздел RAP (ограничения)","g":"—","c":"C","s":["ESICM","ASE"]},"DDX-MISS-01":{"b":11,"t":"Недостающие данные: [перечень полей и исследований]","w":"Справочно","l":"Пустое поле не приравнивается к норме","n":"—","loc":"архитектура, раздел 2.2 этапа 1","g":"—","c":"B","s":["PRJ"]},"DDX-MISS-02":{"b":11,"t":"Данных недостаточно для оценки механизма. Первые исследования: оценка перфузии, лактат, прикроватная ЭхоКГ","w":"Справочно","l":"—","n":"—","loc":"положения 4, 34, 36","g":"—","c":"B","s":["ESICM"]},"THER-GEN-01":{"b":12,"t":"Основа лечения: определение и устранение причины шока, восстановление тканевой перфузии","w":"Справочно","l":"—","n":"—","loc":"обоснование к вопросу 1.1","g":"—","c":"B","s":["ESICM"]},"TGT-GEN-01":{"b":12,"t":"Целевое АД должно быть индивидуализировано","w":"Показано","l":"—","n":"—","loc":"положение 38","g":"НПС, сильное согласие","c":"B","s":["ESICM"]},"TGT-GEN-02":{"b":12,"t":"Заранее заданное значение ЦВД не служит целью терапии","w":"Показано","l":"ЦВД в калькуляторе не вводится","n":"—","loc":"положение 47","g":"НПС, сильное согласие","c":"B","s":["ESICM"]},"TGT-SEP-01":{"b":12,"t":"Начальное целевое среднее АД 65 мм рт. ст. (в ESICM — 65–70 мм рт. ст.)","w":"Показано","l":"—","n":"—","loc":"SSC 2026, рекомендация 13; ESICM, положение 39; КР ПИО, раздел 3","g":"SSC: сильная, умеренная достоверность; ESICM: НПС; КР: УУР A, УДД 1","c":"B","s":["SSC","ESICM","KR_PIO"]},"TGT-SEP-02":{"b":12,"t":"Более высокое целевое среднее АД может быть рассмотрено при хронической гипертензии, если на фоне более высокого АД наблюдается клиническое улучшение","w":"Может быть рассмотрено","l":"—","n":"—","loc":"положение 40","g":"НПС, сильное согласие","c":"B","s":["ESICM"]},"TGT-SEP-03":{"b":12,"t":"Целесообразно рассмотреть целевое среднее АД 60–65 мм рт. ст. у пациентов 65 лет и старше","w":"Предлагается","l":"В акушерских режимах не выводится","n":"—","loc":"рекомендация 14","g":"условная, низкая достоверность","c":"B","s":["SSC"]},"THER-SEP-01":{"b":12,"t":"Направление: инфузия кристаллоидов с контролем переносимости; дальнейшая инфузия — под контролем динамических показателей","w":"Показано","l":"Объём и скорость калькулятор не выводит. Источники расходятся в объёме стартовой инфузии (КР и SSC — на кг массы тела, SMFM — фиксированный объём)","n":"Блоки 9, 10","loc":"КР ПИО, раздел 3; SSC 2026, рекомендации 10, 48, 49; SMFM 67, рекомендации 10, 13","g":"КР: УУР C, УДД 5; SSC: условные, низкая; SMFM: 1C, 1B","c":"B","s":["KR_PIO","SSC","SMFM"]},"THER-SEP-02":{"b":12,"t":"Направление: вазопрессорная поддержка, препарат первой линии — норэпинефрин","w":"Показано","l":"Дозы не выводятся","n":"—","loc":"SSC 2026, рекомендация 53; КР ПИО, раздел 3; SMFM 67, рекомендация 14","g":"SSC: сильная; КР: УУР A, УДД 1; SMFM: 1C","c":"B","s":["SSC","KR_PIO","SMFM"]},"THER-SEP-03":{"b":12,"t":"При нестабильном шоке вазопрессоры могут быть начаты одновременно с инфузией (решение принимается индивидуально). Целесообразно рассмотреть начало введения через периферическую вену, не откладывая до установки центрального катетера","w":"Предлагается","l":"Критерий «нестабильного шока» в источнике числом не задан","n":"—","loc":"SSC 2026, рекомендации 11 (примечание) и 12; КР ПИО, раздел 3","g":"SSC: условные, очень низкая; КР: УУР C, УДД 5","c":"B","s":["SSC","KR_PIO"]},"THER-SEP-04":{"b":12,"t":"Целесообразно рассмотреть инотропную поддержку","w":"Предлагается","l":"Дозы и препарат не выводятся","n":"—","loc":"SSC 2026, рекомендация 60; КР ПИО, раздел 3","g":"SSC: условная, очень низкая; КР: УУР C, УДД 5","c":"B","s":["SSC","KR_PIO"]},"TGT-SEP-04":{"b":12,"t":"Целесообразно рассмотреть время наполнения капилляров как дополнительный ориентир терапии; в РКИ целью служило значение ≤ 3 с","w":"Предлагается","l":"—","n":"Блок 13","loc":"SSC 2026, рекомендация 52; ANDROMEDA-SHOCK-2","g":"условная, низкая достоверность","c":"B","s":["SSC","ANDRO"]},"THER-SEP-05":{"b":12,"t":"Санация источника сепсиса рекомендована в течение не более 12 ч после постановки диагноза, после успешной первичной реанимации (КР ПИО). При маточном источнике — своевременное родоразрешение или эвакуация содержимого матки независимо от срока (SMFM). Вопрос о гистерэктомии решается при отсутствии, помимо матки, других очагов инфекции, обусловливающих прогрессирование полиорганной недостаточности, и отсутствии эффекта от консервативной терапии (КР ПИО)","w":"Показано","l":"КР ПИО относится к послеродовому периоду; для беременных применимо положение SMFM","n":"—","loc":"КР ПИО, раздел 3.4.7 (санация источника; гистерэктомия); SMFM, рекомендация 18","g":"КР ПИО: санация — УУР B, УДД 3; гистерэктомия — УУР C, УДД 4. SMFM: GRADE 1C","c":"B","s":["SMFM"]},"TGT-HEM-01":{"b":12,"t":"Ориентиры стабилизации гемодинамики: САД > 90 мм рт. ст., среднее АД > 65 мм рт. ст.","w":"Показано","l":"—","n":"Калькулятор акушерского кровотечения","loc":"раздел 3, интенсивная терапия (с. 27 по данным этапа 1)","g":"—","c":"B","s":["KR_PPH"]},"THER-HEM-01":{"b":12,"t":"Тактика, объём кровопотери, инфузионно-трансфузионная терапия — в калькуляторе акушерского кровотечения","w":"Справочно","l":"—","n":"—","loc":"—","g":"—","c":"B","s":["HCALC"]},"THER-HEM-02":{"b":12,"t":"Направление: остановка кровотечения, инфузионная терапия; норэпинефрин — дополнительно к инфузионной нагрузке для поддержания целевого САД","w":"Показано","l":"Объёмы и дозы не выводятся","n":"—","loc":"рекомендации 19 и 20","g":"УДД 2, УУР B","c":"B","s":["FAR_HYP"]},"THER-ANA-01":{"b":12,"t":"Направление: прекратить поступление аллергена; уложить на спину с приподнятыми ногами; незамедлительно ввести эпинефрин; кислород; внутривенное введение растворов электролитов","w":"Показано","l":"Дозы и пути введения не выводятся — см. КР","n":"—","loc":"рекомендации 8, 9, 12, 22, 23","g":"рекомендации 8, 9, 12, 22, 23: УУР C, УДД 5","c":"B","s":["KR_ANA"]},"THER-ANA-02":{"b":12,"t":"Беременную уложить на левый бок","w":"Показано","l":"—","n":"—","loc":"рекомендация 10","g":"УУР C, УДД 5","c":"B","s":["KR_ANA"]},"THER-PE-01":{"b":12,"t":"Направление: при подозрении на ТЭЛА высокого риска — антикоагулянтная терапия без промедления; реперфузионное лечение — при ТЭЛА с обструктивным шоком или остановкой кровообращения","w":"Показано","l":"Дозы не выводятся. У беременных решение о тромболизисе принимает междисциплинарный консилиум","n":"—","loc":"КР 723_2, раздел 3; ESC 2019, раздел 6","g":"КР: УУР C, УДД 5","c":"B","s":["KR_VTE","ESC_PE"]},"THER-PE-02":{"b":12,"t":"При острой недостаточности ПЖ объёмная нагрузка может перерастянуть ПЖ и снизить сердечный выброс; инфузия — с осторожностью, под контролем","w":"Справочно","l":"Таблица ESC, не градуированная рекомендация. Объём не выводится","n":"Блоки 9, 10","loc":"таблица 9 и раздел 6.1.2","g":"—","c":"B","s":["ESC_PE"]},"THER-AFE-01":{"b":12,"t":"Направление: ЭхоКГ; целевая SpO₂ не менее 94 %; избегать перегрузки жидкостью; коррекция коагулопатии и кровопотери (калькулятор кровотечения); при остановке кровообращения и сроке 20 недель и более — смещение матки влево","w":"Показано / Справочно","l":"«Избегать перегрузки жидкостью» — из контрольного списка в приложении Б1, не градуированная рекомендация. Срок для смещения матки: 20 недель и более — критерий качества и комментарий о реанимационных мероприятиях; ≥ 23 недель — рекомендация раздела 3","n":"—","loc":"раздел 2.4 (ЭхоКГ, пульсоксиметрия), раздел 3, критерий качества 5, приложение Б1","g":"ЭхоКГ: УУР C, УДД 4; пульсоксиметрия: УУР C, УДД 5; смещение матки влево при остановке кровообращения: при сроке ≥ 23 недель УУР C, УДД 5; при сроке 20 недель и более — критерий качества и комментарий","c":"B","s":["KR_AFE"]},"TGT-CAR-01":{"b":12,"t":"Может быть рассмотрено начальное целевое среднее АД ≥ 65 мм рт. ст.; ориентир SpO₂ > 90 %","w":"Может быть рассмотрено","l":"—","n":"—","loc":"ESICM, положение 44; ФАР 2025, рекомендация 25","g":"ESICM: НПС; ФАР: УДД 3, УУР C","c":"B","s":["ESICM","FAR_CARD"]},"THER-CAR-01":{"b":12,"t":"Направление: вазопрессор первой линии — норэпинефрин; инотроп первой линии — добутамин; эпинефрин не используется как инотроп первой линии. При рефрактерном шоке может быть рассмотрена краткосрочная механическая поддержка кровообращения","w":"Показано / Может быть рассмотрено (МПК)","l":"Дозы не выводятся. Лечение причины (реваскуляризация и др.) — по профильным рекомендациям","n":"—","loc":"рекомендации 29, 30, 31, 36","g":"29–31: УДД 3, УУР C; 36: УДД 4, УУР C","c":"B","s":["FAR_CARD"]},"THER-OBS-01":{"b":12,"t":"Признаки обструктивной причины, требующей неотложного устранения: [тампонада / пневмоторакс]","w":"Справочно","l":"Положение о вмешательстве (перикардиоцентез, дренирование) из рекомендаций не извлечено; калькулятор вмешательство не называет","n":"—","loc":"—","g":"—","c":"B","s":["PRJ"]},"MON-ADV-01":{"b":12,"t":"Показан расширенный гемодинамический мониторинг","w":"Показано","l":"Методы не перечисляются","n":"—","loc":"положения 27 и 37","g":"НПС, сильное согласие","c":"C","s":["ESICM"]},"MON-ADV-02":{"b":12,"t":"При вазопрессорной поддержке рекомендуется инвазивный мониторинг АД","w":"Показано","l":"При выполненных критериях подозрения на ЭАЖ не выводится: приоритет комментария КР ЭАЖ (MON-ADV-03)","n":"—","loc":"ESICM, положение 37; ФАР 2025, рекомендация 21","g":"ФАР: УДД 3, УУР C","c":"B","s":["ESICM","FAR_CARD"]},"MON-ADV-03":{"b":12,"t":"При подозрении на ЭАЖ рутинное использование инвазивного мониторинга гемодинамики не показано в связи с высоким риском кровотечения, если артериальный катетер не был установлен ранее","w":"Справочно","l":"Комментарий к рекомендации о мониторинге АД и ЧСС, не градуированная рекомендация. При выполненных критериях ЭАЖ выводится вместо MON-ADV-02","n":"—","loc":"раздел 2.4, комментарий к рекомендации о мониторинге АД и ЧСС","g":"комментарий; рекомендация, к которой он относится: УУР C, УДД 5","c":"B","s":["KR_AFE"]},"RE-01":{"b":13,"t":"Текущие значения сохраняются как временная точка [время]; поля динамических показателей очищаются для нового ввода","w":"Справочно","l":"Данные хранятся только в памяти открытой вкладки","n":"—","loc":"механизм «Сохранить этап»","g":"—","c":"B","s":["HCALC"]},"RE-02":{"b":13,"t":"Динамика: АДср, ЧСС, шоковый индекс, ВКН, диурез, лактат, VTI, степень VExUS — «было → стало»","w":"Расчёт","l":"—","n":"—","loc":"—","g":"—","c":"A","s":["STD"]},"RE-03":{"b":13,"t":"Цели: [достигнута / не достигнута / нет данных] — целевое АД ветви; ВКН ≤ 3 с; отсутствие новых признаков гипоперфузии","w":"Признак","l":"Для лактата выводится только направление изменения","n":"—","loc":"ESICM, положения 4 и 15; SSC 2026, рекомендации 51 и 52","g":"—","c":"C","s":["ESICM","SSC"]},"RE-04":{"b":13,"t":"Гипоперфузия сохраняется после начальной терапии: оценка ответа на увеличение преднагрузки до продолжения инфузии; серийная ЭхоКГ","w":"Показано","l":"—","n":"Блоки 9 и 6; блок 12 (мониторинг)","loc":"положения 10 и 35","g":"НПС, сильное согласие","c":"C","s":["ESICM"]},"RE-05":{"b":13,"t":"Кнопки: «Скопировать заключение», «Повторная оценка», «Новый пациент» (с подтверждением)","w":"Справочно","l":"Экспорт PDF и печать не предусмотрены","n":"—","loc":"ответ 8","g":"—","c":"B","s":["PRJ"]},"OUT-01":{"b":13,"t":"Заключение: режим; введённые показатели; расчётные показатели; признаки гипоперфузии; признаки по механизмам «за» и «против»; недостающие данные; направления и целевые показатели с источниками; дата версии; текст ограничений","w":"Справочно","l":"—","n":"—","loc":"—","g":"—","c":"B","s":["PRJ"]},"DISC-01":{"b":14,"t":"Справочно-образовательный инструмент для врачей. Не является медицинским изделием и системой поддержки принятия врачебных решений, не зарегистрирован в этом качестве. Не ставит диагноз и не назначает лечение. Решения принимает лечащий врач на основании клинической картины, действующих клинических рекомендаций и локальных протоколов","w":"Справочно","l":"Точный текст согласуется отдельно","n":"—","loc":"—","g":"—","c":"B","s":["PRJ"]},"DISC-02":{"b":14,"t":"Дозы препаратов, объёмы и скорости инфузии инструмент не рассчитывает","w":"Справочно","l":"—","n":"—","loc":"ответ 3","g":"—","c":"B","s":["PRJ"]},"DISC-03":{"b":14,"t":"Данные не сохраняются и не передаются: расчёт выполняется в браузере, после закрытия вкладки данные удаляются. Не вводите персональные данные пациента","w":"Справочно","l":"—","n":"—","loc":"архитектура, раздел 2.2 этапа 1","g":"—","c":"B","s":["PRJ"]},"DISC-04":{"b":14,"t":"Версия, дата сверки источников, перечень источников со ссылками. Пороги, полученные у небеременных взрослых, у беременных и родильниц помечены","w":"Справочно","l":"—","n":"—","loc":"—","g":"—","c":"B","s":["PRJ"]}};
+const SRC={"ESICM":["ESICM 2025 (Monnet X и соавт., Intensive Care Med 2025;51:1971–2012)","https://doi.org/10.1007/s00134-025-08137-z"],"SSC":["SSC 2026 (Prescott HC и соавт., Intensive Care Med 2026)","https://link.springer.com/article/10.1007/s00134-026-08361-1"],"KR_PIO":["КР РФ «Послеродовые инфекционные осложнения», 2024 (ID 791_1)","https://cr.minzdrav.gov.ru/preview-cr/791_1"],"KR_SEP":["КР РФ «Сепсис (у взрослых)», 2024 (ID 898_1)","https://cr.minzdrav.gov.ru/preview-cr/898_1"],"KR_AFE":["КР РФ «Эмболия амниотической жидкостью», 2025 (ID 720_2)","https://cr.minzdrav.gov.ru/preview-cr/720_2"],"KR_VTE":["КР РФ «Венозные осложнения во время беременности и послеродовом периоде. Акушерская тромбоэмболия», 2025 (ID 723_2)","https://apicr.minzdrav.gov.ru/api.ashx?op=GetClinrecPdf&id=723_2"],"KR_ANA":["КР РФ «Анафилактический шок», 2025 (ID 263_2)","https://cr.minzdrav.gov.ru/preview-cr/263_2"],"KR_PPH":["КР РФ «Послеродовое кровотечение», 2025 (ID 119_3)","https://apicr.minzdrav.gov.ru/api.ashx?op=GetClinrecPdf&id=119_3"],"FAR_HYP":["ФАР «Гиповолемический шок у взрослых», Вестник интенсивной терапии 2024;4:7–39","https://intensive-care.ru/index.php/acc/article/download/636/2795"],"FAR_CARD":["ФАР «Кардиогенный шок», Вестник интенсивной терапии 2025;(1):7–31","https://intensive-care.ru/index.php/acc/article/view/672"],"ESC_PE":["ESC 2019, ТЭЛА (Konstantinides SV и соавт., Eur Heart J 2020;41:543–603)","https://academic.oup.com/eurheartj/article/41/4/543/5556136"],"ESC_PERI":["ESC 2025, миокардит и перикардит (Eur Heart J 2025;46:3952)","https://academic.oup.com/eurheartj/article/46/40/3952/8234483"],"ASE":["ASE 2025, правые отделы (Mukherjee M и соавт., J Am Soc Echocardiogr 2025;38:141–86)","https://www.asecho.org/wp-content/uploads/2026/08/ASE-Right-Heart-Guidelines-May-2025.pdf"],"VEXUS":["Beaubien-Souligny W и соавт., Ultrasound J 2020;12:16","https://theultrasoundjournal.springeropen.com/articles/10.1186/s13089-020-00163-w"],"ASSAV":["Assavapokee T и соавт., Ultrasound J 2024;16:48","https://doi.org/10.1186/s13089-024-00396-z"],"PLR16":["Monnet X и соавт., Intensive Care Med 2016;42:1935–47","https://link.springer.com/article/10.1007/s00134-015-4134-1"],"MON22":["Monnet X и соавт., Ann Intensive Care 2022;12:46","https://annalsofintensivecare.springeropen.com/articles/10.1186/s13613-022-01022-8"],"BLANCO":["Blanco P, Ultrasound J 2020;12:21","https://theultrasoundjournal.springeropen.com/articles/10.1186/s13089-020-00170-x"],"LUS":["Volpicelli G и соавт., Intensive Care Med 2012;38:577–91","https://link.springer.com/article/10.1007/s00134-012-2513-4"],"AIT":["Ait-Oufella H и соавт., Intensive Care Med 2011;37:801–7","https://pubmed.ncbi.nlm.nih.gov/21373821/"],"ANDRO":["ANDROMEDA-SHOCK-2, JAMA 2025;334(22):1988–99","https://pmc.ncbi.nlm.nih.gov/articles/PMC12573117/"],"BRUN":["Brun C и соавт., Intensive Care Med 2013;39:593–600","https://pubmed.ncbi.nlm.nih.gov/23223774/"],"VART":["Vårtun Å и соавт., PLoS One 2014;9:e94629","https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0094629"],"YANG":["Yang X, Du B, Crit Care 2014;18:650","https://pmc.ncbi.nlm.nih.gov/articles/PMC4258282/"],"IVCP":["Chongsomboonsuk и соавт., Ultrasound Obstet Gynecol 2026, тезисы OC14.02","https://obgyn.onlinelibrary.wiley.com/doi/full/10.1002/uog.70305_90"],"SMFM":["SMFM Consult Series 67, 2023 (подтверждён 2025)","https://publications.smfm.org/publications/507-society-for-maternal-fetal-medicine-consult-series-67/"],"STD":["Общепринятая формула",""],"PRJ":["Решение проекта (этап 1)",""],"HCALC":["Калькулятор акушерского кровотечения v2.4 (файл проекта)",""],"PRJ_NPV":["Презентация «НПВ: визуальная оценка и расчёт индексов» (файл проекта)",""]};
+// ============================================================
+// ШОК. Дифференциальная диагностика и гемодинамический мониторинг
+// Расчётное ядро. Каждая строка вывода ссылается на id правила матрицы (объект RULES).
+// Пороги и формулировки берутся из матрицы; в коде — только условия срабатывания.
+// ============================================================
+const VERSION = '1.0';
+const VERSION_DATE = '27.12.2026';
+const BLEED_CALC_URL = 'pph.html'; // адрес калькулятора акушерского кровотечения на сайте (пусто — ссылка не выводится)
+
+const YNU = [['y', 'Да'], ['n', 'Нет'], ['u', 'Неиз\u00ADвестно']];
+const YN = [['y', 'Да'], ['n', 'Нет']];
+
+// Условия показа полей
+const isObst = s => s.mode === 'preg' || s.mode === 'post';
+const brAna = s => s.allergen === 'y';
+const brSep = s => s.infection === 'y';
+const brPe = s => s.pe === 'y';
+const brCar = s => s.chestPain === 'y' || s.arrhythmia === 'y' || s.heartDisease === 'y';
+const carCtx = s => brCar(s) || s.lvContr === 'low' || (typeof s.ef === 'number' && s.ef < 40);
+
+// Описание блоков и полей ввода. type: num | seg | sub
+const BLOCKS = [
+  { n: 0, t: 'Категория пациента', short: 'Категория', f: [
+    { id: 'mode', type: 'seg', label: 'Категория', opts: [['adult', 'Взрослый'], ['preg', 'Бере\u00ADменная'], ['post', 'Родиль\u00ADница']] },
+    { id: 'ga', type: 'num', label: 'Срок беременности, нед', min: 4, max: 44, step: 1, show: s => s.mode === 'preg' },
+    { id: 'pph', type: 'num', label: 'Время после родов, ч', min: 0, max: 1008, step: 1, show: s => s.mode === 'post' }
+  ] },
+  { n: 1, t: 'Общие параметры', short: 'Общие', f: [
+    { id: 'age', type: 'num', label: 'Возраст, лет', min: 14, max: 110, step: 1 },
+    { id: 'height', type: 'num', label: 'Рост, см', min: 120, max: 230, step: 1 },
+    { id: 'weight', type: 'num', label: 'Масса тела, кг', min: 30, max: 300, step: 1 }
+  ] },
+  { n: 2, t: 'Первичная гемодинамика', short: 'Гемодинамика', f: [
+    { id: 'sbp', type: 'num', label: 'Систолическое АД, мм рт. ст.', min: 20, max: 300, step: 1 },
+    { id: 'dbp', type: 'num', label: 'Диастолическое АД, мм рт. ст.', min: 10, max: 200, step: 1 },
+    { id: 'mapMeas', type: 'num', label: 'Среднее АД измеренное, мм рт. ст. (при инвазивном мониторинге)', min: 10, max: 250, step: 1 },
+    { id: 'hr', type: 'num', label: 'ЧСС, в минуту', min: 20, max: 300, step: 1 },
+    { id: 'spo2', type: 'num', label: 'SpO₂, %', min: 30, max: 100, step: 1 },
+    { id: 'rr', type: 'num', label: 'ЧДД, в минуту', min: 0, max: 80, step: 1 },
+    { id: 'temp', type: 'num', label: 'Температура тела, °C', min: 25, max: 43, step: 0.1 },
+    { id: 'usualSbp', type: 'num', label: 'Рабочее систолическое АД, мм рт. ст.', min: 60, max: 260, step: 1 },
+    { id: 'hypoDur', type: 'seg', label: 'Длительность гипотензии или вазопрессорной поддержки', opts: [['lt15', '< 15 мин'], ['15_30', '15–30 мин'], ['gt30', '> 30 мин']] },
+    { id: 'arrest', type: 'seg', label: 'Остановка кровообращения', opts: YN },
+    { id: 'resp', type: 'seg', label: 'Дыхание', opts: [['spont', 'Самосто\u00ADятельное'], ['niv', 'НИВЛ'], ['mv', 'ИВЛ']] },
+    { id: 'efforts', type: 'seg', label: 'Дыхательные усилия на ИВЛ', opts: YNU, show: s => s.resp === 'mv' },
+    { id: 'vaso', type: 'seg', label: 'Вазопрессорная поддержка', opts: YNU },
+    { id: 'infusion', type: 'seg', label: 'Начальная инфузия проведена', opts: YNU }
+  ] },
+  { n: 3, t: 'Клинические признаки и причины', short: 'Причины', f: [
+    { id: 'bleed', type: 'seg', label: 'Кровотечение', opts: YNU },
+    { id: 'infection', type: 'seg', label: 'Очаг инфекции', opts: YNU },
+    { id: 'chronicHT', type: 'seg', label: 'Хроническая артериальная гипертензия', opts: YNU, show: brSep },
+    { id: 'uterine', type: 'seg', label: 'Источник инфекции — матка', opts: YNU, show: s => brSep(s) && isObst(s) },
+    { id: 'allergen', type: 'seg', label: 'Контакт с вероятным аллергеном', opts: YNU },
+    { id: 'anaAcute', type: 'seg', label: 'Острое начало (минуты–часы после контакта)', opts: YNU, show: brAna },
+    { id: 'anaSkin', type: 'seg', label: 'Изменения кожи и слизистых', opts: YNU, show: brAna },
+    { id: 'anaResp', type: 'seg', label: 'Бронхоспазм или стридор', opts: YNU, show: brAna },
+    { id: 'anaGI', type: 'seg', label: 'Симптомы со стороны ЖКТ', opts: YNU, show: brAna },
+    { id: 'pe', type: 'seg', label: 'Подозрение на ТЭЛА', opts: YNU },
+    { id: 'chestPain', type: 'seg', label: 'Боль в груди', opts: YNU },
+    { id: 'arrhythmia', type: 'seg', label: 'Аритмия', opts: YNU },
+    { id: 'heartDisease', type: 'seg', label: 'Заболевание сердца', opts: YNU },
+    { id: 'tampSusp', type: 'seg', label: 'Подозрение на тампонаду', opts: YNU },
+    { id: 'ptxSusp', type: 'seg', label: 'Подозрение на пневмоторакс', opts: YNU },
+    { id: 'neuraxial', type: 'seg', label: 'Нейроаксиальная анестезия', opts: YNU, show: isObst },
+    { id: 'dyspnea', type: 'seg', label: 'Диспноэ или цианоз', opts: YNU, show: isObst },
+    { id: 'congestion', type: 'seg', label: 'Застой в лёгких: вновь возникшая одышка или по рентгенографии', opts: YNU, show: carCtx }
+  ] },
+  { n: 4, t: 'Тканевая перфузия', short: 'Перфузия', f: [
+    { id: 'crt', type: 'num', label: 'Время наполнения капилляров, с', min: 0, max: 20, step: 0.5 },
+    { id: 'skin', type: 'seg', label: 'Кожа конечностей', opts: [['warm', 'Тёплая'], ['cold', 'Холодная, липкая']] },
+    { id: 'mottling', type: 'seg', label: 'Мраморность кожи', opts: [['n', 'Нет'], ['y', 'Есть'], ['u', 'Неиз\u00ADвестно']] },
+    { id: 'urine', type: 'num', label: 'Диурез за период, мл', min: 0, max: 5000, step: 5 },
+    { id: 'urinePeriod', type: 'num', label: 'Период учёта диуреза, ч', min: 0.25, max: 24, step: 0.25 },
+    { id: 'consc', type: 'seg', label: 'Сознание', opts: [['clear', 'Ясное'], ['impaired', 'Нарушено']] }
+  ] },
+  { n: 5, t: 'Лабораторные показатели', short: 'Лаборатория', f: [
+    { id: 'lactate', type: 'num', label: 'Лактат, ммоль/л', min: 0, max: 40, step: 0.1 },
+    { id: 'ph', type: 'num', label: 'pH', min: 6.5, max: 7.8, step: 0.01 },
+    { id: 'be', type: 'num', label: 'BE, ммоль/л', min: -40, max: 30, step: 0.1 },
+    { id: 'hb', type: 'num', label: 'Гемоглобин, г/л', min: 10, max: 250, step: 1 },
+    { id: 'glucose', type: 'num', label: 'Глюкоза, ммоль/л', min: 0.5, max: 80, step: 0.1 },
+    { id: 'coag', type: 'seg', label: 'Коагулопатия, ДВС или массивное кровотечение', opts: YNU, show: isObst },
+    { id: 'tryptase', type: 'seg', label: 'Кровь на триптазу взята', opts: YN, show: brAna },
+    { id: 'troponin', type: 'seg', label: 'Тропонин', opts: [['norm', 'Норма'], ['high', 'Повышен'], ['none', 'Не взят']], show: brCar }
+  ] },
+  { n: 6, t: 'Прикроватная ЭхоКГ', short: 'ЭхоКГ', f: [
+    { id: 'lvContr', type: 'seg', label: 'Сократимость ЛЖ', opts: [['low', 'Снижена'], ['norm', 'Нормаль\u00ADная'], ['hyper', 'Гипер\u00ADдинами\u00ADческая']] },
+    { id: 'lvSmall', type: 'seg', label: 'ЛЖ малого размера', opts: YNU },
+    { id: 'ef', type: 'num', label: 'ФВ ЛЖ, %', min: 5, max: 85, step: 1 },
+    { id: 'eDT', type: 'num', label: 'Время замедления волны E, мс', min: 50, max: 400, step: 5, show: carCtx },
+    { id: 'phNew', type: 'seg', label: 'Лёгочная гипертензия, новая или прогрессирующая', opts: YNU, show: carCtx },
+    { id: 'structDmg', type: 'seg', label: 'Структурное повреждение при инфаркте: острая митральная недостаточность, дефект МЖП, разрыв стенки ЛЖ', opts: YNU, show: carCtx },
+    { id: 'rvlv', type: 'num', label: 'ПЖ/ЛЖ (отношение диаметров)', min: 0.2, max: 3, step: 0.1 },
+    { id: 'rvBasal', type: 'num', label: 'Базальный диаметр ПЖ, см', min: 1, max: 8, step: 0.1 },
+    { id: 'tapse', type: 'num', label: 'TAPSE, см', min: 0.2, max: 4, step: 0.1 },
+    { id: 'dshape', type: 'seg', label: 'D-образный ЛЖ', opts: YNU },
+    { id: 'mcconnell', type: 'seg', label: 'Признак МакКоннелла', opts: YNU, show: brPe },
+    { id: 's6060', type: 'seg', label: 'Признак 60/60', opts: YNU, show: brPe },
+    { id: 'rvQuality', type: 'seg', label: 'Правые отделы визуализированы достаточно', opts: YN, show: brPe },
+    { id: 'effusion', type: 'seg', label: 'Перикардиальный выпот', opts: [['n', 'Нет'], ['y', 'Есть'], ['u', 'Неиз\u00ADвестно']] },
+    { id: 'raCollapse', type: 'seg', label: 'Коллапс правого предсердия', opts: YNU, show: s => s.effusion === 'y' },
+    { id: 'rvCollapse', type: 'seg', label: 'Диастолический коллапс ПЖ', opts: YNU, show: s => s.effusion === 'y' },
+    { id: 'lvotD', type: 'num', label: 'Диаметр ВТЛЖ, см', min: 1, max: 3.5, step: 0.1 },
+    { id: 'vti', type: 'num', label: 'VTI ВТЛЖ, см', min: 2, max: 50, step: 0.1 }
+  ] },
+  { n: 7, t: 'УЗИ лёгких', short: 'Лёгкие', f: [
+    { id: 'lusSliding', type: 'seg', label: 'Скольжение плевры', opts: [['y', 'Есть'], ['n', 'Нет']] },
+    { id: 'lusPulse', type: 'seg', label: 'Lung pulse', opts: [['y', 'Есть'], ['n', 'Нет']] },
+    { id: 'lusB', type: 'seg', label: 'В-линии в исследуемой точке', opts: [['y', 'Есть'], ['n', 'Нет']] },
+    { id: 'lusPoint', type: 'seg', label: 'Lung point', opts: [['y', 'Есть'], ['n', 'Не найден'], ['ns', 'Не искали']] },
+    { id: 'zonesR', type: 'num', label: 'Положительных зон справа (0–4)', min: 0, max: 4, step: 1 },
+    { id: 'zonesL', type: 'num', label: 'Положительных зон слева (0–4)', min: 0, max: 4, step: 1 }
+  ] },
+  { n: 8, t: 'Нижняя полая вена', short: 'НПВ', f: [
+    { id: 'ivcD', type: 'num', label: 'Диаметр НПВ в конце выдоха, см', min: 0.2, max: 4.5, step: 0.1 },
+    { id: 'ivcManeuver', type: 'seg', label: 'Дыхательный манёвр', opts: [['sniff', 'Проба sniff'], ['quiet', 'Спокойное дыхание']], show: s => s.resp === 'spont' },
+    { id: 'ivcMax', type: 'num', label: 'Dmax, см', min: 0.2, max: 4.5, step: 0.1 },
+    { id: 'ivcMin', type: 'num', label: 'Dmin, см', min: 0, max: 4.5, step: 0.1 },
+    { id: 'ivcCollManual', type: 'num', label: 'Коллабирование, % (если Dmax и Dmin не измерены)', min: 0, max: 100, step: 1 },
+    { id: 'ivcSmall', type: 'seg', label: 'НПВ малая, спадается полностью', opts: YNU },
+    { id: 'iah', type: 'seg', label: 'Внутрибрюшная гипертензия', opts: YNU }
+  ] },
+  { n: 9, t: 'Ответ на увеличение преднагрузки', short: 'Преднагрузка', f: [
+    { type: 'sub', label: 'Пассивный подъём ног' },
+    { id: 'plrMeasure', type: 'seg', label: 'Измеряемый показатель', opts: [['vti', 'VTI'], ['sv', 'УО'], ['co', 'СВ'], ['bp', 'АД или ПД']] },
+    { id: 'plrBefore', type: 'num', label: 'Исходное значение', min: 0.1, max: 400, step: 0.1 },
+    { id: 'plrDuring', type: 'num', label: 'Значение во время пробы', min: 0.1, max: 400, step: 0.1 },
+    { type: 'sub', label: 'Инфузионная проба' },
+    { id: 'fcBefore', type: 'num', label: 'УО или VTI до пробы', min: 0.1, max: 400, step: 0.1 },
+    { id: 'fcAfter', type: 'num', label: 'УО или VTI после пробы', min: 0.1, max: 400, step: 0.1 },
+    { type: 'sub', label: 'Вариабельность пульсового АД' },
+    { id: 'tv8', type: 'seg', label: 'Дыхательный объём ≥ 8 мл/кг', opts: YNU },
+    { id: 'rhythm', type: 'seg', label: 'Ритм регулярный', opts: YNU },
+    { id: 'ppv', type: 'num', label: 'Вариабельность пульсового АД, %', min: 0, max: 60, step: 1 }
+  ] },
+  { n: 10, t: 'Переносимость инфузии и VExUS', short: 'VExUS', f: [
+    { id: 'hepatic', type: 'seg', label: 'Печёночная вена', opts: [['n', 'S > D'], ['m', 'S < D'], ['s', 'Реверсия S']] },
+    { id: 'portalVmax', type: 'num', label: 'Воротная вена: Vmax, см/с', min: 0, max: 200, step: 1 },
+    { id: 'portalVmin', type: 'num', label: 'Воротная вена: Vmin, см/с', min: -100, max: 200, step: 1 },
+    { id: 'portalPFManual', type: 'num', label: 'Фракция пульсации, % (если скорости не измерены)', min: 0, max: 200, step: 1 },
+    { id: 'renal', type: 'seg', label: 'Внутрипочечные вены', opts: [['n', 'Непре\u00ADрывный'], ['m', 'Двух\u00ADфазный'], ['s', 'Только диастола']] }
+  ] }
+];
+const OUT_BLOCKS = [
+  { n: 11, t: 'Дифференциально-диагностические признаки', short: 'Признаки' },
+  { n: 12, t: 'Направления терапии и целевые показатели', short: 'Терапия' },
+  { n: 13, t: 'Повторная оценка и заключение', short: 'Заключение' }
+];
+// Поля, которые очищаются при повторной оценке (динамические показатели)
+const DYNAMIC_FIELDS = ['sbp', 'dbp', 'mapMeas', 'hr', 'spo2', 'rr', 'temp', 'hypoDur', 'crt', 'skin', 'mottling', 'urine', 'urinePeriod', 'consc',
+  'lactate', 'ph', 'be', 'hb', 'glucose', 'vti', 'plrBefore', 'plrDuring', 'fcBefore', 'fcAfter', 'ppv'];
+
+function has(x) { return typeof x === 'number' && isFinite(x); }
+function fmt(x, d) {
+  if (!has(x)) return '—';
+  return x.toFixed(d === undefined ? 0 : d).replace('.', ',').replace('-', '−');
+}
+function sgn(x, d) { return (x > 0 ? '+' : '') + fmt(x, d); }
+function join(a) { return a.join('; '); }
+
+// ------------------------------------------------------------
+// compute: состояние S и сохранённые временные точки T → результат R
+// R.out — перечень сработавших правил; R.v — расчётные значения
+// ------------------------------------------------------------
+function compute(S, T) {
+  T = T || [];
+  const out = [], fired = {}, v = {};
+  const R = { v: v, out: out, fired: fired, gates: [], missing: [], dyn: [], goals: [] };
+  function E(id, o) {
+    o = o || {};
+    const r = RULES[id];
+    if (!r) throw new Error('Нет правила ' + id);
+    const e = { id: id, b: o.b !== undefined ? o.b : r.b, text: o.text || r.t,
+      kind: o.kind || (r.c === 'A' ? 'calc' : (r.c === 'C' ? 'sign' : 'info')), grp: o.grp, side: o.side, tone: o.tone };
+    out.push(e); fired[id] = e; return e;
+  }
+  const F = id => !!fired[id];
+  function gate(b, text, locked) { R.gates.push({ b: b, text: text, locked: locked !== false }); }
+
+  const m = S.mode, adult = m === 'adult', preg = m === 'preg', post = m === 'post', obst = preg || post;
+  const bleed = S.bleed === 'y', sepsis = S.infection === 'y', ana = S.allergen === 'y', pe = S.pe === 'y';
+  const cardio = brCar(S);
+  const afe = preg || (post && has(S.pph) && S.pph <= 12);
+  const spont = S.resp === 'spont', posP = S.resp === 'niv' || S.resp === 'mv';
+  const mvPassive = S.resp === 'mv' && S.efforts === 'n';
+  const prev = T.length ? T[T.length - 1] : null;
+  R.branches = { bleed: bleed, sepsis: sepsis, ana: ana, pe: pe, cardio: cardio, afe: afe };
+
+  // ---------- Блок 0 ----------
+  if (m) E('CAT-01', { kind: 'ref' });
+  if (preg && has(S.ga) && S.ga >= 20) E('CAT-02');
+  if (preg && ana) E('CAT-03');
+  if (obst) E('CAT-04', { kind: 'ref' });
+
+  // ---------- Блок 1 ----------
+  if (has(S.weight) && has(S.height)) {
+    v.bmi = S.weight / Math.pow(S.height / 100, 2);
+    E('GEN-01', { text: 'ИМТ: ' + fmt(v.bmi, 1) + ' кг/м²' });
+  }
+  if (adult && has(S.age) && S.age >= 65) E('GEN-03');
+
+  // ---------- Блок 2 ----------
+  if (has(S.mapMeas)) { v.map = S.mapMeas; v.mapMeasured = true; }
+  else if (has(S.sbp) && has(S.dbp)) v.map = S.dbp + (S.sbp - S.dbp) / 3;
+  if (has(v.map)) E('HEM-01', { text: 'Среднее АД' + (v.mapMeasured ? ' (измеренное)' : '') + ': ' + fmt(v.map) + ' мм рт. ст.' });
+  if (has(S.sbp) && has(S.dbp)) { v.pp = S.sbp - S.dbp; E('HEM-02', { text: 'Пульсовое АД: ' + fmt(v.pp) + ' мм рт. ст.' }); }
+  if (has(S.hr) && has(S.sbp) && S.sbp > 0) {
+    v.si = S.hr / S.sbp;
+    v.siScale = obst && bleed;
+    E('HEM-03', { text: 'Шоковый индекс: ' + fmt(v.si, 2) });
+  }
+  const hypoKnown = has(v.map) || has(S.sbp);
+  const hypo = (has(v.map) && v.map < 65) || (has(S.sbp) && S.sbp < 90);
+  v.hypo = hypo; v.hypoKnown = hypoKnown;
+  if (hypo) E('HEM-04');
+  else if (hypoKnown) E('HEM-05');
+  if (has(S.sbp) && has(S.usualSbp) && S.usualSbp > 0) {
+    v.sbpDrop = S.usualSbp - S.sbp;
+    v.sbpDropPct = v.sbpDrop / S.usualSbp * 100;
+    if (v.sbpDropPct >= 30) E('HEM-06', { text: RULES['HEM-06'].t + ': снижение на ' + fmt(v.sbpDropPct) + ' %' });
+    if (v.sbpDrop >= 40 && (S.hypoDur === '15_30' || S.hypoDur === 'gt30')) E('HEM-07');
+  }
+  if (has(v.pp)) {
+    E('HEM-08', { kind: 'note' });
+    E('HEM-11', { kind: 'note' });
+    if (obst) E('HEM-12', { kind: 'note' });
+    if (adult && sepsis) {
+      if (v.pp >= 40 && S.dbp < 50) E('HEM-09');
+      else if (v.pp < 40) E('HEM-10');
+    }
+  }
+  if (has(v.si)) {
+    if (!bleed) E('HEM-13', { kind: 'ref' });
+    if (adult && bleed && v.si >= 1.0) E('HEM-14');
+    if (obst && bleed && v.si > 1.0) E('HEM-15');
+    if (obst && bleed) E('HEM-16', { kind: 'ref' });
+  }
+  if (has(S.spo2) && S.spo2 < 90) E('HEM-17');
+  if (S.resp) E('HEM-19', { kind: 'ref' });
+  E('HEM-20', { kind: 'ref' });
+
+  // ---------- Блок 3 ----------
+  if (bleed) E('ETI-01', { kind: 'ref' });
+  if (sepsis) E('ETI-02', { kind: 'ref' });
+  if (ana) E('ETI-03', { kind: 'ref' });
+  if (pe) E('ETI-04');
+  if (obst && afe) E('ETI-05', { kind: 'ref' });
+  if (cardio) E('ETI-06', { kind: 'ref' });
+  if (S.tampSusp === 'y' || S.ptxSusp === 'y') E('ETI-07', { kind: 'ref' });
+  if (obst && S.neuraxial === 'y') E('ETI-08');
+  if (ana) E('ETI-09');
+  const branchNames = [];
+  if (bleed) branchNames.push('кровотечение');
+  if (sepsis) branchNames.push('сепсис');
+  if (ana) branchNames.push('анафилаксия');
+  if (pe) branchNames.push('ТЭЛА');
+  if (obst && afe) branchNames.push('ЭАЖ');
+  if (cardio) branchNames.push('кардиогенный механизм');
+  if (S.tampSusp === 'y' || S.ptxSusp === 'y') branchNames.push('обструктивный механизм');
+  R.branchNames = branchNames;
+
+  // ---------- Блок 4 ----------
+  const perf = [];
+  if (has(S.crt) && S.crt > 3) { E('PERF-01'); perf.push('время наполнения капилляров > 3 с'); }
+  E('PERF-03', { kind: 'ref' });
+  if (S.mottling === 'y') { E('PERF-04'); perf.push('мраморность кожи'); }
+  if (has(S.urine) && has(S.urinePeriod) && S.urinePeriod > 0) {
+    v.urineRate = S.urine / S.urinePeriod;
+    let t = 'Темп диуреза: ' + fmt(v.urineRate) + ' мл/ч';
+    if (has(S.weight) && S.weight > 0) { v.urineKg = v.urineRate / S.weight; t += ' (' + fmt(v.urineKg, 2) + ' мл/кг/ч)'; }
+    E('PERF-06', { text: t });
+    if (S.urinePeriod >= 1 && v.urineRate < 30) { E('PERF-07'); perf.push('олигурия'); }
+    else if (S.urinePeriod < 1) gate(4, 'Олигурия оценивается при периоде учёта диуреза не менее 1 ч.');
+  }
+  if (S.consc === 'impaired') { E('PERF-08'); perf.push('нарушение сознания'); }
+  if (S.skin === 'cold') { E('PERF-09'); perf.push('холодные липкие кожные покровы'); }
+  // ---------- Блок 5 (лактат нужен для перечня признаков гипоперфузии) ----------
+  if (has(S.lactate) && S.lactate > 2) { E('LAB-01'); perf.push('лактат > 2 ммоль/л'); }
+  v.perf = perf;
+  const unstable = hypo || perf.length > 0 || S.arrest === 'y';
+  if (perf.length) E('PERF-10', { text: 'Есть признаки тканевой гипоперфузии: ' + join(perf) });
+  if (perf.length && hypoKnown && !hypo) E('PERF-11');
+  if (hypo && !perf.length && has(S.lactate) && S.lactate <= 2) E('PERF-12');
+  E('PERF-13', { kind: 'ref' });
+  if (unstable) E('HEM-18', { b: 2, kind: 'steps' });
+
+  if (sepsis && has(S.lactate) && S.lactate > 2) E('LAB-02');
+  if (prev && has(prev.v.lactate) && has(S.lactate) && prev.v.lactate > 0) {
+    v.lacDelta = S.lactate - prev.v.lactate;
+    v.lacPct = v.lacDelta / prev.v.lactate * 100;
+    E('LAB-03', { text: 'Изменение лактата между оценками: ' + fmt(prev.v.lactate, 1) + ' → ' + fmt(S.lactate, 1) + ' ммоль/л (' + sgn(v.lacPct) + ' %)' });
+  }
+  if (obst && sepsis) E('LAB-04');
+  if (bleed) E('LAB-05');
+  if (has(S.hb) || has(S.ph) || has(S.be) || has(S.glucose)) E('LAB-06', { kind: 'note' });
+  if (ana) E('LAB-07');
+  if (cardio) E('LAB-08');
+  if (obst && S.coag === 'y') E('LAB-09');
+
+  // ---------- Блок 6 ----------
+  E('ECHO-01', { kind: 'ref' });
+  if (obst && sepsis) E('ECHO-02');
+  if (has(S.ef) && S.ef < 40) E('ECHO-03');
+  const hyperLV = S.lvContr === 'hyper';
+  if (hyperLV && S.lvSmall === 'y') E('ECHO-04');
+  const rv = [];
+  if (has(S.rvlv) && S.rvlv > 1.0) { E('ECHO-05'); rv.push('ПЖ/ЛЖ > 1,0'); }
+  if (has(S.rvBasal) && S.rvBasal >= 4.1) { E('ECHO-06'); rv.push('базальный диаметр ПЖ ≥ 4,1 см'); }
+  if (has(S.tapse) && S.tapse <= 1.7) {
+    const g = S.tapse > 1.3 ? 'лёгкое снижение' : (S.tapse > 1.0 ? 'умеренное снижение' : 'выраженное снижение');
+    v.tapseGrade = g;
+    E('ECHO-07', { text: 'TAPSE ' + fmt(S.tapse, 1) + ' см: ниже референсного предела (≤ 1,7 см), ' + g + '. Градации: ≤ 1,7 до > 1,3 — лёгкое; ≤ 1,3 до > 1,0 — умеренное; ≤ 1,0 — выраженное' });
+    rv.push('TAPSE ≤ 1,7 см');
+  }
+  if (pe && has(S.tapse) && S.tapse < 1.6) E('ECHO-08');
+  if (S.dshape === 'y') { E('ECHO-09'); rv.push('D-образный ЛЖ'); }
+  if (S.mcconnell === 'y') rv.push('признак МакКоннелла');
+  if (S.s6060 === 'y') rv.push('признак 60/60');
+  if (pe && (S.mcconnell === 'y' || S.s6060 === 'y')) E('ECHO-10');
+  v.rv = rv;
+  const rvAssessed = S.rvQuality === 'y' && has(S.rvlv) && has(S.tapse) && S.dshape === 'n';
+  if (pe && unstable && rvAssessed && rv.length === 0) E('ECHO-11');
+  if (has(S.lvotD)) {
+    v.lvotArea = Math.PI * Math.pow(S.lvotD / 2, 2);
+    E('ECHO-15', { text: 'Площадь ВТЛЖ: ' + fmt(v.lvotArea, 2) + ' см²' });
+    if (has(S.vti)) {
+      v.sv = v.lvotArea * S.vti;
+      E('ECHO-16', { text: 'Ударный объём: ' + fmt(v.sv) + ' мл' });
+      if (has(S.hr)) { v.co = v.sv * S.hr / 1000; E('ECHO-17', { text: 'Сердечный выброс: ' + fmt(v.co, 1) + ' л/мин' }); }
+    }
+  }
+  if (adult && has(S.vti) && (S.vti < 17 || S.vti > 23)) {
+    E('ECHO-19', { text: 'VTI ВТЛЖ ' + fmt(S.vti, 1) + ' см — ' + (S.vti < 17 ? 'ниже' : 'выше') + ' опубликованного диапазона 17–23 см при нормальной ЧСС. При ЧСС < 55 в минуту ожидается > 18 см, при ЧСС > 95 в минуту — < 22 см' });
+  }
+  const echoData = ['lvContr', 'lvSmall', 'ef', 'rvlv', 'rvBasal', 'tapse', 'dshape', 'effusion', 'lvotD', 'vti'].some(k => S[k] !== undefined);
+  if (obst && afe && (hypo || (has(S.spo2) && S.spo2 < 90) || S.coag === 'y' || S.arrest === 'y' || S.dyspnea === 'y')) E('ECHO-22');
+  if (obst && echoData) E('ECHO-23', { kind: 'note' });
+
+  // ---------- Блок 7 ----------
+  const noSl = S.lusSliding === 'n', noPulse = S.lusPulse === 'n', noB = S.lusB === 'n';
+  if (noSl && noB && noPulse && S.lusPoint === 'y') E('LUS-01');
+  else if (noSl && noB && noPulse && unstable && (S.lusPoint === 'n' || S.lusPoint === 'ns' || S.lusPoint === undefined)) E('LUS-02');
+  if (S.lusSliding === 'y' || S.lusB === 'y' || S.lusPulse === 'y') E('LUS-03');
+  E('LUS-04', { kind: 'ref' });
+  const lusData = ['lusSliding', 'lusPulse', 'lusB', 'lusPoint', 'zonesR', 'zonesL'].some(k => S[k] !== undefined);
+  if (has(S.zonesR) && has(S.zonesL) && S.zonesR >= 2 && S.zonesL >= 2) { E('LUS-05'); E('LUS-06', { kind: 'note' }); }
+  if (obst && lusData) E('LUS-07', { kind: 'note' });
+
+  // ---------- Блок 8 ----------
+  let coll;
+  if (has(S.ivcMax) && has(S.ivcMin) && S.ivcMax > 0) {
+    coll = (S.ivcMax - S.ivcMin) / S.ivcMax * 100;
+    E('IVC-01', { text: 'Индекс коллабирования НПВ: ' + fmt(coll) + ' %' });
+    if (mvPassive && S.ivcMin > 0) {
+      v.ivcDI = (S.ivcMax - S.ivcMin) / S.ivcMin * 100;
+      E('IVC-02', { text: 'Индекс растяжимости НПВ: ' + fmt(v.ivcDI) + ' %' });
+    }
+  } else if (has(S.ivcCollManual)) coll = S.ivcCollManual;
+  v.ivcColl = coll;
+  const dRap = has(S.ivcD) ? S.ivcD : S.ivcMax;
+  const dMaxIvc = has(S.ivcMax) ? S.ivcMax : S.ivcD;
+  v.ivcD = dRap;
+  let ivcPlethora = false;
+  if (spont) {
+    if (S.ivcSmall === 'y') E('IVC-RAP-06');
+    if (has(dRap) && has(coll)) {
+      const big = dRap > 2.1;
+      if (S.ivcManeuver === 'sniff') {
+        if (!big && coll >= 50) { v.rap = 3; E('IVC-RAP-01'); }
+        else if (big && coll < 50) { v.rap = 15; E('IVC-RAP-02'); ivcPlethora = true; }
+        else { v.rap = 8; E('IVC-RAP-03'); }
+      } else if (S.ivcManeuver === 'quiet') {
+        v.rap = !big ? (coll >= 20 ? 3 : 8) : (coll >= 20 ? 8 : 15);
+        if (big && coll < 20) ivcPlethora = true;
+        E('IVC-RAP-04', { text: 'Оценка ДПП при спокойном дыхании: ' + v.rap + ' мм рт. ст. Критерии: ≤ 2,1 см и ≥ 20 % — 3; ≤ 2,1 см и < 20 % — 8; > 2,1 см и ≥ 20 % — 8; > 2,1 см и < 20 % — 15 мм рт. ст.' });
+      } else gate(8, 'Для оценки ДПП укажите дыхательный манёвр: проба sniff или спокойное дыхание.');
+      if (S.ivcManeuver && dRap > 2.5 && coll < 20 && (S.hepatic === 'm' || S.hepatic === 's')) {
+        E('IVC-RAP-05', { text: 'НПВ > 2,5 см, вариабельность < 20 %, патологический спектр печёночных вен: при расширении печёночных вен может быть рассмотрена оценка ДПП 20 мм рт. ст.' });
+      }
+      if (has(v.rap)) E('IVC-RAP-08', { kind: 'note' });
+    }
+  } else if (posP) {
+    let t = RULES['IVC-RAP-07'].t;
+    if (has(dRap)) t += '. Текущий диаметр ' + fmt(dRap, 1) + ' см' + (dRap <= 2.1 ? ': соответствует этому критерию' : ': критерий не выполнен');
+    E('IVC-RAP-07', { text: t });
+    E('IVC-CONF-01', { kind: 'ref' });
+  } else if (has(dRap) || has(coll) || S.ivcSmall === 'y') {
+    gate(8, 'Для оценки ДПП укажите режим дыхания в блоке 2.');
+  }
+  if (has(coll)) { E('IVC-FR-01', { kind: 'note' }); E('IVC-FR-02', { kind: 'note' }); }
+  if (obst) E('IVC-OB-01', { kind: has(v.rap) ? 'note' : 'ref' });
+  if (preg) E('IVC-OB-02', { kind: 'ref' });
+  if (S.effusion === 'y') {
+    const tam = S.raCollapse === 'y' || S.rvCollapse === 'y';
+    if (tam) E('ECHO-12', { b: 6 });
+    if (has(dMaxIvc) && dMaxIvc > 2.0 && has(coll) && coll < 50) E('ECHO-13', { b: 6 });
+    E('ECHO-14', { b: 6, kind: 'note' });
+  }
+
+  // ---------- Блок 9 ----------
+  if (S.infusion === 'y' && unstable) E('FR-01');
+  E('FR-02', { kind: 'ref' });
+  E('FR-03', { kind: 'ref' });
+  let plrPos = false, plrNeg = false;
+  if (has(S.plrBefore) && has(S.plrDuring) && S.plrBefore > 0) {
+    v.plrDelta = (S.plrDuring - S.plrBefore) / S.plrBefore * 100;
+    E('FR-04', { text: 'Изменение показателя при пассивном подъёме ног: ' + sgn(v.plrDelta) + ' %' });
+    if (S.plrMeasure === 'bp') E('FR-PLR-03', { kind: 'gate' });
+    else if (!S.plrMeasure) gate(9, 'Укажите измеряемый показатель: интерпретация пробы возможна только по VTI, УО или СВ.');
+    else if (preg) E('FR-PLR-07', { kind: 'note', text: 'Прирост ' + sgn(v.plrDelta) + ' %. ' + RULES['FR-PLR-07'].t + '. Автоматическое заключение о результате пробы в режиме «беременная» не выводится' });
+    else if (v.plrDelta >= 10) { E('FR-PLR-01'); plrPos = true; }
+    else { E('FR-PLR-02'); plrNeg = true; }
+    if (post && S.plrMeasure && S.plrMeasure !== 'bp') E('FR-PLR-08', { kind: 'note' });
+  } else if (S.plrMeasure === 'bp') E('FR-PLR-03', { kind: 'gate' });
+  if (preg && !F('FR-PLR-07')) E('FR-PLR-07', { kind: 'ref' });
+  if (post && !F('FR-PLR-08')) E('FR-PLR-08', { kind: 'ref' });
+  if (S.iah === 'y') E('FR-PLR-04', { kind: 'note' });
+  if (spont) E('FR-PLR-05', { kind: 'ref' });
+  E('FR-FC-01', { kind: 'ref' });
+  E('FR-FC-02', { kind: 'ref' });
+  if (has(S.fcBefore) && has(S.fcAfter) && S.fcBefore > 0) {
+    v.fcDelta = (S.fcAfter - S.fcBefore) / S.fcBefore * 100;
+    if (v.fcDelta >= 10) E('FR-FC-03', { text: 'Прирост ударного объёма после инфузионной пробы ' + sgn(v.fcDelta) + ' %. В SSC 2026 ответом на инфузию считается прирост ударного объёма на 10–15 %' });
+    else E('FR-FC-03', { kind: 'calc', text: 'Изменение после инфузионной пробы: ' + sgn(v.fcDelta) + ' %. В SSC 2026 ответом на инфузию считается прирост ударного объёма на 10–15 %' });
+  }
+  E('FR-FC-04', { kind: 'ref' });
+  if (bleed) E('FR-FC-05', { kind: 'note' });
+  const ppvTouched = has(S.ppv) || S.tv8 !== undefined || S.rhythm !== undefined;
+  if (mvPassive && S.tv8 === 'y' && S.rhythm === 'y') {
+    E('FR-PPV-01', { kind: 'gateok' });
+    if (has(S.ppv)) {
+      const z = S.ppv > 13 ? 'значение выше интервала 10–13 %' : (S.ppv >= 10 ? 'значение в пограничном интервале 10–13 %, однозначное заключение не выводится' : 'значение ниже интервала 10–13 %');
+      v.ppvZone = S.ppv > 13 ? 'above' : (S.ppv >= 10 ? 'border' : 'below');
+      E('FR-PPV-03', { text: 'Вариабельность пульсового АД ' + fmt(S.ppv) + ' %: ' + z + '. В метаанализе медиана порога 12 % (межквартильный размах 10–13 %); Se 0,88, Sp 0,89' });
+    }
+  } else if (ppvTouched) {
+    const u = [];
+    if (S.resp !== 'mv') u.push(S.resp ? 'нет ИВЛ' : 'режим дыхания не указан');
+    else if (S.efforts !== 'n') u.push(S.efforts === 'y' ? 'есть дыхательные усилия' : 'дыхательные усилия не оценены');
+    if (S.tv8 !== 'y') u.push(S.tv8 === 'n' ? 'дыхательный объём < 8 мл/кг' : 'дыхательный объём не указан');
+    if (S.rhythm !== 'y') u.push(S.rhythm === 'n' ? 'ритм нерегулярный' : 'ритм не указан');
+    E('FR-PPV-02', { kind: 'gate', text: RULES['FR-PPV-02'].t + ' (' + join(u) + ')' });
+  }
+  E('FR-SVV-01', { kind: 'ref' });
+  if (mvPassive) E('FR-EEOT-01', { kind: 'ref' });
+  E('FR-X-01', { kind: 'ref' });
+
+  // ---------- Блок 10 ----------
+  let pf;
+  if (has(S.portalVmax) && has(S.portalVmin) && S.portalVmax > 0) {
+    pf = (S.portalVmax - S.portalVmin) / S.portalVmax * 100;
+    E('VEX-01', { text: 'Фракция пульсации воротной вены: ' + fmt(pf) + ' %' });
+  } else if (has(S.portalPFManual)) pf = S.portalPFManual;
+  v.pf = pf;
+  const portal = has(pf) ? (pf < 30 ? 'n' : (pf < 50 ? 'm' : 's')) : undefined;
+  const basins = [['hepatic', S.hepatic, 'печёночная вена'], ['portal', portal, 'воротная вена'], ['renal', S.renal, 'внутрипочечные вены']];
+  const assessed = basins.filter(x => x[1]).length;
+  const severe = basins.filter(x => x[1] === 's').length;
+  const lvl = { n: 'без изменений', m: 'лёгкие изменения', s: 'тяжёлые изменения' };
+  if (has(dMaxIvc) && dMaxIvc < 2.0) {
+    v.vexus = 0;
+    E('VEX-02', { text: 'НПВ ' + fmt(dMaxIvc, 1) + ' см (< 2,0 см). ' + RULES['VEX-02'].t });
+  } else if (has(dMaxIvc)) {
+    if (S.hepatic) E('VEX-03', { kind: 'calc', text: 'Печёночная вена: ' + ({ n: 'S > D', m: 'S < D', s: 'реверсия волны S' })[S.hepatic] + ' — ' + lvl[S.hepatic] });
+    if (portal) E('VEX-04', { kind: 'calc', text: 'Воротная вена: фракция пульсации ' + fmt(pf) + ' % — ' + lvl[portal] + ' (30–49 % — лёгкие, ≥ 50 % — тяжёлые)' });
+    if (S.renal) E('VEX-05', { kind: 'calc', text: 'Внутрипочечные вены: ' + ({ n: 'непрерывный поток', m: 'прерывистый двухфазный поток', s: 'только диастолическая фаза' })[S.renal] + ' — ' + lvl[S.renal] });
+    if (severe >= 2 || assessed === 3) {
+      v.vexus = severe >= 2 ? 3 : (severe === 1 ? 2 : 1);
+      E('VEX-06', { text: 'VExUS: степень ' + v.vexus + ' (НПВ ≥ 2,0 см; тяжёлые изменения ' + (severe === 0 ? 'отсутствуют' : (severe === 1 ? 'в одном бассейне' : 'в двух и более бассейнах')) + ')' });
+    } else {
+      v.vexusMin = severe === 1 ? 2 : 1;
+      const miss = basins.filter(x => !x[1]).map(x => x[2]);
+      E('VEX-07', { text: 'VExUS по оценённым бассейнам: не ниже степени ' + v.vexusMin + '; для окончательной степени не хватает: ' + join(miss) });
+    }
+  } else if (assessed > 0) {
+    gate(10, 'Для степени VExUS нужен диаметр НПВ (блок 8).');
+  }
+  const vexKnown = has(v.vexus) || has(v.vexusMin);
+  if (vexKnown) E('VEX-08', { kind: 'note' });
+  if (obst && (vexKnown || assessed > 0)) E('VEX-09', { kind: 'note' });
+  else if (obst) E('VEX-09', { kind: 'ref' });
+  const congest = (has(v.vexus) && v.vexus >= 2) || (has(v.vexusMin) && v.vexusMin >= 2);
+  if (vexKnown || F('LUS-05')) E('TOL-01');
+  if (plrPos && (congest || F('LUS-05'))) E('TOL-02');
+  if (obst && sepsis && rv.length) E('TOL-03');
+
+  // ---------- Блок 11 ----------
+  E('DDX-00', { kind: 'ref' });
+  const mech = {};
+  // Гиповолемический
+  const hypPro = [];
+  if (bleed) hypPro.push('кровотечение');
+  if (F('HEM-14')) hypPro.push('шоковый индекс ≥ 1');
+  if (F('HEM-15')) hypPro.push('шоковый индекс > 1');
+  if (F('ECHO-04')) hypPro.push('гипердинамический ЛЖ малого размера');
+  if (F('IVC-RAP-06')) hypPro.push('малая спадающаяся НПВ');
+  if (plrPos) hypPro.push('положительная проба на преднагрузку');
+  if (hypPro.length) { E('DDX-HYP-01', { grp: 'hyp', side: 'pro', text: join(hypPro) }); mech.hyp = hypPro; }
+  const hypCon = [];
+  if (ivcPlethora) hypCon.push('расширенная НПВ без дыхательной вариации');
+  if (F('ECHO-03')) hypCon.push('ФВ ЛЖ < 40 %');
+  if (congest) hypCon.push('VExUS ≥ 2');
+  if (hypCon.length) E('DDX-HYP-02', { grp: 'hyp', side: 'con', text: join(hypCon) });
+  // Дистрибутивный
+  const disPro = [];
+  if (sepsis) disPro.push('очаг инфекции');
+  if (ana) disPro.push('контакт с аллергеном');
+  if (obst && S.neuraxial === 'y') disPro.push('нейроаксиальная анестезия');
+  if (F('HEM-09')) disPro.push('ПД ≥ 40 и ДАД < 50 мм рт. ст. (протокол ANDROMEDA-SHOCK-2)');
+  if (hyperLV) disPro.push('гипердинамический ЛЖ');
+  if (disPro.length) { E('DDX-DIS-01', { grp: 'dis', side: 'pro', text: join(disPro) }); mech.dis = disPro; }
+  if (sepsis && S.vaso === 'y' && S.infusion === 'y' && has(S.lactate) && S.lactate > 2) E('DDX-SEP-01', { grp: 'dis', side: 'crit' });
+  if (obst && sepsis) E('DDX-SEP-02', { grp: 'dis', side: 'note', kind: 'info' });
+  if (ana) {
+    const sys = S.anaSkin === 'y' || S.anaResp === 'y' || S.anaGI === 'y';
+    const bp = (has(S.sbp) && S.sbp < 90) || F('HEM-06');
+    if (S.anaAcute === 'y' && sys && bp) E('DDX-ANA-01', { grp: 'dis', side: 'crit' });
+  }
+  // Кардиогенный
+  const carShown = cardio || F('ECHO-03') || S.lvContr === 'low';
+  let carAll = false;
+  if (carShown) {
+    const st = [];
+    // 1. Гипотензия > 30 мин: САД < 90 или потребность в инотропах/вазопрессорах
+    const sbpLow = has(S.sbp) && S.sbp < 90;
+    let c1;
+    if (sbpLow || S.vaso === 'y') {
+      const what = sbpLow ? 'САД < 90 мм рт. ст.' : 'вазопрессорная поддержка';
+      if (S.hypoDur === 'gt30') c1 = ['y', what + ' более 30 мин'];
+      else if (S.hypoDur) c1 = ['n', what + ' менее 30 мин'];
+      else c1 = ['u', what + '; длительность не указана'];
+    }
+    else if (has(S.sbp) && S.vaso === 'n') c1 = ['n', 'САД ≥ 90 мм рт. ст. без вазопрессоров'];
+    else c1 = ['u', has(S.sbp) ? 'вазопрессорная поддержка не указана' : 'САД не введено'];
+    // 2. Гипоперфузия: только признаки из перечня ФАР
+    const cp = [];
+    if (S.consc === 'impaired') cp.push('нарушение сознания');
+    if (S.skin === 'cold') cp.push('холодные липкие кожные покровы');
+    if (F('PERF-07')) cp.push('диурез < 30 мл/ч');
+    if (has(S.lactate) && S.lactate > 2) cp.push('лактат > 2 ммоль/л');
+    const cpData = S.consc !== undefined || S.skin !== undefined || has(v.urineRate) || has(S.lactate);
+    const c2 = cp.length ? ['y', join(cp)] : (cpData ? ['n', 'по введённым данным'] : ['u', 'сознание, кожа, диурез и лактат не введены']);
+    // 3. Давление наполнения ЛЖ: признаки из перечня ФАР, доступные без катетеризации
+    const c3p = [];
+    if (S.congestion === 'y') c3p.push('застой в лёгких (клинически или рентгенологически)');
+    if (has(S.eDT) && S.eDT <= 130) c3p.push('время замедления волны E ≤ 130 мс');
+    if (S.phNew === 'y') c3p.push('новая или прогрессирующая лёгочная гипертензия');
+    const c3Data = (S.congestion === 'y' || S.congestion === 'n') || has(S.eDT) || (S.phNew === 'y' || S.phNew === 'n');
+    const lusNote = F('LUS-05') ? '; двусторонний интерстициальный синдром по УЗИ лёгких в перечень критерия не входит' : '';
+    const c3 = c3p.length ? ['y', join(c3p)] : (c3Data ? ['n', 'по введённым данным; ДЗЛА и КДД ЛЖ по катетеризации не оцениваются' + lusNote] : ['u', 'признаки застоя в лёгких, время замедления волны E и лёгочная гипертензия не указаны' + lusNote]);
+    // 4. Сердечная причина
+    let c4;
+    if (F('ECHO-03')) c4 = ['y', 'ФВ ЛЖ < 40 %' + (S.structDmg === 'y' ? '; структурное повреждение сердца' : '')];
+    else if (S.structDmg === 'y') c4 = ['y', 'структурное повреждение сердца'];
+    else if (has(S.ef) && S.structDmg === 'n') c4 = ['n', 'ФВ ЛЖ ≥ 40 %, структурного повреждения нет'];
+    else if (has(S.ef)) c4 = ['u', 'ФВ ЛЖ ≥ 40 %; структурное повреждение не оценено'];
+    else c4 = ['u', 'ФВ ЛЖ не введена'];
+    const names = ['артериальная гипотензия более 30 мин (САД < 90 мм рт. ст. или потребность в инотропах/вазопрессорах)', 'гипоперфузия тканей', 'увеличенное давление наполнения ЛЖ', 'сердечная причина (ФВ ЛЖ < 40 % или структурное повреждение сердца при инфаркте)'];
+    const lab = { y: 'выполнен', n: 'не выполнен', u: 'нет данных' };
+    [c1, c2, c3, c4].forEach((c, i) => st.push({ n: i + 1, name: names[i], st: c[0], label: lab[c[0]], why: c[1] }));
+    carAll = st.every(x => x.st === 'y');
+    v.car = st; v.carAll = carAll;
+    E('DDX-CAR-01', { grp: 'car', side: 'crit', text: 'Критерии кардиогенного шока (ФАР 2025): ' + st.map(x => x.n + ') ' + x.name + ' — ' + x.label + (x.why ? ' (' + x.why + ')' : '')).join('; ') });
+    const cm = [];
+    if (F('ECHO-03')) cm.push('ФВ ЛЖ < 40 %');
+    if (S.structDmg === 'y') cm.push('структурное повреждение сердца');
+    if (carAll) cm.push('выполнены четыре критерия ФАР 2025');
+    if (cm.length) mech.car = cm;
+  }
+  if (cardio && (S.lvContr === 'hyper' || S.lvContr === 'norm') && !F('ECHO-03')) E('DDX-CAR-02', { grp: 'car', side: 'con' });
+  // Правый желудочек, обструкция
+  if (rv.length) { E('DDX-RV-01', { grp: 'obs', side: 'pro', text: 'Признаки перегрузки или дисфункции ПЖ: ' + join(rv) }); mech.rv = rv; }
+  if (pe) {
+    const cr = [];
+    if (S.arrest === 'y') cr.push('остановка кровообращения');
+    if (((has(S.sbp) && S.sbp < 90) || S.vaso === 'y') && perf.length) cr.push('обструктивный шок (САД < 90 мм рт. ст. или вазопрессоры в сочетании с гипоперфузией)');
+    if (((has(S.sbp) && S.sbp < 90) || (has(v.sbpDrop) && v.sbpDrop >= 40)) && (S.hypoDur === '15_30' || S.hypoDur === 'gt30')) cr.push('персистирующая гипотензия (> 15 мин)');
+    if (cr.length) E('DDX-PE-01', { grp: 'obs', side: 'crit', text: 'Гемодинамическая нестабильность по критериям ESC (подозрение на ТЭЛА высокого риска): ' + join(cr) + (rv.length ? '. Признаки ПЖ: ' + join(rv) : '. Признаки ПЖ по ЭхоКГ не введены') });
+    if (F('ECHO-11')) E('DDX-PE-02', { grp: 'obs', side: 'con' });
+  }
+  if (S.effusion === 'y') {
+    const tm = ['перикардиальный выпот'];
+    if (S.raCollapse === 'y') tm.push('коллапс ПП');
+    if (S.rvCollapse === 'y') tm.push('диастолический коллапс ПЖ');
+    if (F('ECHO-13')) tm.push('плетора НПВ');
+    if (tm.length > 1) { E('DDX-TAM-01', { grp: 'obs', side: 'pro', text: 'Признаки, соответствующие тампонаде: ' + join(tm) }); mech.tam = tm; }
+  }
+  if (F('LUS-01') || F('LUS-02')) {
+    const px = ['отсутствие скольжения плевры', 'отсутствие В-линий', 'отсутствие lung pulse'];
+    if (F('LUS-01')) px.push('lung point');
+    E('DDX-PTX-01', { grp: 'obs', side: 'pro', text: 'Ультразвуковые признаки пневмоторакса: ' + join(px) + (unstable ? '. При шоке возможен напряжённый пневмоторакс' : '') });
+    mech.ptx = px;
+  }
+  // ЭАЖ
+  if (obst && afe) {
+    const a = [];
+    if ((has(S.sbp) && S.sbp < 90) || S.arrest === 'y') a.push(S.arrest === 'y' ? 'остановка сердца' : 'САД < 90 мм рт. ст.');
+    if ((has(S.spo2) && S.spo2 < 90) || S.dyspnea === 'y') a.push('гипоксия');
+    if (S.coag === 'y') a.push('коагулопатия, ДВС или массивное кровотечение');
+    v.afeSigns = a;
+    if (a.length > 1) {
+      E('DDX-AFE-01', { grp: 'afe', side: 'crit', text: 'Введённые данные соответствуют критериям подозрения на ЭАЖ по КР: ' + join(a) + '. ЭАЖ — диагноз исключения' });
+      E('DDX-AFE-02', { grp: 'afe', side: 'note', kind: 'info' });
+      mech.afe = a;
+    }
+  }
+  // Несколько механизмов
+  const mechNames = { hyp: 'гиповолемический', dis: 'дистрибутивный', car: 'кардиогенный', rv: 'перегрузка или дисфункция ПЖ', tam: 'тампонада', ptx: 'пневмоторакс', afe: 'ЭАЖ' };
+  const mk = Object.keys(mech);
+  R.mech = mech;
+  if (mk.length >= 2) E('DDX-MIX-01', { grp: 'sum', side: 'note', kind: 'sign', text: 'Признаки смешанного механизма шока. Составляющие: ' + mk.map(k => mechNames[k] + ' (' + join(mech[k]) + ')').join('; ') + '. Механизмы не ранжируются' });
+  // Противоречия
+  const conf = [];
+  if (ivcPlethora && F('ECHO-04')) conf.push('расширенная НПВ без дыхательной вариации ↔ гипердинамический ЛЖ малого размера');
+  if (ivcPlethora && plrPos) conf.push('расширенная НПВ без дыхательной вариации ↔ положительная проба с пассивным подъёмом ног');
+  if (F('IVC-RAP-06') && plrNeg) conf.push('малая спадающаяся НПВ ↔ отрицательная проба с пассивным подъёмом ног');
+  if (conf.length) E('DDX-CONF-01', { grp: 'sum', side: 'note', kind: 'sign', text: 'Данные противоречивы: ' + join(conf) + '. Диаметр и вариабельность НПВ не используются как единственный критерий; приоритет не назначается' });
+  // Недостающие данные
+  const miss = [];
+  const need = (c, t) => { if (c && miss.indexOf(t) < 0) miss.push(t); };
+  need(!m, 'категория пациента (блок 0)');
+  need(!hypoKnown, 'АД (блок 2)');
+  need(!has(S.hr), 'ЧСС (блок 2)');
+  need(!has(S.crt), 'время наполнения капилляров (блок 4)');
+  need(!has(S.lactate), 'лактат (блок 5)');
+  need(!echoData, 'прикроватная ЭхоКГ (блок 6)');
+  need(!branchNames.length, 'клинические признаки и причины (блок 3)');
+  if (sepsis) { need(!S.vaso || S.vaso === 'u', 'вазопрессорная поддержка (блок 2)'); need(!S.infusion || S.infusion === 'u', 'начальная инфузия (блок 2)'); }
+  if (bleed) { need(!has(S.hb), 'гемоглобин (блок 5)'); need(!has(S.be), 'дефицит оснований (блок 5)'); }
+  if (ana) { need(!S.anaAcute || S.anaAcute === 'u', 'острое начало реакции (блок 3)'); need(!(S.anaSkin || S.anaResp || S.anaGI), 'поражение других систем (блок 3)'); }
+  if (pe) { need(!has(S.rvlv), 'ПЖ/ЛЖ (блок 6)'); need(!has(S.tapse), 'TAPSE (блок 6)'); need(hypo && !S.hypoDur, 'длительность гипотензии (блок 2)'); }
+  if (cardio || carShown) { need(!has(S.ef), 'ФВ ЛЖ (блок 6)'); need(S.congestion === undefined && !has(S.eDT) && S.phNew === undefined, 'признаки повышенного давления наполнения ЛЖ (блоки 3 и 6)'); need(!F('ECHO-03') && S.structDmg === undefined, 'структурное повреждение сердца (блок 6)'); need(((has(S.sbp) && S.sbp < 90) || S.vaso === 'y') && !S.hypoDur, 'длительность гипотензии или вазопрессорной поддержки (блок 2)'); }
+  if (cardio) need(!S.troponin || S.troponin === 'none', 'тропонин, ЭКГ в 12 отведениях');
+  if (obst && afe) { need(!has(S.spo2), 'SpO₂ (блок 2)'); need(!S.coag || S.coag === 'u', 'коагулопатия (блок 5)'); }
+  if (post) need(!has(S.pph), 'время после родов (блок 0)');
+  if (S.tampSusp === 'y') need(!S.effusion || S.effusion === 'u', 'перикардиальный выпот (блок 6)');
+  if (S.ptxSusp === 'y') need(!S.lusSliding, 'скольжение плевры (блок 7)');
+  R.missing = miss;
+  const anyData = hypoKnown || has(S.hr);
+  const onlyB2 = anyData && !branchNames.length && !perf.length && !echoData && !lusData && !has(S.crt) && !has(S.lactate) && S.mottling === undefined
+    && !has(dRap) && !has(coll) && S.ivcSmall === undefined && !has(v.urineRate) && S.consc === undefined && S.skin === undefined && !(obst && S.neuraxial === 'y');
+  if (onlyB2) E('DDX-MISS-02', { grp: 'sum', side: 'note' });
+  else if (anyData && miss.length) E('DDX-MISS-01', { grp: 'sum', side: 'note', text: 'Недостающие данные: ' + join(miss) });
+
+  // ---------- Блок 12 ----------
+  const anyDdx = branchNames.length > 0 || mk.length > 0;
+  if (anyDdx) {
+    E('THER-GEN-01', { grp: 'gen' });
+    E('TGT-GEN-01', { grp: 'gen' });
+    E('TGT-GEN-02', { grp: 'gen', kind: 'ref' });
+  }
+  if (sepsis) {
+    if (hypo || perf.length) E('THER-SEP-01', { grp: 'sep' });
+    if (hypo) { E('THER-SEP-02', { grp: 'sep' }); E('THER-SEP-03', { grp: 'sep' }); }
+    if ((F('ECHO-03') || S.lvContr === 'low') && perf.length && has(v.map) && v.map >= 65) E('THER-SEP-04', { grp: 'sep' });
+    if (obst && S.uterine === 'y') E('THER-SEP-05', { grp: 'sep' });
+    E('TGT-SEP-01', { grp: 'sep' });
+    if (S.chronicHT === 'y') E('TGT-SEP-02', { grp: 'sep' });
+    if (adult && has(S.age) && S.age >= 65) E('TGT-SEP-03', { grp: 'sep' });
+    E('TGT-SEP-04', { grp: 'sep' });
+  }
+  if (bleed && obst) { E('TGT-HEM-01', { grp: 'hem' }); E('THER-HEM-01', { grp: 'hem' }); }
+  if (bleed && adult) E('THER-HEM-02', { grp: 'hem' });
+  if (ana) { E('THER-ANA-01', { grp: 'ana' }); if (preg) E('THER-ANA-02', { grp: 'ana' }); }
+  if (pe) E('THER-PE-01', { grp: 'pe' });
+  if (pe || rv.length) E('THER-PE-02', { grp: pe ? 'pe' : 'rv' });
+  if (F('DDX-AFE-01')) E('THER-AFE-01', { grp: 'afe' });
+  if (carAll) { E('TGT-CAR-01', { grp: 'car' }); E('THER-CAR-01', { grp: 'car' }); }
+  if (mech.tam || mech.ptx) {
+    const o = [];
+    if (mech.tam) o.push('тампонада');
+    if (mech.ptx) o.push('пневмоторакс');
+    E('THER-OBS-01', { grp: 'obs', text: 'Признаки обструктивной причины, требующей неотложного устранения: ' + o.join(', ') });
+  }
+  if (S.vaso === 'y' || (prev && perf.length > 0)) E('MON-ADV-01', { grp: 'mon', kind: 'sign' });
+  // КР ЭАЖ, комментарий раздела 2.4: при подозрении на ЭАЖ оговорка КР выводится вместо общего положения об инвазивном мониторинге АД
+  if (F('DDX-AFE-01')) { if (F('MON-ADV-01')) E('MON-ADV-03', { grp: 'mon', kind: 'info' }); }
+  else if (S.vaso === 'y') E('MON-ADV-02', { grp: 'mon' });
+
+  // ---------- Блок 13 ----------
+  v.lactate = S.lactate; v.hr = S.hr; v.crt = S.crt; v.vti = S.vti;
+  E('RE-01', { kind: 'ref', text: 'Кнопка «Повторная оценка» сохраняет текущие значения как временную точку и очищает поля динамических показателей для нового ввода. Данные хранятся только в памяти открытой вкладки' });
+  if (prev) {
+    const rows = [
+      ['Среднее АД, мм рт. ст.', 'map', 0], ['ЧСС, в минуту', 'hr', 0], ['Шоковый индекс', 'si', 2], ['Время наполнения капилляров, с', 'crt', 1],
+      ['Диурез, мл/ч', 'urineRate', 0], ['Лактат, ммоль/л', 'lactate', 1], ['VTI ВТЛЖ, см', 'vti', 1], ['VExUS, степень', 'vexus', 0]
+    ];
+    rows.forEach(r => {
+      const vals = T.map(p => p.v[r[1]]).concat([v[r[1]]]);
+      if (vals.some(has)) R.dyn.push({ label: r[0], vals: vals.map(x => fmt(x, r[2])) });
+    });
+    if (R.dyn.length) E('RE-02', { text: 'Динамика показателей между временными точками' });
+    // Цели
+    const g = [];
+    const st = (ok, known) => known ? (ok ? 'достигнута' : 'не достигнута') : 'нет данных';
+    if (sepsis) g.push({ name: 'Целевое среднее АД ≥ 65 мм рт. ст. (ветвь «сепсис»)', st: st(v.map >= 65, has(v.map)) });
+    if (bleed && obst) g.push({ name: 'САД > 90 и среднее АД > 65 мм рт. ст. (ветвь «кровотечение»)', st: st(S.sbp > 90 && v.map > 65, has(S.sbp) && has(v.map)) });
+    if (carAll) g.push({ name: 'Среднее АД ≥ 65 мм рт. ст. (критерии кардиогенного шока)', st: st(v.map >= 65, has(v.map)) });
+    g.push({ name: 'Время наполнения капилляров ≤ 3 с', st: st(S.crt <= 3, has(S.crt)) });
+    const newSigns = perf.filter(x => prev.perf.indexOf(x) < 0);
+    g.push({ name: 'Отсутствие новых признаков гипоперфузии', st: newSigns.length ? 'не достигнута (' + join(newSigns) + ')' : 'достигнута по введённым данным' });
+    g.push({ name: 'Лактат', st: has(v.lacDelta) ? (v.lacDelta < 0 ? 'снижается' : (v.lacDelta > 0 ? 'растёт' : 'без изменений')) : 'нет данных' });
+    R.goals = g;
+    E('RE-03', { text: 'Цели: ' + g.map(x => x.name + ' — ' + x.st).join('; ') });
+    if (perf.length) E('RE-04');
+    E('ECHO-20', { b: 13, kind: 'ref' });
+    if (unstable) E('ECHO-21', { b: 13 });
+  }
+  return R;
+}
+
+// Снимок временной точки
+function snapshot(S, R, time) {
+  return { time: time, S: Object.assign({}, S), v: { map: R.v.map, hr: R.v.hr, si: R.v.si, crt: R.v.crt, urineRate: R.v.urineRate, lactate: R.v.lactate, vti: R.v.vti, vexus: R.v.vexus }, perf: R.v.perf.slice() };
+}
+
+// Источники правила одной строкой (для текстового заключения)
+function srcShort(id) {
+  const r = RULES[id];
+  const names = r.s.map(k => SRC[k][0].split(' (')[0].split(',')[0]);
+  return names.join('; ') + (r.loc && r.loc !== '—' ? ', ' + r.loc : '');
+}
+
+// ------------------------------------------------------------
+// Текстовое заключение (OUT-01)
+// ------------------------------------------------------------
+function buildReport(S, R, T, now) {
+  const L = [];
+  const modeName = { adult: 'взрослый', preg: 'беременная', post: 'родильница' }[S.mode] || 'не выбран';
+  L.push('ШОК. Дифференциальная диагностика и гемодинамический мониторинг');
+  L.push('Время оценки: ' + now + (T.length ? ' (временная точка ' + (T.length + 1) + ')' : ''));
+  L.push('Режим: ' + modeName);
+  L.push('');
+  L.push('ВВЕДЁННЫЕ ПОКАЗАТЕЛИ');
+  BLOCKS.forEach(b => {
+    const items = [];
+    b.f.forEach(f => {
+      if (!f.id || S[f.id] === undefined || f.id === 'mode') return;
+      let val = S[f.id];
+      if (f.type === 'seg') { const o = f.opts.filter(x => x[0] === val)[0]; val = o ? o[1].replace(/\u00AD/g, '').toLowerCase() : val; }
+      else val = String(val).replace('.', ',');
+      items.push(f.label + ': ' + val);
+    });
+    if (items.length) L.push(b.n + '. ' + b.t + ': ' + items.join('; ') + '.');
+  });
+  const by = k => R.out.filter(e => e.kind === k);
+  const calc = by('calc');
+  if (calc.length) { L.push(''); L.push('РАСЧЁТНЫЕ ПОКАЗАТЕЛИ'); calc.forEach(e => L.push('- ' + e.text + '.')); }
+  const signs = R.out.filter(e => e.kind === 'sign' && e.b < 11);
+  if (signs.length) { L.push(''); L.push('ПРИЗНАКИ ПО ВВЕДЁННЫМ ДАННЫМ'); signs.forEach(e => L.push('- ' + e.text + ' [' + srcShort(e.id) + '].')); }
+  const d = R.out.filter(e => e.b === 11 && e.kind !== 'ref');
+  if (d.length) {
+    L.push(''); L.push('ДИФФЕРЕНЦИАЛЬНО-ДИАГНОСТИЧЕСКИЕ ПРИЗНАКИ');
+    d.forEach(e => {
+      let p = '';
+      if (e.id === 'DDX-HYP-01') p = 'Соответствуют гиповолемическому (геморрагическому) механизму: ';
+      else if (e.id === 'DDX-HYP-02') p = 'Не соответствуют гиповолемическому механизму: ';
+      else if (e.id === 'DDX-DIS-01') p = 'Соответствуют дистрибутивному механизму: ';
+      L.push('- ' + p + e.text + ' [' + srcShort(e.id) + '].');
+    });
+  }
+  const t = R.out.filter(e => e.b === 12 && e.kind !== 'ref');
+  if (t.length) { L.push(''); L.push('НАПРАВЛЕНИЯ ТЕРАПИИ И ЦЕЛЕВЫЕ ПОКАЗАТЕЛИ'); t.forEach(e => L.push('- ' + e.text + ' [' + RULES[e.id].w + '; ' + srcShort(e.id) + '].')); }
+  if (R.dyn.length) {
+    L.push(''); L.push('ДИНАМИКА (' + T.map(p => p.time).concat([now]).join(' → ') + ')');
+    R.dyn.forEach(x => L.push('- ' + x.label + ': ' + x.vals.join(' → ')));
+    R.goals.forEach(x => L.push('- ' + x.name + ' — ' + x.st));
+    if (R.fired['RE-04']) L.push('- ' + R.fired['RE-04'].text + ' [' + srcShort('RE-04') + '].');
+  }
+  L.push('');
+  L.push('Версия ' + VERSION + ', источники сверены ' + VERSION_DATE + '.');
+  L.push(RULES['DISC-01'].t + '. ' + RULES['DISC-02'].t + '.');
+  return L.map(x => x.replace(/\.{2}$/, '.').replace(/\.{2}(?= )/g, '.')).join('\n');
+}
+
+if (typeof module !== 'undefined') module.exports = { compute: compute, snapshot: snapshot, buildReport: buildReport, BLOCKS: BLOCKS, DYNAMIC_FIELDS: DYNAMIC_FIELDS };
+
+// ============================================================
+// Подсказки «Как измерить»: оригинальные схемы (SVG) и подписи по источникам матрицы
+// ============================================================
+const HELP = (function () {
+  const NAVY = '#1e4a76', BLUE = '#2c5282', RED = '#e53e3e', PANEL = '#eef2f7', TISSUE = '#c9d4e1', GREY = '#94a3b8';
+  const pin = (x, y, n) => '<circle cx="' + x + '" cy="' + y + '" r="10" fill="' + BLUE + '" stroke="#fff" stroke-width="1.5"/><text x="' + x + '" y="' + (y + 4.5) + '" text-anchor="middle" font-size="13" font-weight="700" font-family="Segoe UI, Roboto, sans-serif" fill="#fff">' + n + '</text>';
+  const svg = (w, h, title, body) => '<svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + title + '" xmlns="http://www.w3.org/2000/svg">' + body + '</svg>';
+  const panel = (x, y, w, h) => '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="12" fill="' + PANEL + '"/>';
+  const tick = (x1, y1, x2, y2) => '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + RED + '" stroke-width="3" stroke-linecap="round"/>';
+  const txt = (x, y, s, a) => '<text x="' + x + '" y="' + y + '" font-size="13" font-family="Segoe UI, Roboto, sans-serif" fill="' + NAVY + '" text-anchor="' + (a || 'start') + '">' + s + '</text>';
+
+  // ---------- НПВ: субкостальный продольный срез и М-режим ----------
+  function ivc() {
+    // стенки НПВ в М-режиме: сужение просвета дважды за запись
+    const top = [], bot = [];
+    for (let x = 14; x <= 346; x += 4) {
+      const b = Math.exp(-Math.pow((x - 120) / 26, 2)) + Math.exp(-Math.pow((x - 270) / 26, 2));
+      top.push(x + ' ' + (166 + 11 * b).toFixed(1)); bot.push(x + ' ' + (216 - 5 * b).toFixed(1));
+    }
+    const body = panel(5, 5, 350, 130)
+      + '<path d="M12 12 H250 L262 58 L12 64 Z" fill="' + TISSUE + '"/>'
+      + '<ellipse cx="306" cy="78" rx="42" ry="40" fill="#fff" stroke="' + NAVY + '" stroke-width="2.5"/>'
+      + '<polygon points="12,64 270,60 270,92 12,94" fill="#fff"/>'
+      + '<polygon points="150,17 167,14 243,61 222,61" fill="#fff"/>'
+      + '<path d="M12 64 L222 60.7 M243 60.4 L266 60 M12 94 L266 92 M150 17 L222 60.7 M167 14 L243 60.4" stroke="' + NAVY + '" stroke-width="2.5" fill="none" stroke-linecap="round"/>'
+      + '<path d="M250 10 L263 58 M263 94 L246 132" stroke="' + NAVY + '" stroke-width="2" stroke-dasharray="5 4" fill="none"/>'
+      + '<line x1="196" y1="12" x2="196" y2="130" stroke="' + RED + '" stroke-width="1.5" stroke-dasharray="4 4"/>'
+      + tick(196, 62.5, 196, 91.5) + tick(190, 62.5, 202, 62.5) + tick(190, 91.5, 202, 91.5)
+      + pin(70, 34, 1) + pin(70, 79, 2) + pin(170, 26, 3) + pin(310, 78, 4) + pin(196, 114, 5)
+      + panel(5, 145, 350, 90)
+      + '<polygon points="' + top.join(' ') + ' ' + bot.slice().reverse().join(' ') + '" fill="#fff"/>'
+      + '<polyline points="' + top.join(' ') + '" fill="none" stroke="' + NAVY + '" stroke-width="2.5"/>'
+      + '<polyline points="' + bot.join(' ') + '" fill="none" stroke="' + NAVY + '" stroke-width="2.5"/>'
+      + tick(44, 168, 44, 214) + tick(38, 168, 50, 168) + tick(38, 214, 50, 214)
+      + tick(120, 179, 120, 209) + tick(114, 179, 126, 179) + tick(114, 209, 126, 209)
+      + pin(64, 191, 6) + pin(140, 194, 7);
+    return svg(360, 240, 'Схема измерения нижней полой вены', body);
+  }
+
+  // ---------- Пассивный подъём ног ----------
+  function plr() {
+    const man = (head, d) => '<circle cx="' + head[0] + '" cy="' + head[1] + '" r="9" fill="' + BLUE + '"/><path d="' + d + '" stroke="' + BLUE + '" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/>';
+    const body = panel(5, 5, 350, 140)
+      + '<path d="M22 60 L72 110 L160 110" stroke="' + GREY + '" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+      + '<path d="M72 110 L26 110" stroke="' + GREY + '" stroke-width="1.5" stroke-dasharray="4 4"/>'
+      + '<path d="M46 110 A26 26 0 0 1 53.6 91.6" stroke="' + RED + '" stroke-width="2" fill="none"/>'
+      + man([32, 49], 'M41 59 L80 98 L156 98')
+      + txt(14, 134, '45°')
+      + '<path d="M170 82 H192 M185 76 L193 82 L185 88" stroke="' + NAVY + '" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+      + '<path d="M202 110 L272 110 L344 62" stroke="' + GREY + '" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'
+      + '<path d="M272 110 L346 110" stroke="' + GREY + '" stroke-width="1.5" stroke-dasharray="4 4"/>'
+      + '<path d="M304 110 A32 32 0 0 0 298.6 92.3" stroke="' + RED + '" stroke-width="2" fill="none"/>'
+      + man([210, 92], 'M222 98 L270 98 L336 54')
+      + txt(346, 134, '30–45°', 'end')
+      + pin(112, 62, 1) + pin(262, 62, 2);
+    return svg(360, 150, 'Схема пробы с пассивным подъёмом ног', body);
+  }
+
+  // ---------- Диаметр ВТЛЖ и VTI ----------
+  function lvot() {
+    const env = (x, red) => '<path d="M' + x + ' 52 C' + (x + 4) + ' 112 ' + (x + 8) + ' 150 ' + (x + 14) + ' 150 C' + (x + 22) + ' 150 ' + (x + 30) + ' 102 ' + (x + 34) + ' 52 Z" fill="' + (red ? 'rgba(229,62,62,0.18)' : '#d5dee9') + '" stroke="' + (red ? RED : NAVY) + '" stroke-width="' + (red ? 3 : 2) + '" stroke-linejoin="round"/>';
+    const body = panel(5, 5, 182, 180)
+      + '<path d="M12 52 Q60 16 150 22 L180 30 L180 152 Q100 168 22 144 Q4 100 12 52 Z" fill="' + TISSUE + '"/>'
+      + '<path d="M24 47 Q75 28 142 32 L142 46 Q75 44 26 60 Z" fill="#fff" stroke="' + NAVY + '" stroke-width="2"/>'
+      + '<path d="M22 76 Q60 63 113 63 L113 92 L106 95 L92 110 L103 123 Q60 131 26 124 Q14 100 22 76 Z" fill="#fff" stroke="' + NAVY + '" stroke-width="2" stroke-linejoin="round"/>'
+      + '<path d="M113 61 Q130 54 176 58 L176 94 Q130 97 113 92 Z" fill="#fff" stroke="' + NAVY + '" stroke-width="2" stroke-linejoin="round"/>'
+      + '<path d="M111 100 L174 100 Q180 126 168 144 Q128 152 109 126 L98 110 Z" fill="#fff" stroke="' + NAVY + '" stroke-width="2" stroke-linejoin="round"/>'
+      + '<path d="M113 63 L127 70 M113 92 L127 86" stroke="' + NAVY + '" stroke-width="2.5" stroke-linecap="round"/>'
+      + tick(106, 65, 106, 93) + tick(100, 65, 112, 65) + tick(100, 93, 112, 93)
+      + pin(56, 96, 1) + pin(152, 76, 2) + pin(142, 124, 3) + pin(78, 40, 4) + pin(86, 79, 5)
+      + panel(195, 5, 160, 180)
+      + '<path d="M207 18 V172 M207 52 H346" stroke="' + NAVY + '" stroke-width="2" fill="none" stroke-linecap="round"/>'
+      + env(214) + env(259, true) + env(304)
+      + pin(275, 104, 6);
+    return svg(360, 190, 'Схема измерения диаметра выносящего тракта левого желудочка и интеграла линейной скорости', body);
+  }
+
+  // ---------- Апикальная четырёхкамерная позиция и TAPSE ----------
+  function a4c() {
+    let tr = 'M214 142';
+    for (let i = 0; i < 3; i++) { const x = 214 + i * 44; tr += ' C' + (x + 10) + ' 142 ' + (x + 13) + ' 82 ' + (x + 22) + ' 82 C' + (x + 31) + ' 82 ' + (x + 34) + ' 142 ' + (x + 44) + ' 142'; }
+    const body = panel(5, 5, 192, 190)
+      + '<path d="M100 14 Q152 40 166 110 Q174 162 150 184 L50 184 Q26 162 34 110 Q48 40 100 14 Z" fill="' + TISSUE + '"/>'
+      + '<path d="M110 34 Q144 58 154 110 L110 114 Q106 72 110 34 Z" fill="#fff" stroke="' + NAVY + '" stroke-width="2" stroke-linejoin="round"/>'
+      + '<path d="M97 52 Q96 84 97 108 L50 106 Q60 72 97 52 Z" fill="#fff" stroke="' + NAVY + '" stroke-width="2" stroke-linejoin="round"/>'
+      + '<path d="M50 116 L97 118 Q98 150 93 174 Q70 181 52 170 Q40 142 50 116 Z" fill="#fff" stroke="' + NAVY + '" stroke-width="2" stroke-linejoin="round"/>'
+      + '<path d="M110 124 L154 120 Q164 148 152 172 Q128 181 112 174 Q107 148 110 124 Z" fill="#fff" stroke="' + NAVY + '" stroke-width="2" stroke-linejoin="round"/>'
+      + tick(56, 99, 96, 99) + tick(56, 93, 56, 105) + tick(96, 93, 96, 105)
+      + tick(111, 101, 152, 101) + tick(111, 95, 111, 107) + tick(152, 95, 152, 107)
+      + '<line x1="100" y1="10" x2="45" y2="124" stroke="' + RED + '" stroke-width="1.5" stroke-dasharray="4 4"/>'
+      + pin(82, 78, 1) + pin(131, 76, 2) + pin(72, 146, 3) + pin(132, 148, 4) + pin(182, 101, 5) + pin(26, 128, 6)
+      + panel(205, 5, 150, 190)
+      + '<path d="M212 82 H348 M212 142 H348" stroke="' + GREY + '" stroke-width="1.5" stroke-dasharray="4 4"/>'
+      + '<path d="' + tr + '" fill="none" stroke="' + NAVY + '" stroke-width="3" stroke-linecap="round"/>'
+      + tick(258, 84, 258, 140) + tick(252, 84, 264, 84) + tick(252, 140, 264, 140)
+      + pin(280, 112, 7);
+    return svg(360, 200, 'Схема апикальной четырёхкамерной позиции и измерения TAPSE', body);
+  }
+
+  // ---------- УЗИ лёгких ----------
+  function lus() {
+    const base = dx => panel(5 + dx, 5, 170, 160)
+      + '<line x1="' + (12 + dx) + '" y1="14" x2="' + (168 + dx) + '" y2="14" stroke="' + GREY + '" stroke-width="2"/>'
+      + [38, 142].map(x => '<rect x="' + (x - 17 + dx) + '" y="50" width="34" height="112" fill="#cbd5e0"/><ellipse cx="' + (x + dx) + '" cy="48" rx="17" ry="9" fill="' + GREY + '" stroke="' + NAVY + '" stroke-width="1.5"/>').join('')
+      + '<line x1="' + (57 + dx) + '" y1="60" x2="' + (123 + dx) + '" y2="60" stroke="' + NAVY + '" stroke-width="4.5" stroke-linecap="round"/>';
+    const body = base(0)
+      + '<path d="M57 106 H123 M57 152 H123" stroke="' + NAVY + '" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>'
+      + pin(38, 104, 1) + pin(90, 38, 2) + pin(90, 106, 3)
+      + base(180)
+      + [248, 270, 292].map(x => '<path d="M' + x + ' 62 L' + (x - 5) + ' 162 L' + (x + 5) + ' 162 Z" fill="' + NAVY + '" opacity="0.8"/>').join('')
+      + pin(270, 118, 4);
+    return svg(360, 170, 'Схема А-линий и В-линий при УЗИ лёгких', body);
+  }
+
+  // ---------- VExUS: спектры ----------
+  function wave(d, opts) {
+    opts = opts || {};
+    return '<svg viewBox="0 0 120 64" role="img" aria-label="' + opts.t + '" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="64" rx="8" fill="' + PANEL + '"/>'
+      + '<line x1="6" y1="' + (opts.base || 32) + '" x2="114" y2="' + (opts.base || 32) + '" stroke="' + GREY + '" stroke-width="1.5"/>'
+      + '<path d="' + d + '" fill="' + (opts.fill ? 'rgba(44,82,130,0.18)' : 'none') + '" stroke="' + NAVY + '" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+  }
+  function rep(f) { let s = ''; for (let i = 0; i < 2; i++) s += f(8 + i * 52); return s; }
+  const hv = [
+    wave('M8 24' + rep(x => ' L' + (x + 4) + ' 24 Q' + (x + 13) + ' 62 ' + (x + 22) + ' 30 Q' + (x + 31) + ' 52 ' + (x + 40) + ' 30 Q' + (x + 46) + ' 14 ' + (x + 52) + ' 24'), { t: 'S больше D', base: 24 }),
+    wave('M8 24' + rep(x => ' L' + (x + 4) + ' 24 Q' + (x + 13) + ' 40 ' + (x + 22) + ' 28 Q' + (x + 31) + ' 62 ' + (x + 40) + ' 30 Q' + (x + 46) + ' 14 ' + (x + 52) + ' 24'), { t: 'S меньше D', base: 24 }),
+    wave('M8 28' + rep(x => ' L' + (x + 4) + ' 28 Q' + (x + 13) + ' 4 ' + (x + 22) + ' 28 Q' + (x + 31) + ' 62 ' + (x + 40) + ' 30 Q' + (x + 46) + ' 18 ' + (x + 52) + ' 28'), { t: 'Реверсия волны S', base: 28 })
+  ];
+  const pv = [
+    wave('M8 50 L8 22' + rep(x => ' Q' + (x + 13) + ' 16 ' + (x + 26) + ' 22 Q' + (x + 39) + ' 26 ' + (x + 52) + ' 22') + ' L112 50 Z', { t: 'Фракция пульсации менее 30 %', base: 50, fill: 1 }),
+    wave('M8 50 L8 30' + rep(x => ' Q' + (x + 13) + ' 6 ' + (x + 26) + ' 22 Q' + (x + 39) + ' 36 ' + (x + 52) + ' 30') + ' L112 50 Z', { t: 'Фракция пульсации 30–49 %', base: 50, fill: 1 }),
+    wave('M8 50 L8 46' + rep(x => ' Q' + (x + 13) + ' -4 ' + (x + 26) + ' 24 Q' + (x + 39) + ' 50 ' + (x + 52) + ' 46') + ' L112 50 Z', { t: 'Фракция пульсации 50 % и более', base: 50, fill: 1 })
+  ];
+  const rv = [
+    wave('M8 14 L8 40' + rep(x => ' Q' + (x + 13) + ' 46 ' + (x + 26) + ' 40 Q' + (x + 39) + ' 36 ' + (x + 52) + ' 40') + ' L112 14 Z', { t: 'Непрерывный поток', base: 14, fill: 1 }),
+    wave(rep(x => 'M' + (x + 2) + ' 14 Q' + (x + 11) + ' 58 ' + (x + 20) + ' 14 Z M' + (x + 26) + ' 14 Q' + (x + 36) + ' 50 ' + (x + 46) + ' 14 Z '), { t: 'Прерывистый двухфазный поток', base: 14, fill: 1 }),
+    wave(rep(x => 'M' + (x + 22) + ' 14 Q' + (x + 34) + ' 58 ' + (x + 46) + ' 14 Z '), { t: 'Только диастолическая фаза', base: 14, fill: 1 })
+  ];
+  function vexus() {
+    const row = (title, a, caps) => '<div class="wave-title">' + title + '</div><div class="wave-grid">' + a.map((s, i) => '<figure>' + s + '<figcaption>' + caps[i] + '</figcaption></figure>').join('') + '</div>';
+    return row('Печёночная вена', hv, ['S &gt; D — без изменений', 'S &lt; D — лёгкие', 'Реверсия S — тяжёлые'])
+      + row('Воротная вена (фракция пульсации)', pv, ['&lt; 30 % — без изменений', '30–49 % — лёгкие', '≥ 50 % — тяжёлые'])
+      + row('Внутрипочечные вены', rv, ['Непрерывный — без изменений', 'Двухфазный — лёгкие', 'Только диастола — тяжёлые']);
+  }
+
+  return {
+    4: [{ t: 'Как измерить время наполнения капилляров', rule: 'PERF-02' }],
+    6: [
+      { t: 'Как измерить диаметр ВТЛЖ и VTI', fig: lvot(), src: ['BLANCO'],
+        legend: ['левый желудочек', 'аорта', 'левое предсердие', 'правый желудочек',
+          'диаметр ВТЛЖ: парастернальная позиция по длинной оси, середина систолы, от внутреннего края до внутреннего края',
+          'VTI: огибающая систолического потока в ВТЛЖ, импульсно-волновой допплер из апикальной пяти- или трёхкамерной позиции; контрольный объём в ВТЛЖ примерно в 1 см от аортального клапана, параллельно потоку'] },
+      { t: 'Как измерить ПЖ/ЛЖ и TAPSE', fig: a4c(), src: ['ASE', 'ESC_PE'],
+        legend: ['правый желудочек', 'левый желудочек', 'правое предсердие', 'левое предсердие',
+          'базальные диаметры ПЖ и ЛЖ: апикальная четырёхкамерная позиция, сфокусированная на ПЖ, конец диастолы',
+          'курсор М-режима через латеральную часть кольца трикуспидального клапана, параллельно движению кольца',
+          'TAPSE: амплитуда систолического смещения кольца к верхушке'] }
+    ],
+    7: [{ t: 'Как оценить В-линии', fig: lus(), rule: 'LUS-04',
+      legend: ['ребро с акустической тенью', 'плевральная линия', 'А-линии (горизонтальные артефакты)',
+        'В-линии: вертикальные гиперэхогенные артефакты от плевральной линии до нижнего края экрана, смещаются вместе со скольжением плевры'] }],
+    8: [{ t: 'Как измерить НПВ', fig: ivc(), rule: 'IVC-03',
+      legend: ['печень', 'нижняя полая вена', 'печёночная вена', 'правое предсердие',
+        'место измерения и положение курсора М-режима', 'максимальный диаметр за дыхательный цикл (Dmax)', 'минимальный диаметр за дыхательный цикл (Dmin)'] }],
+    9: [{ t: 'Как выполнить пассивный подъём ног', fig: plr(), rule: 'FR-PLR-06',
+      legend: ['исходное полусидячее положение', 'туловище горизонтально, ноги подняты на 30–45°'] }],
+    10: [{ t: 'Как оценить венозный спектр', html: vexus(), rules: ['VEX-03', 'VEX-04', 'VEX-05'] }]
+  };
+})();
+
+// ============================================================
+// Интерфейс: построение полей, пересчёт при вводе, вывод по блокам
+// Данные хранятся только в памяти открытой вкладки
+// ============================================================
+(function () {
+  'use strict';
+  if (typeof document === 'undefined') return;
+  const S = {};          // введённые значения
+  let T = [];            // сохранённые временные точки
+  const ui = { closed: {}, openSrc: {}, openRef: {}, raw: {} };
+  let lastR = null;
+
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const dot = s => /[.!?…:]$/.test(s) ? s : s + '.';
+  const FIELDS = {};
+  BLOCKS.forEach(b => b.f.forEach(f => { if (f.id) { f.block = b.n; FIELDS[f.id] = f; } }));
+  const num = (x, d) => String(x).replace('.', ',');
+
+  // ---------- Построение ----------
+  function buildField(f) {
+    const w = document.createElement('div');
+    if (f.type === 'sub') { w.className = 'subhead wide'; w.textContent = f.label; return w; }
+    w.className = 'field' + (f.type === 'seg' || f.label.length > 30 ? ' wide' : '');
+    w.id = 'w-' + f.id;
+    if (f.type === 'seg') {
+      w.innerHTML = '<div class="lbl" id="l-' + f.id + '">' + esc(f.label) + '</div>'
+        + '<div class="seg" id="f-' + f.id + '" role="radiogroup" aria-labelledby="l-' + f.id + '" style="--n:' + f.opts.length + '"><span class="seg-thumb" aria-hidden="true"></span>'
+        + f.opts.map((o, i) => '<button type="button" role="radio" aria-checked="false" data-seg="' + f.id + '" data-val="' + o[0] + '" data-i="' + i + '">' + esc(o[1]) + '</button>').join('') + '</div>';
+    } else {
+      w.innerHTML = '<label for="f-' + f.id + '">' + esc(f.label) + '</label>'
+        + '<input type="number" inputmode="decimal" autocomplete="off" id="f-' + f.id + '" data-num="' + f.id + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '">'
+        + '<div class="field-err" id="e-' + f.id + '" hidden></div>';
+    }
+    return w;
+  }
+  function srcLinks(keys) {
+    return keys.map(k => { const s = SRC[k]; return s[1] ? '<a href="' + esc(s[1]) + '" target="_blank" rel="noopener noreferrer">' + esc(s[0]) + '</a>' : esc(s[0]); }).join('; ');
+  }
+  function helpHtml(n) {
+    const hs = HELP[n];
+    if (!hs) return '';
+    return hs.map(h => {
+      let body = '';
+      if (h.fig) body += '<div class="help-fig">' + h.fig + '</div>';
+      if (h.html) body += h.html;
+      if (h.legend) body += '<ol class="legend">' + h.legend.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>';
+      let keys = h.src || [];
+      const rules = h.rules || (h.rule ? [h.rule] : []);
+      rules.forEach(id => {
+        const r = RULES[id];
+        body += '<div class="help-cap">' + esc(dot(r.t.replace(/^Как (измерить|выполнить): /, '').replace(/^./, c => c.toUpperCase()))) + (r.l !== '—' ? ' <span class="small-text">Ограничения: ' + esc(dot(r.l)) + '</span>' : '') + '</div>';
+        r.s.forEach(k => { if (keys.indexOf(k) < 0) keys = keys.concat([k]); });
+      });
+      body += '<div class="small-text">Схема оригинальная, упрощённая. Источник: ' + srcLinks(keys) + '.</div>';
+      return '<details class="more"><summary>' + esc(h.t) + '</summary><div class="more-body">' + body + '</div></details>';
+    }).join('');
+  }
+  function cardHead(n, t) {
+    return '<h2 class="card-h"><button type="button" class="card-toggle" data-toggle="' + n + '" aria-expanded="true" aria-controls="body-' + n + '">'
+      + '<span class="ttl">' + n + '. ' + esc(t) + '</span><span class="cnt" id="cnt-' + n + '"></span><span class="chev" aria-hidden="true"></span></button></h2>'
+      + '<div class="card-sum small-text" id="sum-' + n + '" hidden></div>';
+  }
+  function build() {
+    $('sub').textContent = 'Справочный инструмент для врачей · версия ' + VERSION + ' · источники сверены ' + VERSION_DATE;
+    const mobile = window.matchMedia('(max-width: 760px)').matches;
+    const grid = $('grid');
+    BLOCKS.forEach(b => {
+      const c = document.createElement('section');
+      c.className = 'card'; c.id = 'card-' + b.n;
+      c.innerHTML = cardHead(b.n, b.t) + '<div class="card-body" id="body-' + b.n + '"><div class="mini-grid" id="fields-' + b.n + '"></div>' + helpHtml(b.n) + '<div id="out-' + b.n + '" aria-live="polite"></div></div>';
+      grid.appendChild(c);
+      const fg = c.querySelector('.mini-grid');
+      let run = [];
+      const flush = () => { if (run.length % 2 === 1) run[run.length - 1].classList.add('wide'); run = []; };
+      b.f.forEach(f => {
+        const w = buildField(f); fg.appendChild(w);
+        if (w.classList.contains('wide') || f.show) { flush(); if (f.show) w.classList.add('wide'); } else run.push(w);
+      });
+      flush();
+      if (mobile && b.n > 2) ui.closed[b.n] = true;
+    });
+    const outs = $('outs');
+    OUT_BLOCKS.forEach(b => {
+      const c = document.createElement('section');
+      c.className = 'card card-wide'; c.id = 'card-' + b.n;
+      c.innerHTML = cardHead(b.n, b.t) + '<div class="card-body" id="body-' + b.n + '"><div id="out-' + b.n + '" aria-live="polite"></div>'
+        + (b.n === 13 ? '<div class="btn-row"><button type="button" class="btn" id="btnCopy">Скопировать заключение</button><button type="button" class="btn" id="btnRe">Повторная оценка</button><button type="button" class="btn reset-btn" id="btnNew">Новый пациент</button><span class="copied" id="msg" role="status"></span></div>' : '')
+        + '</div>';
+      outs.appendChild(c);
+    });
+    $('steps').innerHTML = BLOCKS.concat(OUT_BLOCKS).map(b => '<button type="button" class="step" id="step-' + b.n + '" data-step="' + b.n + '"><span class="num">' + b.n + '</span>' + esc(b.short) + '</button>').join('');
+    buildFooter();
+  }
+  function buildFooter() {
+    const keys = Object.keys(SRC).filter(k => SRC[k][1]);
+    $('footer').innerHTML = '<h2>Правила использования и ограничения</h2><ul>'
+      + '<li>' + esc(dot(RULES['DISC-01'].t)) + '</li>'
+      + '<li>Предназначен для специалистов с высшим медицинским образованием. Не предназначен для пациентов и для самостоятельного принятия решений о лечении.</li>'
+      + '<li>' + esc(dot(RULES['DISC-02'].t)) + ' Выводятся только признаки по введённым данным, направления терапии и целевые показатели со ссылкой на источник.</li>'
+      + '<li>Результат зависит от полноты и точности введённых данных. Пороговые значения и формулировки приведены по указанным источникам на дату сверки и могут устареть. Пороги, полученные у небеременных взрослых, у беременных и родильниц помечены.</li>'
+      + '<li>' + esc(dot(RULES['DISC-03'].t)) + '</li>'
+      + '<li>Ответственность за клинические решения несёт лечащий врач.</li></ul>'
+      + '<div class="disc">Версия ' + VERSION + '. Источники сверены ' + VERSION_DATE + '.</div>'
+      + '<details class="srcs"><summary>Источники (' + keys.length + ')</summary><ol>' + keys.map(k => '<li>' + srcLinks([k]) + '</li>').join('') + '</ol></details>';
+  }
+
+  // ---------- Ввод ----------
+  function setSeg(id, val) {
+    const f = FIELDS[id], g = $('f-' + id);
+    if (val === undefined) delete S[id]; else S[id] = val;
+    let idx = -1;
+    g.querySelectorAll('button').forEach((b, i) => { const on = b.dataset.val === val; b.setAttribute('aria-checked', on ? 'true' : 'false'); if (on) idx = i; });
+    g.classList.toggle('has-value', idx >= 0);
+    if (idx >= 0) g.style.setProperty('--i', idx);
+  }
+  function setErr(id, msg) {
+    const e = $('e-' + id), inp = $('f-' + id);
+    e.hidden = !msg; e.textContent = msg || '';
+    inp.classList.toggle('bad', !!msg);
+    inp.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  }
+  function readNum(id) {
+    const f = FIELDS[id], inp = $('f-' + id);
+    const raw = inp.value.trim().replace(',', '.');
+    if (raw === '') {
+      // пустое значение при некорректном вводе (например, буквы) браузер тоже отдаёт как ''
+      const invalid = inp.validity && inp.validity.badInput;
+      delete S[id]; ui.raw[id] = undefined; setErr(id, invalid ? 'Введите число' : '');
+      return;
+    }
+    const v = parseFloat(raw);
+    ui.raw[id] = v;
+    if (!isFinite(v)) { delete S[id]; setErr(id, 'Введите число'); return; }
+    if (v < f.min || v > f.max) { delete S[id]; setErr(id, 'Допустимый диапазон: ' + num(f.min) + '–' + num(f.max)); return; }
+    if (f.step === 1 && Math.round(v) !== v && f.max <= 4) { delete S[id]; setErr(id, 'Введите целое число'); return; }
+    S[id] = v; setErr(id, '');
+  }
+  // Взаимные проверки пар значений
+  const PAIRS = [['sbp', 'dbp', 'Диастолическое АД должно быть ниже систолического'], ['ivcMax', 'ivcMin', 'Dmin не может быть больше Dmax'], ['portalVmax', 'portalVmin', 'Vmin не может быть больше Vmax']];
+  function crossCheck() {
+    PAIRS.forEach(p => {
+      const hi = ui.raw[p[0]], lo = ui.raw[p[1]], f = FIELDS[p[1]];
+      if (!isFinite(lo)) return;
+      const inRange = lo >= f.min && lo <= f.max;
+      if (!inRange) return;
+      const bad = isFinite(hi) && (p[0] === 'sbp' ? lo >= hi : lo > hi);
+      if (bad) { delete S[p[1]]; setErr(p[1], p[2]); }
+      else { S[p[1]] = lo; setErr(p[1], ''); }
+    });
+  }
+  function clearField(id) {
+    const f = FIELDS[id];
+    if (f.type === 'seg') setSeg(id, undefined);
+    else { $('f-' + id).value = ''; delete S[id]; ui.raw[id] = undefined; setErr(id, ''); }
+  }
+  function applyVisibility() {
+    for (let pass = 0; pass < 4; pass++) {
+      let changed = false;
+      Object.keys(FIELDS).forEach(id => {
+        const f = FIELDS[id];
+        if (!f.show) return;
+        const vis = !!f.show(S), w = $('w-' + id);
+        if (w.hidden === vis) { w.hidden = !vis; }
+        if (!vis && (S[id] !== undefined || ui.raw[id] !== undefined)) { clearField(id); changed = true; }
+      });
+      if (!changed) break;
+    }
+  }
+
+  // ---------- Вывод ----------
+  function badge(w) {
+    if (w === 'Справочно' || w === 'Расчёт' || w === 'Признак') return '';
+    const cls = /^Показано/.test(w) ? 'b-rec' : (/Предлагается|Может быть/.test(w) ? 'b-cond' : '');
+    return ' <span class="badge ' + cls + '">' + esc(w) + '</span>';
+  }
+  function srcBody(id) {
+    const r = RULES[id], p = [];
+    p.push('Формулировка: ' + esc(r.w.toLowerCase()));
+    if (r.g !== '—') p.push('Уровень: ' + esc(r.g));
+    if (r.l !== '—') p.push('Ограничения: ' + esc(r.l));
+    p.push('Источник: ' + srcLinks(r.s) + (r.loc !== '—' ? ' — ' + esc(r.loc) : ''));
+    p.push('Правило матрицы: ' + id);
+    return '<div class="src-body">' + p.map(dot).join('<br>') + '</div>';
+  }
+  function srcBtn(key, id) {
+    const open = !!ui.openSrc[key];
+    return ' <button type="button" class="src-btn" data-src="' + key + '" data-rule="' + id + '" aria-expanded="' + open + '">источник</button>' + (open ? srcBody(id) : '');
+  }
+  function line(e, pre, body) {
+    const r = RULES[e.id], key = e.b + ':' + e.id;
+    const next = (r.n !== '—' && e.kind !== 'ref' && e.kind !== 'note') ? '<span class="rule-next">Далее: ' + esc(r.n) + '</span>' : '';
+    return '<div class="rule-line">' + (pre || '') + (body || esc(dot(e.text))) + (e.kind === 'calc' ? '' : badge(r.w)) + srcBtn(key, e.id) + next + '</div>';
+  }
+  function box(cls, title, list) {
+    if (!list.length) return '';
+    return '<div class="' + cls + '">' + (title ? '<div class="box-title">' + title + '</div>' : '') + list.map(e => line(e)).join('') + '</div>';
+  }
+  function refs(b, list) {
+    if (!list.length) return '';
+    return '<details class="more" data-ref="' + b + '"' + (ui.openRef[b] ? ' open' : '') + '><summary>Справка и ограничения метода (' + list.length + ')</summary><div class="more-body">' + list.map(e => line(e)).join('') + '</div></details>';
+  }
+  function siBlock(R) {
+    const si = R.v.si, e = R.fired['HEM-03'];
+    if (!e) return '';
+    let cls = 'si-plain', level = 'Шоковый индекс', interp, rule = 'HEM-03', bar = '';
+    if (R.v.siScale) {
+      rule = 'HEM-16';
+      bar = '<div class="si-range-bar"><div class="r1"></div><div class="r2"></div><div class="r4"></div></div>'
+        + '<div class="si-range-labels"><span>≤ 0,9 норма</span><span>0,9–1,0</span><span>> 1,0</span></div>';
+      if (si <= 0.9) { cls = 'si-green'; level = 'Норма (ШИ ≤ 0,9)'; interp = 'Нормальные показатели после родов — 0,7–0,9 (КР «Послеродовое кровотечение»).'; }
+      else if (si <= 1.0) { cls = 'si-yellow'; level = 'Выше нормы (ШИ 0,9–1,0)'; interp = 'Выше послеродовой нормы 0,7–0,9. Шоковый индекс — ранний маркер гемодинамических нарушений (КР «Послеродовое кровотечение»).'; }
+      else {
+        cls = 'si-red'; level = 'ШИ > 1,0';
+        interp = 'При массивном акушерском кровотечении ШИ > 1,0 может быть использован для оценки кровопотери и прогноза потребности в трансфузии (КР «Послеродовое кровотечение»). Градаций выше 1,0 в КР нет.';
+      }
+    } else {
+      interp = R.fired['HEM-13'] ? 'Число без цветовой шкалы: градации шокового индекса разработаны для кровопотери.' : 'Число без цветовой шкалы. Цветовая шкала выводится только в акушерских режимах при кровотечении.';
+    }
+    return '<div class="si-block ' + cls + '"><div class="si-label">' + level + '</div><div class="si-value">' + fmt(si, 2) + '</div>' + bar
+      + '<div class="si-interp">' + esc(interp) + srcBtn('2:' + rule, rule) + '</div></div>';
+  }
+  function renderInputBlock(b, R) {
+    const es = R.out.filter(e => e.b === b);
+    const skip = { 'HEM-03': 1, 'HEM-13': 1, 'HEM-16': 1 };
+    const k = kind => es.filter(e => e.kind === kind && !(b === 2 && skip[e.id]));
+    let h = '';
+    h += box('result-box', 'Расчётные показатели', k('calc'));
+    if (b === 2) h += siBlock(R);
+    h += box('alert', 'Признаки по введённым данным', k('sign'));
+    h += box('steps-box', 'Первоочередные действия', k('steps').map(e => Object.assign({}, e, { text: e.text.replace(/^Первоочередные действия: /, '').replace(/^./, c => c.toUpperCase()) })));
+    h += box('info-box', 'Положения рекомендаций', k('info'));
+    k('gateok').forEach(e => { h += '<div class="gate-note unlocked">' + esc(dot(e.text)) + srcBtn(b + ':' + e.id, e.id) + '</div>'; });
+    k('gate').forEach(e => { h += '<div class="gate-note locked">' + esc(dot(e.text)) + srcBtn(b + ':' + e.id, e.id) + '</div>'; });
+    R.gates.filter(g => g.b === b).forEach(g => { h += '<div class="gate-note locked">' + esc(g.text) + '</div>'; });
+    const notes = k('note');
+    if (notes.length) h += '<div class="note-line">' + notes.map(e => line(e)).join('') + '</div>';
+    h += refs(b, k('ref'));
+    $('out-' + b).innerHTML = h;
+    // сводка для свёрнутой карточки
+    const signs = es.filter(e => e.kind === 'sign' || (e.kind === 'calc' && b !== 2));
+    return signs.map(e => e.text.split(': ')[0].split('. ')[0]).slice(0, 3).join('; ');
+  }
+  const G11 = [['hyp', 'Гиповолемический (геморрагический) механизм'], ['dis', 'Дистрибутивный механизм'], ['car', 'Кардиогенный механизм'], ['obs', 'Обструктивный механизм и правый желудочек'], ['afe', 'Эмболия амниотической жидкостью'], ['sum', 'Сводка']];
+  const G12 = [['gen', 'Общие положения'], ['sep', 'Сепсис и септический шок'], ['hem', 'Кровотечение'], ['ana', 'Анафилаксия'], ['pe', 'ТЭЛА'], ['rv', 'Правый желудочек'], ['afe', 'Эмболия амниотической жидкостью'], ['car', 'Кардиогенный шок'], ['obs', 'Обструктивная причина'], ['mon', 'Мониторинг']];
+  const SIDE = { pro: ['pro', 'За'], con: ['con', 'Против'], crit: ['crit', 'Критерии'] };
+  function render11(R) {
+    const es = R.out.filter(e => e.b === 11 && e.kind !== 'ref');
+    let h = '';
+    if (!es.length) h += '<div class="empty">Введите данные в блоках 2–10: здесь появятся признаки «за» и «против» каждого механизма и перечень недостающих данных.</div>';
+    else {
+      h += '<div class="two-col">';
+      G11.forEach(g => {
+        const list = es.filter(e => e.grp === g[0]);
+        if (!list.length) return;
+        h += '<div class="mech' + (g[0] === 'sum' ? ' wide' : '') + '"><h3>' + g[1] + '</h3>' + list.map(e => {
+          const sd = e.id === 'DDX-CAR-01' ? null : SIDE[e.side], pre = sd ? '<span class="side ' + sd[0] + '">' + sd[1] + '</span>' : '';
+          let body;
+          if (e.id === 'DDX-CAR-01' && R.v.car) {
+            body = 'Критерии кардиогенного шока (ФАР 2025):<ol class="crit">' + R.v.car.map(c => '<li>' + esc(c.name) + ' — <span class="st-' + c.st + '">' + c.label + '</span>' + (c.why ? ' (' + esc(c.why) + ')' : '') + '</li>').join('') + '</ol>';
+          }
+          return line(e, pre, body);
+        }).join('') + '</div>';
+      });
+      h += '</div>';
+    }
+    h += '<div class="small-text">' + esc(dot(RULES['DDX-00'].t)) + '</div>';
+    $('out-11').innerHTML = h;
+    return es.length;
+  }
+  function render12(R) {
+    const all = R.out.filter(e => e.b === 12);
+    const es = all.filter(e => e.kind !== 'ref');
+    let h = '';
+    if (!es.length) h += '<div class="empty">Направления терапии и целевые показатели появятся после ввода клинических признаков (блок 3) и данных обследования.</div>';
+    else {
+      h += '<div class="two-col">';
+      G12.forEach(g => {
+        const list = es.filter(e => e.grp === g[0]);
+        if (!list.length) return;
+        h += '<div class="mech"><h3>' + g[1] + '</h3>' + list.map(e => e.id === 'MON-ADV-01' ? line(e, '', '<span class="mon-phrase">' + esc(dot(e.text)) + '</span>') : line(e)).join('');
+        if (g[0] === 'hem' && R.fired['THER-HEM-01']) {
+          h += '<div class="small-text">Объём кровопотери, трансфузия и этапы гемостаза — в калькуляторе акушерского кровотечения' + (BLEED_CALC_URL ? ': <a href="' + esc(BLEED_CALC_URL) + '" target="_blank" rel="noopener noreferrer">открыть</a>' : '') + '.</div>';
+        }
+        h += '</div>';
+      });
+      h += '</div>';
+      h += refs(12, all.filter(e => e.kind === 'ref'));
+    }
+    h += '<div class="small-text">' + esc(dot(RULES['DISC-02'].t)) + '</div>';
+    $('out-12').innerHTML = h;
+    return es.length;
+  }
+  function nowTime() {
+    const d = new Date(), p = x => (x < 10 ? '0' : '') + x;
+    return p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function render13(R) {
+    let h = '';
+    const now = nowTime();
+    if (T.length) {
+      h += '<div class="points">Временные точки: ' + T.map((p, i) => (i + 1) + ' — ' + p.time).join('; ') + '; ' + (T.length + 1) + ' — текущая</div>';
+      if (R.dyn.length) {
+        h += '<div class="dyn">' + R.dyn.map(x => '<div class="dyn-item"><div class="k">' + esc(x.label) + '</div><div class="v">' + x.vals.map(esc).join(' → ') + '</div></div>').join('') + '</div>';
+      }
+      if (R.goals.length) {
+        const e = R.fired['RE-03'];
+        h += '<div class="info-box"><div class="box-title">Цели</div><ul class="goals">' + R.goals.map(g => '<li>' + esc(g.name) + ' — <strong>' + esc(g.st) + '</strong></li>').join('') + '</ul>' + srcBtn('13:RE-03', 'RE-03') + '</div>';
+      }
+      const more = R.out.filter(e => e.b === 13 && (e.id === 'RE-04' || e.id === 'ECHO-21' || e.id === 'LAB-03'));
+      h += box('alert', '', more.filter(e => e.id !== 'LAB-03'));
+    }
+    const any = Object.keys(S).length > 0;
+    if (any) {
+      h += '<div class="lbl">Заключение</div><pre class="report" id="report" tabindex="0">' + esc(buildReport(S, R, T, now)) + '</pre>';
+    } else {
+      h += '<div class="empty">Заключение формируется по мере ввода данных.</div>';
+    }
+    h += refs(13, R.out.filter(e => e.b === 13 && e.kind === 'ref'));
+    $('out-13').innerHTML = h;
+    return any ? 1 : 0;
+  }
+  function render(R) {
+    const has = {};
+    BLOCKS.forEach(b => {
+      const sum = renderInputBlock(b.n, R);
+      const vis = b.f.filter(f => f.id && (!f.show || f.show(S)));
+      const filled = vis.filter(f => S[f.id] !== undefined).length;
+      $('cnt-' + b.n).textContent = filled + ' из ' + vis.length;
+      has[b.n] = filled > 0;
+      const s = $('sum-' + b.n);
+      s.textContent = sum; s.hidden = !(ui.closed[b.n] && sum);
+    });
+    has[11] = render11(R) > 0; has[12] = render12(R) > 0; has[13] = render13(R) > 0;
+    $('cnt-11').textContent = has[11] ? '' : 'нет данных';
+    $('cnt-12').textContent = has[12] ? '' : 'нет данных';
+    $('cnt-13').textContent = T.length ? 'точка ' + (T.length + 1) : '';
+    ['cnt-11', 'cnt-12', 'cnt-13'].forEach(id => { $(id).hidden = !$(id).textContent; });
+    BLOCKS.concat(OUT_BLOCKS).forEach(b => {
+      $('step-' + b.n).classList.toggle('done', !!has[b.n]);
+      const c = $('card-' + b.n), closed = !!ui.closed[b.n];
+      c.classList.toggle('closed', closed);
+      c.querySelector('.card-toggle').setAttribute('aria-expanded', String(!closed));
+    });
+  }
+  function update() {
+    crossCheck();
+    applyVisibility();
+    lastR = compute(S, T);
+    render(lastR);
+  }
+
+  // ---------- Действия ----------
+  function say(t) { $('msg').textContent = t; if (t) setTimeout(() => { if ($('msg').textContent === t) $('msg').textContent = ''; }, 6000); }
+  function copyReport() {
+    const node = $('report');
+    if (!node) { say('Нет данных для заключения'); return; }
+    const text = node.textContent;
+    const manual = () => {
+      let ok = false;
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); document.body.removeChild(ta);
+      } catch (e) { ok = false; }
+      if (ok) say('Заключение скопировано');
+      else {
+        const r = document.createRange(); r.selectNodeContents(node);
+        const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+        say('Текст выделен: скопируйте его вручную');
+      }
+    };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(() => say('Заключение скопировано'), manual);
+    else manual();
+  }
+  function reassess() {
+    if (!Object.keys(S).some(k => DYNAMIC_FIELDS.indexOf(k) >= 0)) { say('Нет динамических показателей для сохранения'); return; }
+    const time = nowTime();
+    T.push(snapshot(S, lastR, time));
+    DYNAMIC_FIELDS.forEach(id => { if (FIELDS[id]) clearField(id); });
+    update();
+    say('Точка ' + T.length + ' сохранена (' + time + '). Введите новые значения');
+    openCard(2, true);
+  }
+  function newPatient() {
+    Object.keys(FIELDS).forEach(clearField);
+    T = []; ui.openSrc = {}; ui.openRef = {};
+    update();
+    say('');
+    window.scrollTo(0, 0);
+  }
+  function openCard(n, scroll) {
+    ui.closed[n] = false;
+    if (lastR) render(lastR);
+    if (scroll) $('card-' + n).scrollIntoView({ block: 'start' });
+  }
+
+  // ---------- События ----------
+  document.addEventListener('click', ev => {
+    const t = ev.target.closest('button');
+    if (!t) return;
+    if (t.dataset.seg) {
+      const id = t.dataset.seg;
+      setSeg(id, S[id] === t.dataset.val ? undefined : t.dataset.val);
+      update();
+    } else if (t.dataset.toggle !== undefined) {
+      const n = +t.dataset.toggle;
+      ui.closed[n] = !ui.closed[n];
+      render(lastR);
+    } else if (t.dataset.src) {
+      ui.openSrc[t.dataset.src] = !ui.openSrc[t.dataset.src];
+      render(lastR);
+      const again = document.querySelector('[data-src="' + t.dataset.src + '"]');
+      if (again) again.focus();
+    } else if (t.dataset.step !== undefined) {
+      openCard(+t.dataset.step, true);
+    } else if (t.id === 'btnCopy') copyReport();
+    else if (t.id === 'btnRe') reassess();
+    else if (t.id === 'btnNew') { const d = $('dlgNew'); if (d.showModal) d.showModal(); else newPatient(); }
+    else if (t.id === 'dlgNewYes') { $('dlgNew').close(); newPatient(); }
+    else if (t.id === 'dlgNewNo') $('dlgNew').close();
+  });
+  document.addEventListener('input', ev => {
+    const id = ev.target.dataset && ev.target.dataset.num;
+    if (!id) return;
+    readNum(id);
+    update();
+  });
+  // перемещение по сегментам стрелками
+  document.addEventListener('keydown', ev => {
+    const t = ev.target;
+    if (!t.dataset || !t.dataset.seg || (ev.key !== 'ArrowRight' && ev.key !== 'ArrowLeft')) return;
+    const bs = Array.prototype.slice.call(t.parentNode.querySelectorAll('button'));
+    const i = bs.indexOf(t) + (ev.key === 'ArrowRight' ? 1 : -1);
+    if (bs[i]) { bs[i].focus(); ev.preventDefault(); }
+  });
+  document.addEventListener('toggle', ev => {
+    const d = ev.target;
+    if (d.dataset && d.dataset.ref !== undefined) ui.openRef[d.dataset.ref] = d.open;
+  }, true);
+  // колесо мыши не должно менять числа в полях
+  document.addEventListener('wheel', ev => { if (ev.target.type === 'number' && document.activeElement === ev.target) ev.target.blur(); }, { passive: true });
+
+  build();
+  update();
+})();
+
+</script>
+<script data-pplx-inline-edit>
+(function () {
+  if (window === window.top) return;
+
+  const allowedParentOrigins = ["https://www.perplexity.ai","https://perplexity.ai","https://testing.perplexity.ai","https://staging.perplexity.ai","https://*.preview.i.perplexity.ai","http://perplexity.localhost","http://localhost:1420","http://127.0.0.1:1420","http://localhost:3000","http://127.0.0.1:3000","http://localhost:5173","http://127.0.0.1:5173"];
+  const MAX_FONT_BYTES = 500 * 1024;
+  const MAX_TOTAL_FONT_BYTES = 2 * 1024 * 1024;
+  const DEFAULT_LINE_HEIGHT = 16;
+  let scrollForwarding = false;
+  let scrollRaf = 0;
+  let trustedTopOrigin = null;
+
+  // Allow entries like "https://*.preview.i.perplexity.ai" — the wildcard
+  // matches a single DNS label (no dots), so "https://*.foo" cannot stretch
+  // across multiple labels.
+  function matchesAllowedOrigin(origin) {
+    if (!origin) return false;
+    for (const entry of allowedParentOrigins) {
+      if (!entry.includes("*")) {
+        if (entry === origin) return true;
+        continue;
+      }
+      const pattern = new RegExp(
+        "^" +
+          entry.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, "[^.]+") +
+          "$",
+      );
+      if (pattern.test(origin)) return true;
+    }
+    return false;
+  }
+
+  // Trust decision: when the sender is same-origin-visible (event.origin is a
+  // real origin like https://www.perplexity.ai) we trust event.origin directly.
+  // When event.origin is "null" (opaque broker srcdoc), we fall back to the
+  // broker's stamped `parentOrigin` to identify the top window. The fallback
+  // is claim-only — we rely on the browser's native `targetOrigin` enforcement
+  // on the response path (see postToTrustedTop) to ensure replies can't be
+  // delivered to anyone but the actual top window of that claimed origin.
+  function getTrustedParentOrigin(event) {
+    const forwardedParentOrigin =
+      typeof event.data.parentOrigin === "string" ? event.data.parentOrigin : null;
+    const parentOrigin = event.origin === "null" ? forwardedParentOrigin : event.origin;
+    return matchesAllowedOrigin(parentOrigin) ? parentOrigin : null;
+  }
+
+  // All responses go to window.top with targetOrigin = the allowlisted origin.
+  // An attacker that iframes us inside their own null-origin broker can claim
+  // any parentOrigin they like, but the browser will drop the reply whenever
+  // the real top's origin doesn't match — so the screenshot never leaves.
+  function postToTrustedTop(message) {
+    if (!trustedTopOrigin) return;
+    try {
+      window.top.postMessage(message, trustedTopOrigin);
+    } catch (_error) {}
+  }
+
+  const PICK_CAPABILITIES = ["pick"];
+  const PICK_CHAIN_LENGTH = 4;
+  const PICK_MAX_TEXT_CHARS = 120;
+  const PICK_MAX_HTML_CHARS = 300;
+
+  function truncate(value, maxChars) {
+    return value.length > maxChars ? value.slice(0, maxChars - 1) + "…" : value;
+  }
+
+  function isPickableElement(element) {
+    return (
+      element instanceof Element &&
+      element !== document.documentElement &&
+      element !== document.body
+    );
+  }
+
+  function resolvePickTarget(x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+    const element = document.elementFromPoint(x, y);
+    return isPickableElement(element) ? element.closest("svg") || element : null;
+  }
+
+  function pickLabel(element) {
+    if (element.id) return element.localName + "#" + element.id;
+    return [element.localName].concat(Array.from(element.classList).slice(0, 2)).join(".");
+  }
+
+  // Only attributes that help find the element in source. data-* values and URL
+  // query strings or fragments can carry tokens.
+  const PICK_ATTRIBUTES = new Set([
+    "id",
+    "class",
+    "name",
+    "type",
+    "role",
+    "alt",
+    "aria-label",
+    "href",
+    "src",
+  ]);
+
+  function pickAttributeValue(attribute) {
+    return attribute.name === "href" || attribute.name === "src"
+      ? attribute.value.split(/[?#]/)[0]
+      : attribute.value;
+  }
+
+  function describePickElement(element) {
+    const chain = [];
+    for (
+      let current = element;
+      isPickableElement(current) && chain.length < PICK_CHAIN_LENGTH;
+      current = current.parentElement
+    ) {
+      chain.unshift(current);
+    }
+    const attributes = Array.from(element.attributes)
+      .filter((attribute) => PICK_ATTRIBUTES.has(attribute.name))
+      .map((attribute) => ` ${attribute.name}="${pickAttributeValue(attribute).replace(/"/g, "&quot;")}"`)
+      .join("");
+    const text = (element.innerText || element.textContent || "").replace(/\s+/g, " ").trim();
+    return {
+      chain: chain.map(pickLabel),
+      html: truncate(`<${element.localName}${attributes}>`, PICK_MAX_HTML_CHARS),
+      text: text ? truncate(text, PICK_MAX_TEXT_CHARS) : undefined,
+    };
+  }
+
+  // Hover asks once per frame, and innerText on a large section forces layout,
+  // so only the rect is re-read while the pointer stays on the same element.
+  // Clicks ask for fresh details since the page may have changed the element.
+  let lastPick = null;
+
+  function describePickTarget(element, fresh) {
+    if (fresh || lastPick?.element !== element) {
+      lastPick = { element, details: describePickElement(element) };
+    }
+    const rect = element.getBoundingClientRect();
+    return {
+      rect: { x: rect.left, y: rect.top, width: rect.width, height: rect.height },
+      ...lastPick.details,
+    };
+  }
+
+  function inlineAll(original, clone) {
+    if (original.nodeType !== 1 || clone.nodeType !== 1) return;
+
+    try {
+      const computedStyle = getComputedStyle(original);
+      // cssText on a computed style is the serialized declaration in modern
+      // Chromium/Safari — a single read beats enumerating ~400 longhand
+      // properties. Firefox returns "" here, so we fall back on empty.
+      const serialized = computedStyle.cssText;
+      if (serialized) {
+        clone.style.cssText = serialized;
+      } else {
+        const parts = new Array(computedStyle.length);
+        for (let index = 0; index < computedStyle.length; index += 1) {
+          const property = computedStyle[index];
+          parts[index] = `${property}:${computedStyle.getPropertyValue(property)};`;
+        }
+        clone.style.cssText = parts.join("");
+      }
+    } catch (_error) {}
+
+    const originalChildren = original.children;
+    const clonedChildren = clone.children;
+    for (
+      let index = 0;
+      index < originalChildren.length && index < clonedChildren.length;
+      index += 1
+    ) {
+      inlineAll(originalChildren[index], clonedChildren[index]);
+    }
+  }
+
+  function extractFontUrl(srcValue) {
+    const matches = [
+      ...srcValue.matchAll(
+        /url\(["']?([^"')]+)["']?\)(?:\s*format\(["']?([^"')]+)["']?\))?/gi,
+      ),
+    ];
+    if (matches.length === 0) return null;
+    const woff2 = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff2"));
+    if (woff2) return woff2[1];
+    const woff = matches.find((m) => m[2] && m[2].toLowerCase().includes("woff"));
+    if (woff) return woff[1];
+    return matches[0][1];
+  }
+
+  // Cache resolved font URL -> data URI across captures. Fonts on a page
+  // essentially never change, and a batch run emits multiple captures back to
+  // back — without this we'd refetch + re-base64 every time.
+  const fontDataUriCache = new Map();
+  const SRC_DECLARATION_RE = /src\s*:\s*[^;}]+/i;
+
+  async function fetchAsDataUri(url) {
+    if (fontDataUriCache.has(url)) return fontDataUriCache.get(url);
+    let dataUri = null;
+    try {
+      const response = await fetch(url, { mode: "cors", credentials: "omit" });
+      if (response.ok) {
+        const blob = await response.blob();
+        if (blob.size <= MAX_FONT_BYTES) {
+          dataUri = await new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () =>
+              resolve(typeof reader.result === "string" ? reader.result : null);
+            reader.onerror = () => resolve(null);
+            reader.readAsDataURL(blob);
+          });
+        }
+      }
+    } catch (_error) {
+      dataUri = null;
+    }
+    fontDataUriCache.set(url, dataUri);
+    return dataUri;
+  }
+
+  function collectFontFaceRuleTexts() {
+    const rules = [];
+    for (const sheet of document.styleSheets) {
+      let cssRules;
+      try {
+        cssRules = sheet.cssRules;
+      } catch (_error) {
+        continue;
+      }
+      if (!cssRules) continue;
+      for (const rule of cssRules) {
+        const cssText = rule.cssText || "";
+        if (cssText.startsWith("@font-face")) rules.push(cssText);
+      }
+    }
+    return rules;
+  }
+
+  async function buildInlinedFontCss() {
+    const ruleTexts = collectFontFaceRuleTexts();
+    if (ruleTexts.length === 0) return null;
+
+    const resolved = ruleTexts.map((cssText) => {
+      if (!SRC_DECLARATION_RE.test(cssText)) return null;
+      const srcMatch = cssText.match(/src\s*:\s*([^;}]+)[;}]/i);
+      if (!srcMatch) return null;
+      const url = extractFontUrl(srcMatch[1]);
+      if (!url) return null;
+      try {
+        return { cssText, url: new URL(url, document.baseURI).href };
+      } catch (_error) {
+        return null;
+      }
+    });
+
+    const dataUris = await Promise.all(
+      resolved.map((entry) => (entry ? fetchAsDataUri(entry.url) : Promise.resolve(null))),
+    );
+
+    const inlined = [];
+    let totalBytes = 0;
+    for (let index = 0; index < resolved.length; index += 1) {
+      const entry = resolved[index];
+      const dataUri = dataUris[index];
+      if (!entry || !dataUri) continue;
+      const approxBytes = dataUri.length * 0.75;
+      if (totalBytes + approxBytes > MAX_TOTAL_FONT_BYTES) break;
+      totalBytes += approxBytes;
+      inlined.push(entry.cssText.replace(SRC_DECLARATION_RE, `src: url("${dataUri}")`));
+    }
+    return inlined.length > 0 ? inlined.join("\n") : null;
+  }
+
+  function stripExternal(clone) {
+    const images = clone.querySelectorAll("img");
+    for (let index = 0; index < images.length; index += 1) {
+      const src = images[index].getAttribute("src");
+      if (src && !src.startsWith("data:")) images[index].removeAttribute("src");
+    }
+
+    const elements = clone.querySelectorAll("*");
+    for (let index = 0; index < elements.length; index += 1) {
+      const style = elements[index].style.cssText;
+      if (style && style.includes("url(")) {
+        elements[index].style.cssText = style.replace(
+          /url\(["']?(?!data:)[^)"']*["']?\)/gi,
+          "none",
+        );
+      }
+    }
+  }
+
+  function emitScroll() {
+    scrollRaf = 0;
+    if (!scrollForwarding) return;
+    postToTrustedTop({
+      type: "INLINE_EDIT_SCROLL",
+      scrollX: window.scrollX,
+      scrollY: window.scrollY,
+      capabilities: PICK_CAPABILITIES,
+    });
+  }
+
+  window.addEventListener(
+    "scroll",
+    function () {
+      if (!scrollForwarding || scrollRaf) return;
+      scrollRaf = requestAnimationFrame(emitScroll);
+    },
+    { passive: true, capture: true },
+  );
+
+  async function handleCaptureRequest(event) {
+    const requestId = event.data.requestId;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    function postResult(dataUrl) {
+      postToTrustedTop({
+        type: "INLINE_EDIT_SCREENSHOT_RESULT",
+        requestId,
+        dataUrl,
+        scrollX,
+        scrollY,
+      });
+    }
+
+    try {
+      // Wait for any pending web fonts to resolve so both inline metrics and
+      // the @font-face inlining below see the same loaded faces.
+      if (document.fonts && document.fonts.ready) {
+        try {
+          await document.fonts.ready;
+        } catch (_error) {}
+      }
+
+      const clone = document.documentElement.cloneNode(true);
+      inlineAll(document.documentElement, clone);
+
+      const removedNodes = clone.querySelectorAll("script,link[rel=\"stylesheet\"],style");
+      for (let index = 0; index < removedNodes.length; index += 1) {
+        removedNodes[index].remove();
+      }
+
+      stripExternal(clone);
+
+      // Re-embed web fonts as data-URI @font-face rules so the SVG rasterizer
+      // can resolve them — external font URLs aren't fetched during
+      // foreignObject rendering, which would otherwise force a fallback face
+      // and change text metrics.
+      const inlinedFontCss = await buildInlinedFontCss();
+      if (inlinedFontCss) {
+        const styleEl = document.createElement("style");
+        styleEl.textContent = inlinedFontCss;
+        const head = clone.querySelector("head");
+        if (head) head.appendChild(styleEl);
+        else clone.insertBefore(styleEl, clone.firstChild);
+      }
+
+      const html = new XMLSerializer().serializeToString(clone);
+      const svg =
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">` +
+        '<foreignObject width="100%" height="100%">' +
+        `<div xmlns="http://www.w3.org/1999/xhtml" style="width:${width}px;height:${height}px;overflow:hidden">` +
+        `<div style="position:relative;left:-${scrollX}px;top:-${scrollY}px">` +
+        html +
+        "</div></div></foreignObject></svg>";
+      const svgUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      const image = new Image();
+      image.onload = function () {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(image, 0, 0);
+        postResult(canvas.toDataURL("image/png"));
+      };
+      image.onerror = function () {
+        postResult(null);
+      };
+      image.src = svgUrl;
+    } catch (_error) {
+      postResult(null);
+    }
+  }
+
+  window.addEventListener("message", function (event) {
+    if (!event.data) return;
+    // Only accept messages from the direct parent frame. Blocks sibling /
+    // unrelated-window postMessage senders that could otherwise reach us.
+    if (event.source !== window.parent) return;
+
+    const trustedParentOrigin = getTrustedParentOrigin(event);
+    if (!trustedParentOrigin) return;
+    trustedTopOrigin = trustedParentOrigin;
+
+    if (event.data.type === "INLINE_EDIT_PICK") {
+      const element = resolvePickTarget(event.data.x, event.data.y);
+      postToTrustedTop({
+        type: "INLINE_EDIT_PICK_RESULT",
+        seq: event.data.seq,
+        target: element ? describePickTarget(element, event.data.fresh === true) : null,
+      });
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_START") {
+      scrollForwarding = true;
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_STOP") {
+      scrollForwarding = false;
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+      scrollRaf = 0;
+      return;
+    }
+
+    if (event.data.type === "INLINE_EDIT_SCROLL_BY") {
+      const { deltaX, deltaY, deltaMode } = event.data;
+      if (!scrollForwarding || !Number.isFinite(deltaX) || !Number.isFinite(deltaY)) return;
+      if (deltaMode !== 0 && deltaMode !== 1 && deltaMode !== 2) return;
+      const lineHeight =
+        parseFloat(getComputedStyle(document.documentElement).lineHeight) || DEFAULT_LINE_HEIGHT;
+      const scaleX = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerWidth : 1;
+      const scaleY = deltaMode === 1 ? lineHeight : deltaMode === 2 ? window.innerHeight : 1;
+      // The selection overlay receives the wheel event instead of this iframe.
+      // Instant scrolling preserves trackpad deltas even on smooth-scroll sites.
+      window.scrollBy({ left: deltaX * scaleX, top: deltaY * scaleY, behavior: "instant" });
+      emitScroll();
+      return;
+    }
+
+    if (event.data.type !== "INLINE_EDIT_CAPTURE_REQUEST") return;
+
+    handleCaptureRequest(event);
+  });
+})();
+
+
+</script></body>
+</html>

@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор SOFA‑2</title>
+    <meta name="description" content="Калькулятор оценки органной дисфункции SOFA‑2">
+    <meta name="theme-color" content="#007bff">
+    <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #007bff;
+            --light: #f8f9fa;
+            --dark: #343a40;
+            --border: #dee2e6;
+            --success: #28a745;
+            --warning: #ffc107;
+            --danger: #dc3545;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 10px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        header {
+            background: linear-gradient(135deg, var(--primary), #0056b3);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        .install-btn {
+            background: white;
+            color: var(--primary);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+        .install-btn:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+        }
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        @media (min-width: 992px) {
+            .main-container {
+                grid-template-columns: 2fr 1fr;
+            }
+        }
+        .calculator-section,
+        .score-section {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .score-section {
+            position: sticky;
+            top: 20px;
+        }
+        .system-title {
+            font-weight: bold;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border);
+            color: var(--dark);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .organ-system {
+            margin-bottom: 25px;
+            background: var(--light);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(0,123,255,0.25);
+        }
+        .info-text {
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 5px;
+            font-style: italic;
+        }
+        .score-display {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .total-score {
+            font-size: 4rem;
+            font-weight: bold;
+            color: var(--dark);
+            line-height: 1;
+        }
+        .score-label {
+            font-size: 1.2rem;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+        .score-breakdown {
+            margin-top: 20px;
+        }
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .breakdown-item:last-child {
+            border-bottom: none;
+        }
+        .organ-name {
+            font-weight: 500;
+        }
+        .organ-score {
+            font-weight: bold;
+            padding: 3px 10px;
+            border-radius: 20px;
+            min-width: 40px;
+            text-align: center;
+            background-color: #e9ecef;
+            color: #333;
+            border: 1px solid #ced4da;
+        }
+        .score-critical {
+            background-color: var(--danger);
+            color: white;
+        }
+        .score-high {
+            background-color: var(--warning);
+            color: #333;
+        }
+        .score-medium {
+            background-color: var(--success);
+            color: white;
+        }
+        .reset-btn {
+            background: var(--dark);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            transition: background 0.3s;
+        }
+        .reset-btn:hover {
+            background: #23272b;
+        }
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding: 15px;
+            font-size: 0.8rem;
+            color: #6c757d;
+            border-top: 1px solid var(--border);
+        }
+        .instructions {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--primary);
+        }
+        .instructions h3 {
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        .instructions ul {
+            padding-left: 20px;
+        }
+        .instructions li {
+            margin-bottom: 5px;
+        }
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            .install-btn {
+                align-self: stretch;
+                justify-content: center;
+            }
+            h1 {
+                font-size: 1.5rem;
+            }
+            .total-score {
+                font-size: 3rem;
+            }
+        }
+        .pwa-install-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .calculated-values {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .value-box {
+            flex: 1;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            padding: 8px;
+            text-align: center;
+        }
+        .value-label {
+            font-size: 0.85rem;
+            color: #555;
+        }
+        .value-display {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+        .value-unit {
+            font-size: 0.8rem;
+            color: #777;
+        }
+        .score-interpretation {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border-left: 4px solid var(--primary);
+        }
+        .interpretation-item {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        .interpretation-bullet {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 10px;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div class="header-content">
+        <div>
+            <h1><i class="fas fa-calculator"></i> Калькулятор SOFA‑2</h1>
+            <p class="subtitle">JAMA 2025</p>
+        </div>
+        <div class="pwa-install-container">
+            <button id="installBtn" class="install-btn hidden">
+                <i class="fas fa-download"></i> Установить приложение
+            </button>
+        </div>
+    </div>
+</header>
+
+<div class="main-container">
+    <section class="calculator-section">
+        <div class="instructions">
+            <h3><i class="fas fa-info-circle"></i> Инструкция по использованию</h3>
+            <ul>
+                <li>Введите значения для каждой органной системы; общий балл рассчитывается автоматически.</li>
+                <li>При отсутствии данных в 1‑е сутки балл принимается равным 0; для динамики используйте последнее доступное значение.</li>
+            </ul>
+        </div>
+
+        <!-- ЛЁГКИЕ -->
+        <div class="organ-system">
+            <div class="system-title">
+                <span><i class="fas fa-lungs"></i> Лёгкие</span>
+                <span id="respiratory-score" class="organ-score">0</span>
+            </div>
+
+            <div class="form-group">
+                <label for="pao2">PaO₂ (мм рт.ст.)</label>
+                <input type="number" id="pao2" min="0" step="0.1" placeholder="например, 80">
+            </div>
+
+            <div class="form-group">
+                <label for="fio2">FiO₂ (%)</label>
+                <input type="number" id="fio2" min="21" max="100" step="0.1" value="21">
+                <div class="info-text">Вводите значение FiO₂ в процентах (21–100%).</div>
+            </div>
+
+            <div class="form-group">
+                <label for="spo2">SpO₂ (%)</label>
+                <input type="number" id="spo2" min="0" max="100" step="0.1" placeholder="например, 95">
+            </div>
+
+            <div class="calculated-values">
+                <div class="value-box">
+                    <div class="value-label">PaO₂:FiO₂</div>
+                    <div class="value-display" id="pao2-fio2-display">–</div>
+                    <div class="value-unit">мм рт.ст.</div>
+                </div>
+                <div class="value-box">
+                    <div class="value-label">SpO₂:FiO₂</div>
+                    <div class="value-display" id="spo2-fio2-display">–</div>
+                    <div class="value-unit">–</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="oxygenation-index">Индекс оксигенации для расчёта</label>
+                <select id="oxygenation-index">
+                    <option value="pafi">PaO₂:FiO₂</option>
+                    <option value="sofi">SpO₂:FiO₂</option>
+                </select>
+                <input type="hidden" id="oxygenation">
+                <div class="info-text">SOFA‑2 допускает использование SpO₂:FiO₂ при отсутствии газового анализа.</div>
+            </div>
+
+            <div class="form-group">
+                <label for="respiratory-support">Респираторная поддержка</label>
+                <select id="respiratory-support">
+                    <option value="none">Нет</option>
+                    <option value="hfno">HFNO / ВПО</option>
+                    <option value="niv">НИВЛ (CPAP/BiPAP)</option>
+                    <option value="ivl">ИВЛ</option>
+                    <option value="ecmo">ЭКМО</option>
+                </select>
+                <div class="info-text">Для 3–4 баллов обязательно наличие HFNO/НИВЛ/ИВЛ или ЭКМО.</div>
+            </div>
+        </div>
+
+        <!-- ГЕМОСТАЗ -->
+        <div class="organ-system">
+            <div class="system-title">
+                <span><i class="fas fa-tint"></i> Гемостаз (тромбоциты)</span>
+                <span id="coagulation-score" class="organ-score">0</span>
+            </div>
+            <div class="form-group">
+                <label for="platelets">Тромбоциты (×10⁹/л)</label>
+                <input type="number" id="platelets" min="0" step="1" placeholder="например, 150">
+                <div class="info-text">Категории: &gt;150; ≤150; ≤100; ≤80; ≤50×10⁹/л.</div>
+            </div>
+        </div>
+
+        <!-- ПЕЧЕНЬ -->
+        <div class="organ-system">
+            <div class="system-title">
+                <span><i class="fas fa-vial"></i> Печень</span>
+                <span id="liver-score" class="organ-score">0</span>
+            </div>
+            <div class="form-group">
+                <label for="bilirubin">Общий билирубин (мкмоль/л)</label>
+                <input type="number" id="bilirubin" min="0" step="0.1" placeholder="например, 20">
+                <div class="info-text">Пороги: ≤20,6; ≤51,3; ≤102,6; ≤205; &gt;205 мкмоль/л.</div>
+            </div>
+        </div>
+
+        <!-- СЕРДЕЧНО-СОСУДИСТАЯ СИСТЕМА -->
+        <div class="organ-system">
+            <div class="system-title">
+                <span><i class="fas fa-heartbeat"></i> Сердечно‑сосудистая система</span>
+                <span id="cardiovascular-score" class="organ-score">0</span>
+            </div>
+            <div class="form-group">
+                <label for="map">Среднее АД (мм рт.ст.)</label>
+                <input type="number" id="map" min="0" step="1" placeholder="например, 65">
+            </div>
+            <div class="form-group">
+                <label for="ne-dose">Суммарная доза адреналина + норадреналина (мкг/кг/мин)</label>
+                <input type="number" id="ne-dose" min="0" step="0.01" placeholder="например, 0.1">
+                <div class="info-text">Пороги доз: ≤0,2; &gt;0,2–≤0,4; &gt;0,4 мкг/кг/мин.</div>
+            </div>
+            <div class="form-group">
+                <label for="other-vaso">Другие вазопрессоры/инотропы</label>
+                <select id="other-vaso">
+                    <option value="none">Нет</option>
+                    <option value="yes">Есть инфузия других вазопрессоров/инотропов</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="mech-support">Механическая поддержка кровообращения</label>
+                <select id="mech-support">
+                    <option value="none">Нет</option>
+                    <option value="yes">Есть (ВА‑ЭКМО, ВБК, ЛЖАД и др.)</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- ГОЛОВНОЙ МОЗГ -->
+        <div class="organ-system">
+            <div class="system-title">
+                <span><i class="fas fa-brain"></i> Головной мозг</span>
+                <span id="cns-score" class="organ-score">0</span>
+            </div>
+            <div class="form-group">
+                <label for="gcs">ШКГ (GCS)</label>
+                <input type="number" id="gcs" min="3" max="15" step="1" placeholder="3–15">
+                <div class="info-text">Категории: 15; 13–14; 9–12; 6–8; 3–5.</div>
+            </div>
+            <div class="form-group">
+                <label for="delirium-treatment">Необходимость в препаратах для терапии делирия</label>
+                <select id="delirium-treatment">
+                    <option value="no">Нет</option>
+                    <option value="yes">Да</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- ПОЧКИ (точная реализация) -->
+        <div class="organ-system">
+            <div class="system-title">
+                <span><i class="fas fa-filter"></i> Почки</span>
+                <span id="renal-score" class="organ-score">0</span>
+            </div>
+
+            <div class="form-group">
+                <label for="creatinine">Креатинин (мкмоль/л)</label>
+                <input type="number" id="creatinine" min="0" step="0.1" placeholder="например, 90">
+                <div class="info-text">
+                    Пороги: ≤110 (0 б.), ≤170 (1 б.), ≤300 (2 б.), &gt;300 (3 б.) при отсутствии ЗПТ.
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="urine-low-6-12">
+                    Диурез &lt;0,5 мл/кг/ч в течение 6–12 ч (суммарно за последние сутки)
+                </label>
+                <input type="number" id="urine-low-6-12" min="0" step="0.1" placeholder="например, 6">
+                <div class="info-text">
+                    Введите количество часов (0–24); ≥6 ч в этом диапазоне соответствует ≥1 баллу.
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="urine-low-12plus">
+                    Диурез &lt;0,5 мл/кг/ч в течение ≥12 ч (суммарно за последние сутки)
+                </label>
+                <input type="number" id="urine-low-12plus" min="0" step="0.1" placeholder="например, 12">
+                <div class="info-text">
+                    Введите количество часов с диурезом &lt;0,5 мл/кг/ч в интервале ≥12 ч (может пересекаться с 6–12).
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="urine-verylow-24plus">
+                    Диурез &lt;0,3 мл/кг/ч в течение ≥24 ч
+                </label>
+                <input type="number" id="urine-verylow-24plus" min="0" step="0.1" placeholder="например, 24">
+                <div class="info-text">
+                    При выполнении этого условия балл ≥3 независимо от креатинина.
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="anuria-12plus">
+                    Анурия (0 мл) в течение ≥12 ч
+                </label>
+                <input type="number" id="anuria-12plus" min="0" step="0.1" placeholder="например, 12">
+                <div class="info-text">
+                    Анурия ≥12 ч также соответствует как минимум 3 баллам.
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="rrt-indication">
+                    Пациент подходит под критерии проведения ЗПТ (включая хронические состояния)
+                </label>
+                <select id="rrt-indication">
+                    <option value="no">Нет</option>
+                    <option value="yes">Да</option>
+                </select>
+                <div class="info-text">
+                    Наличие показаний к ЗПТ даёт 4 балла независимо от креатинина и диуреза.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="score-section">
+        <div class="score-display">
+            <div class="total-score" id="total-score">0</div>
+            <div class="score-label">Общий балл SOFA‑2</div>
+            <div class="info-text">Диапазон: 0–24 балла.</div>
+        </div>
+
+        <div class="score-breakdown">
+            <h3><i class="fas fa-list-alt"></i> Детализация баллов</h3>
+            <div class="breakdown-item">
+                <span class="organ-name">Лёгкие</span>
+                <span id="breakdown-respiratory" class="organ-score">0</span>
+            </div>
+            <div class="breakdown-item">
+                <span class="organ-name">Гемостаз</span>
+                <span id="breakdown-coagulation" class="organ-score">0</span>
+            </div>
+            <div class="breakdown-item">
+                <span class="organ-name">Печень</span>
+                <span id="breakdown-liver" class="organ-score">0</span>
+            </div>
+            <div class="breakdown-item">
+                <span class="organ-name">Сердечно‑сосудистая</span>
+                <span id="breakdown-cardiovascular" class="organ-score">0</span>
+            </div>
+            <div class="breakdown-item">
+                <span class="organ-name">Головной мозг</span>
+                <span id="breakdown-cns" class="organ-score">0</span>
+            </div>
+            <div class="breakdown-item">
+                <span class="organ-name">Почки</span>
+                <span id="breakdown-renal" class="organ-score">0</span>
+            </div>
+        </div>
+
+        <div class="score-interpretation">
+            <h3><i class="fas fa-chart-line"></i> Интерпретация суммарного балла</h3>
+            <div class="interpretation-item">
+                <div class="interpretation-bullet" style="background-color: var(--success);"></div>
+                <span>0–5 баллов: низкий риск летальности.</span>
+            </div>
+            <div class="interpretation-item">
+                <div class="interpretation-bullet" style="background-color: var(--warning);"></div>
+                <span>6–10 баллов: умеренный риск летальности.</span>
+            </div>
+            <div class="interpretation-item">
+                <div class="interpretation-bullet" style="background-color: var(--danger);"></div>
+                <span>11–15 баллов: высокий риск летальности.</span>
+            </div>
+            <div class="interpretation-item">
+                <div class="interpretation-bullet" style="background-color: #8b4513;"></div>
+                <span>16–24 балла: очень высокий риск летальности.</span>
+            </div>
+        </div>
+
+        <button id="resetBtn" class="reset-btn">
+            <i class="fas fa-redo"></i> Сбросить все значения
+        </button>
+    </section>
+</div>
+
+<footer class="footer">
+    <p>Критерии по: JAMA 2025, SOFA‑2.</p>
+</footer>
+
+<script>
+    // ===== PWA функциональность (сокращённо) =====
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        installBtn.classList.remove('hidden');
+    });
+
+    installBtn.addEventListener('click', async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+            installBtn.textContent = 'Приложение установлено!';
+            installBtn.disabled = true;
+        }
+        deferredPrompt = null;
+    });
+
+    window.addEventListener('appinstalled', () => {
+        installBtn.classList.add('hidden');
+        deferredPrompt = null;
+    });
+
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('sw.js').catch(() => {});
+        });
+    }
+
+    // ===== Расчёт индексов оксигенации =====
+    document.addEventListener('DOMContentLoaded', function() {
+        const pao2Input = document.getElementById('pao2');
+        const fio2Input = document.getElementById('fio2');
+        const spo2Input = document.getElementById('spo2');
+        const pao2Fio2Display = document.getElementById('pao2-fio2-display');
+        const spo2Fio2Display = document.getElementById('spo2-fio2-display');
+        const oxygenationIndexSelect = document.getElementById('oxygenation-index');
+        const oxygenationHidden = document.getElementById('oxygenation');
+
+        function calculateIndices() {
+            const pao2 = parseFloat(pao2Input.value);
+            const fio2Percent = parseFloat(fio2Input.value);
+            const spo2 = parseFloat(spo2Input.value);
+
+            let pafi = NaN;
+            let sofi = NaN;
+
+            if (!isNaN(pao2) && !isNaN(fio2Percent) && fio2Percent > 0) {
+                const fio2Frac = fio2Percent / 100;
+                pafi = pao2 / fio2Frac;
+                pao2Fio2Display.textContent = Math.round(pafi);
+            } else {
+                pao2Fio2Display.textContent = '–';
+            }
+
+            if (!isNaN(spo2) && !isNaN(fio2Percent) && fio2Percent > 0) {
+                const fio2Frac = fio2Percent / 100;
+                sofi = spo2 / fio2Frac;
+                spo2Fio2Display.textContent = Math.round(sofi);
+            } else {
+                spo2Fio2Display.textContent = '–';
+            }
+
+            if (oxygenationIndexSelect.value === 'pafi' && !isNaN(pafi)) {
+                oxygenationHidden.value = Math.round(pafi);
+            } else if (oxygenationIndexSelect.value === 'sofi' && !isNaN(sofi)) {
+                oxygenationHidden.value = Math.round(sofi);
+            } else {
+                oxygenationHidden.value = '';
+            }
+
+            calculateSofaScore();
+        }
+
+        pao2Input.addEventListener('input', calculateIndices);
+        fio2Input.addEventListener('input', calculateIndices);
+        spo2Input.addEventListener('input', calculateIndices);
+        oxygenationIndexSelect.addEventListener('change', calculateIndices);
+
+        calculateIndices();
+    });
+
+    // ===== Основной расчёт SOFA‑2 =====
+    function calculateSofaScore() {
+        let respiratoryScore = 0;
+        let coagulationScore = 0;
+        let liverScore = 0;
+        let cardiovascularScore = 0;
+        let cnsScore = 0;
+        let renalScore = 0;
+
+        // Лёгкие[file:16]
+        const oxygenation = parseFloat(document.getElementById('oxygenation').value);
+        const respSupport = document.getElementById('respiratory-support').value;
+        const hasSupport = (respSupport === 'hfno' || respSupport === 'niv' || respSupport === 'ivl' || respSupport === 'ecmo');
+
+        if (!isNaN(oxygenation)) {
+            if (respSupport === 'ecmo' || (oxygenation <= 75 && hasSupport)) {
+                respiratoryScore = 4;
+            } else if (oxygenation <= 150 && hasSupport) {
+                respiratoryScore = 3;
+            } else if (oxygenation <= 225) {
+                respiratoryScore = 2;
+            } else if (oxygenation <= 300) {
+                respiratoryScore = 1;
+            } else {
+                respiratoryScore = 0;
+            }
+        }
+
+        // Гемостаз[file:16]
+        const platelets = parseFloat(document.getElementById('platelets').value);
+        if (!isNaN(platelets)) {
+            if (platelets > 150) {
+                coagulationScore = 0;
+            } else if (platelets <= 50) {
+                coagulationScore = 4;
+            } else if (platelets <= 80) {
+                coagulationScore = 3;
+            } else if (platelets <= 100) {
+                coagulationScore = 2;
+            } else {
+                coagulationScore = 1;
+            }
+        }
+
+        // Печень[file:16]
+        const bilirubin = parseFloat(document.getElementById('bilirubin').value);
+        if (!isNaN(bilirubin)) {
+            if (bilirubin <= 20.6) {
+                liverScore = 0;
+            } else if (bilirubin <= 51.3) {
+                liverScore = 1;
+            } else if (bilirubin <= 102.6) {
+                liverScore = 2;
+            } else if (bilirubin <= 205) {
+                liverScore = 3;
+            } else {
+                liverScore = 4;
+            }
+        }
+
+        // Сердечно‑сосудистая система[file:16]
+        const map = parseFloat(document.getElementById('map').value);
+        const neDose = parseFloat(document.getElementById('ne-dose').value);
+        const otherVaso = document.getElementById('other-vaso').value;
+        const mechSupport = document.getElementById('mech-support').value;
+
+        const hasOtherVaso = (otherVaso === 'yes');
+        const hasMechSupport = (mechSupport === 'yes');
+
+        if (!isNaN(map) && (isNaN(neDose) || neDose === 0) && !hasOtherVaso && !hasMechSupport) {
+            // только MAP, без вазопрессоров/инотропов
+            if (map >= 70) {
+                cardiovascularScore = 0;
+            } else {
+                cardiovascularScore = 1;
+            }
+        } else if (!isNaN(neDose) || hasOtherVaso || hasMechSupport) {
+            const dose = isNaN(neDose) ? 0 : neDose;
+
+            // 4 балла[file:16]
+            if (hasMechSupport ||
+                dose > 0.4 ||
+                (dose > 0.2 && dose <= 0.4 && hasOtherVaso)) {
+                cardiovascularScore = 4;
+            // 3 балла[file:16]
+            } else if ((dose > 0.2 && dose <= 0.4) ||
+                       (dose <= 0.2 && dose > 0 && hasOtherVaso)) {
+                cardiovascularScore = 3;
+            // 2 балла[file:16]
+            } else if (dose > 0 && dose <= 0.2) {
+                cardiovascularScore = 2;
+            } else if (dose === 0 && hasOtherVaso) {
+                cardiovascularScore = 2;
+            } else {
+                cardiovascularScore = 2;
+            }
+        }
+
+        // Головной мозг[file:16]
+        const gcs = parseFloat(document.getElementById('gcs').value);
+        const deliriumTreatment = document.getElementById('delirium-treatment').value;
+
+        if (deliriumTreatment === 'yes') {
+            if (!isNaN(gcs)) {
+                if (gcs === 15) {
+                    cnsScore = 1;
+                } else if (gcs >= 13 && gcs <= 14) {
+                    cnsScore = 1;
+                } else if (gcs >= 9 && gcs <= 12) {
+                    cnsScore = 2;
+                } else if (gcs >= 6 && gcs <= 8) {
+                    cnsScore = 3;
+                } else if (gcs >= 3 && gcs <= 5) {
+                    cnsScore = 4;
+                }
+            } else {
+                cnsScore = 1;
+            }
+        } else if (!isNaN(gcs)) {
+            if (gcs === 15) {
+                cnsScore = 0;
+            } else if (gcs >= 13 && gcs <= 14) {
+                cnsScore = 1;
+            } else if (gcs >= 9 && gcs <= 12) {
+                cnsScore = 2;
+            } else if (gcs >= 6 && gcs <= 8) {
+                cnsScore = 3;
+            } else if (gcs >= 3 && gcs <= 5) {
+                cnsScore = 4;
+            }
+        }
+
+        // Почки (точная логика)[file:16]
+        const creatinine = parseFloat(document.getElementById('creatinine').value);
+        const urineLow6to12 = parseFloat(document.getElementById('urine-low-6-12').value);
+        const urineLow12plus = parseFloat(document.getElementById('urine-low-12plus').value);
+        const urineVeryLow24plus = parseFloat(document.getElementById('urine-verylow-24plus').value);
+        const anuria12plus = parseFloat(document.getElementById('anuria-12plus').value);
+        const rrtIndication = document.getElementById('rrt-indication').value;
+
+        if (rrtIndication === 'yes') {
+            renalScore = 4;
+        } else {
+            let scoreByCreat = 0;
+            let scoreByUrine = 0;
+
+            if (!isNaN(creatinine)) {
+                if (creatinine <= 110) {
+                    scoreByCreat = 0;
+                } else if (creatinine <= 170) {
+                    scoreByCreat = 1;
+                } else if (creatinine <= 300) {
+                    scoreByCreat = 2;
+                } else {
+                    scoreByCreat = 3;
+                }
+            }
+
+            const hasLow6to12 = !isNaN(urineLow6to12) && urineLow6to12 >= 6;
+            const hasLow12plus = !isNaN(urineLow12plus) && urineLow12plus >= 12;
+            const hasVeryLow24plus = !isNaN(urineVeryLow24plus) && urineVeryLow24plus >= 24;
+            const hasAnuria12p = !isNaN(anuria12plus) && anuria12plus >= 12;
+
+            if (hasVeryLow24plus || hasAnuria12p) {
+                scoreByUrine = 3;
+            } else if (hasLow12plus) {
+                scoreByUrine = 2;
+            } else if (hasLow6to12) {
+                scoreByUrine = 1;
+            } else {
+                scoreByUrine = 0;
+            }
+
+            renalScore = Math.max(scoreByCreat, scoreByUrine);
+        }
+
+        // Обновление UI
+        updateScoreDisplay('respiratory', respiratoryScore);
+        updateScoreDisplay('coagulation', coagulationScore);
+        updateScoreDisplay('liver', liverScore);
+        updateScoreDisplay('cardiovascular', cardiovascularScore);
+        updateScoreDisplay('cns', cnsScore);
+        updateScoreDisplay('renal', renalScore);
+
+        const totalScore = respiratoryScore + coagulationScore + liverScore +
+                           cardiovascularScore + cnsScore + renalScore;
+        document.getElementById('total-score').textContent = totalScore;
+
+        document.getElementById('breakdown-respiratory').textContent = respiratoryScore;
+        document.getElementById('breakdown-coagulation').textContent = coagulationScore;
+        document.getElementById('breakdown-liver').textContent = liverScore;
+        document.getElementById('breakdown-cardiovascular').textContent = cardiovascularScore;
+        document.getElementById('breakdown-cns').textContent = cnsScore;
+        document.getElementById('breakdown-renal').textContent = renalScore;
+
+        updateScoreClass('breakdown-respiratory', respiratoryScore);
+        updateScoreClass('breakdown-coagulation', coagulationScore);
+        updateScoreClass('breakdown-liver', liverScore);
+        updateScoreClass('breakdown-cardiovascular', cardiovascularScore);
+        updateScoreClass('breakdown-cns', cnsScore);
+        updateScoreClass('breakdown-renal', renalScore);
+    }
+
+    function updateScoreDisplay(system, score) {
+        const element = document.getElementById(system + '-score');
+        if (element) element.textContent = score;
+    }
+
+    function updateScoreClass(elementId, score) {
+        const element = document.getElementById(elementId);
+        if (!element) return;
+        element.className = 'organ-score';
+        if (score >= 3) {
+            element.classList.add('score-critical');
+        } else if (score === 2) {
+            element.classList.add('score-high');
+        } else if (score === 1) {
+            element.classList.add('score-medium');
+        }
+    }
+
+    const allInputs = document.querySelectorAll('input, select');
+    allInputs.forEach(input => {
+        input.addEventListener('input', calculateSofaScore);
+        input.addEventListener('change', calculateSofaScore);
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.value = '';
+        });
+        document.querySelectorAll('select').forEach(select => {
+            select.selectedIndex = 0;
+        });
+        calculateSofaScore();
+    });
+
+    calculateSofaScore();
+</script>
+</body>
+</html>

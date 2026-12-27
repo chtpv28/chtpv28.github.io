@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор NICE-RST — риск сепсиса в акушерстве</title>
+    <meta name="description" content="Отдельный калькулятор стратификации риска сепсиса NICE-RST (NICE NG51, таблица 3) для беременных и родильниц">
+    <meta name="theme-color" content="#2196F3">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🩺</text></svg>">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        :root {
+            --primary: #1c76c0ff; --primary-dark: #4e7ba8ff; --danger: #f44336;
+            --warning: #ff9800; --success: #4CAF50; --gray: #f5f5f5; --border: #ddd;
+            --text: #333; --card-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        body { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); color: var(--text); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1100px; margin: 0 auto; background: white; border-radius: 16px; box-shadow: var(--card-shadow); overflow: hidden; }
+        header { background: linear-gradient(to right, var(--primary), var(--primary-dark)); color: white; padding: 24px 32px; text-align: center; }
+        h1 { font-size: 26px; margin-bottom: 8px; }
+        .subtitle { opacity: 0.9; font-size: 15px; }
+        .nav-link { display: inline-block; margin-top: 8px; color: white; text-decoration: underline; font-size: 14px; opacity: 0.9; }
+        .main-content { padding: 24px; }
+        .input-section, .results-section { background: var(--gray); border-radius: 12px; padding: 24px; margin-bottom: 24px; }
+        h2 { color: var(--primary-dark); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--border); font-size: 22px; }
+        h3.section-title {
+            grid-column: 1 / -1; color: var(--primary-dark); font-size: 15px; font-weight: 700;
+            text-transform: uppercase; letter-spacing: 0.5px; margin: 18px 0 4px; padding-top: 10px;
+            border-top: 1px dashed var(--border);
+        }
+        h3.section-title:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+        .input-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+        .input-group { display: flex; flex-direction: column; }
+        label { margin-bottom: 6px; font-weight: 500; font-size: 14px; color: #555; }
+        input, select {
+            padding: 12px 16px; border: 2px solid var(--border); border-radius: 8px; font-size: 16px;
+            transition: all 0.3s; background: white;
+        }
+        input:focus, select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1); }
+        .unit { font-size: 12px; color: #777; margin-top: 4px; }
+        .result-card {
+            background: white; border-radius: 10px; padding: 24px; box-shadow: var(--card-shadow);
+            border-top: 4px solid var(--primary);
+        }
+        .risk-indicator { display: inline-block; padding: 6px 16px; border-radius: 20px; font-size: 16px; font-weight: 700; margin-bottom: 16px; }
+        .low-risk { background-color: rgba(76, 175, 80, 0.2); color: var(--success); }
+        .high-risk { background-color: rgba(244, 67, 54, 0.2); color: var(--danger); }
+        .medium-risk { background-color: rgba(255, 152, 0, 0.2); color: var(--warning); }
+        .interpretation { margin-top: 8px; font-size: 15px; line-height: 1.6; color: #444; }
+        .triggered-list { margin-top: 16px; font-size: 14px; color: #444; background: #fafafa; border-radius: 6px; padding: 14px 16px; }
+        .triggered-list ul { margin: 6px 0 0 18px; }
+        .triggered-list .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 10px; border-radius: 10px; margin-right: 6px; }
+        .tag-high { background: rgba(244,67,54,0.15); color: var(--danger); }
+        .tag-mod { background: rgba(255,152,0,0.15); color: var(--warning); }
+        .action-box { margin-top: 16px; padding: 14px 16px; border-radius: 8px; font-size: 15px; line-height: 1.6; font-weight: 500; }
+        .action-high { background: rgba(244,67,54,0.1); border-left: 4px solid var(--danger); }
+        .action-mod { background: rgba(255,152,0,0.1); border-left: 4px solid var(--warning); }
+        .action-low { background: rgba(76,175,80,0.1); border-left: 4px solid var(--success); }
+        footer { text-align: center; padding: 20px; font-size: 14px; color: #666; border-top: 1px solid var(--border); }
+        .reset-btn {
+            background: var(--warning); color: white; border: none; padding: 12px 24px; border-radius: 8px;
+            cursor: pointer; font-size: 16px; font-weight: 600; margin-top: 20px; width: 100%; transition: background 0.3s;
+        }
+        .reset-btn:hover { background: #e68900; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Калькулятор NICE-RST</h1>
+            <p class="subtitle">Стратификация риска сепсиса у беременных и родильниц (NICE NG51, таблица 3)</p>
+            <a class="nav-link" href="multiscale.html">← Вернуться к мультишкальнму калькулятору</a>
+        </header>
+
+        <div class="main-content">
+            <section class="input-section">
+                <h2>Введите параметры пациентки</h2>
+                <div class="input-grid" id="inputFields"></div>
+                <button class="reset-btn" onclick="resetAll()">Сбросить все значения</button>
+            </section>
+
+            <section class="results-section">
+                <h2>Результат оценки риска</h2>
+                <div class="result-card" id="resultCard">
+                    <div class="risk-indicator" id="risk">Не рассчитано</div>
+                    <div class="interpretation" id="interpretation">Введите данные пациентки</div>
+                    <div id="extra"></div>
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <p>Критерии основаны на NICE NG51 «Suspected sepsis: recognition, diagnosis and early management», таблица 3, с учётом обновления 2024 года.</p>
+            <p>Все расчёты производятся локально в вашем браузере. Для точной диагностики обратитесь к специалисту.</p>
+        </footer>
+    </div>
+
+    <script>
+        const parameters = [
+            { section: 'Акушерский статус', id: 'pregnancy_status', label: 'Статус пациентки', type: 'select',
+                options: [
+                    { value: 'pregnant', label: 'Беременна' },
+                    { value: 'postpartum', label: 'Послеродовый период (≤4 нед)' },
+                    { value: 'postabortion', label: 'После аборта/выкидыша (≤24 ч)' },
+                    { value: 'none', label: 'Не применимо (иное)' }
+                ]
+            },
+            { section: 'Анамнез и поведение', id: 'mental_history', label: 'Изменение психического статуса', type: 'select',
+                options: [
+                    { value: 'normal', label: 'Без изменений' },
+                    { value: 'reported_change', label: 'Изменение со слов пациентки/близких' },
+                    { value: 'objective_new_altered', label: 'Объективно новое изменение сознания' }
+                ]
+            },
+            { id: 'functional_decline', label: 'Острое снижение функциональной активности', type: 'select',
+                options: [ { value: 'no', label: 'Нет' }, { value: 'yes', label: 'Да' } ]
+            },
+            { id: 'immunosuppression', label: 'Нарушение иммунитета (болезнь/препараты, вкл. стероиды)', type: 'select',
+                options: [ { value: 'no', label: 'Нет' }, { value: 'yes', label: 'Да' } ]
+            },
+            { id: 'recent_procedure', label: 'Травма/операция/инв. процедура за 6 недель', type: 'select',
+                options: [ { value: 'no', label: 'Нет' }, { value: 'yes', label: 'Да' } ]
+            },
+
+            { section: 'Дыхание', id: 'rr', label: 'ЧДД', unit: '/мин', type: 'number', min: '0', max: '100' },
+            { id: 'fio2', label: 'Потребность в O₂ (FiO₂)', unit: '%', type: 'number', min: '21', max: '100' },
+            { id: 'spo2', label: 'SpO₂', unit: '%', type: 'number', min: '0', max: '100' },
+            { id: 'copd', label: 'Известный ХОБЛ', type: 'select',
+                options: [ { value: 'no', label: 'Нет' }, { value: 'yes', label: 'Да' } ]
+            },
+
+            { section: 'Кровообращение', id: 'sbp', label: 'АД систолическое', unit: 'мм рт.ст.', type: 'number', min: '0', max: '300' },
+            { id: 'sbp_baseline', label: 'АД систолическое исходное', unit: 'мм рт.ст.', type: 'number', min: '0', max: '300' },
+            { id: 'hr', label: 'ЧСС', unit: 'уд/мин', type: 'number', min: '0', max: '300' },
+            { id: 'new_arrhythmia', label: 'Новая аритмия', type: 'select',
+                options: [ { value: 'no', label: 'Нет' }, { value: 'yes', label: 'Да' } ]
+            },
+            { id: 'catheterized', label: 'Катетеризация мочевого пузыря', type: 'select',
+                options: [ { value: 'no', label: 'Нет' }, { value: 'yes', label: 'Да' } ]
+            },
+            { id: 'urine_output_ml_kg_h', label: 'Диурез (если катетеризирована)', unit: 'мл/кг/ч', type: 'number', step: '0.1', min: '0', max: '10' },
+            { id: 'urine_anuria_hours', label: 'Часов без мочеиспускания (без катетера)', unit: 'ч', type: 'number', min: '0', max: '48' },
+
+            { section: 'Температура и кожа', id: 'temp', label: 'Температура тела', unit: '°C', type: 'number', step: '0.1', min: '20', max: '45' },
+            { id: 'skin_signs', label: 'Кожные изменения', type: 'select',
+                options: [
+                    { value: 'none', label: 'Нет изменений' },
+                    { value: 'pallor', label: 'Бледность кожи/губ/языка' },
+                    { value: 'mottled_cyanosis_petechiae', label: 'Мраморность/цианоз/петехии/пурпура' }
+                ]
+            },
+            { id: 'wound_signs', label: 'Признаки инфекции раны/шва', type: 'select',
+                options: [ { value: 'no', label: 'Нет' }, { value: 'yes', label: 'Да' } ]
+            },
+
+            { section: 'Лабораторные данные', id: 'lactate', label: 'Лактат', unit: 'ммоль/л', type: 'number', step: '0.1', min: '0', max: '20' },
+            { id: 'aki_evidence', label: 'Признаки острого повреждения почек (ОПП)', type: 'select',
+                options: [ { value: 'no', label: 'Нет' }, { value: 'yes', label: 'Да' } ]
+            }
+        ];
+
+        document.addEventListener('DOMContentLoaded', function() {
+            generateInputFields();
+            updateCalculation();
+        });
+
+        function generateInputFields() {
+            const container = document.getElementById('inputFields');
+            parameters.forEach(param => {
+                if (param.section) {
+                    const h3 = document.createElement('h3');
+                    h3.className = 'section-title';
+                    h3.textContent = param.section;
+                    container.appendChild(h3);
+                }
+                const div = document.createElement('div');
+                div.className = 'input-group';
+                const label = document.createElement('label');
+                label.textContent = param.label;
+                label.htmlFor = param.id;
+                div.appendChild(label);
+
+                if (param.type === 'select') {
+                    const select = document.createElement('select');
+                    select.id = param.id;
+                    param.options.forEach(opt => {
+                        const option = document.createElement('option');
+                        option.value = opt.value;
+                        option.textContent = opt.label;
+                        select.appendChild(option);
+                    });
+                    select.addEventListener('change', updateCalculation);
+                    div.appendChild(select);
+                } else {
+                    const input = document.createElement('input');
+                    input.type = param.type;
+                    input.id = param.id;
+                    input.step = param.step || '1';
+                    input.min = param.min || '0';
+                    if (param.max) input.max = param.max;
+                    input.addEventListener('input', updateCalculation);
+                    div.appendChild(input);
+                }
+
+                if (param.unit) {
+                    const unit = document.createElement('div');
+                    unit.className = 'unit';
+                    unit.textContent = param.unit;
+                    div.appendChild(unit);
+                }
+                container.appendChild(div);
+            });
+        }
+
+        function getInputValues() {
+            const values = {};
+            parameters.forEach(param => {
+                const element = document.getElementById(param.id);
+                if (param.type === 'select') {
+                    values[param.id] = element.value;
+                } else {
+                    const val = parseFloat(element.value);
+                    values[param.id] = isNaN(val) ? null : val;
+                }
+            });
+            return values;
+        }
+
+        function updateCalculation() {
+            const values = getInputValues();
+            const result = calculateNICERST(values);
+
+            const riskElement = document.getElementById('risk');
+            riskElement.textContent = result.risk;
+            riskElement.className = 'risk-indicator ' + result.riskClass;
+            document.getElementById('interpretation').textContent = result.interpretation;
+
+            const extra = document.getElementById('extra');
+            let html = '';
+            if (result.triggeredHigh.length || result.triggeredMod.length) {
+                html += '<div class="triggered-list">';
+                if (result.triggeredHigh.length) {
+                    html += '<span class="tag tag-high">высокий риск</span><ul>';
+                    result.triggeredHigh.forEach(t => html += `<li>${t}</li>`);
+                    html += '</ul>';
+                }
+                if (result.triggeredMod.length) {
+                    html += '<span class="tag tag-mod">умеренно-высокий риск</span><ul>';
+                    result.triggeredMod.forEach(t => html += `<li>${t}</li>`);
+                    html += '</ul>';
+                }
+                html += '</div>';
+            }
+            if (result.action) {
+                html += `<div class="action-box ${result.actionClass}">${result.action}</div>`;
+            }
+            extra.innerHTML = html;
+        }
+
+        function calculateNICERST(values) {
+            const highTriggers = [];
+            const modTriggers = [];
+            const isPregnant = values.pregnancy_status === 'pregnant';
+
+            if (values.mental_history) {
+                if (values.mental_history === 'objective_new_altered') {
+                    highTriggers.push('Объективно новое изменение психического состояния');
+                } else if (values.mental_history === 'reported_change') {
+                    modTriggers.push('Изменение поведения/психики со слов пациентки или близких');
+                }
+            }
+            if (values.functional_decline === 'yes') modTriggers.push('Острое снижение функциональной активности');
+            if (values.immunosuppression === 'yes') modTriggers.push('Нарушение иммунитета (болезнь/препараты, вкл. стероиды)');
+            if (values.recent_procedure === 'yes') modTriggers.push('Травма, операция или инвазивная процедура за последние 6 недель');
+
+            if (values.rr !== null) {
+                if (values.rr >= 25) highTriggers.push(`ЧДД ${values.rr}/мин (≥25 — высокий риск)`);
+                else if (values.rr >= 21 && values.rr <= 24) modTriggers.push(`ЧДД ${values.rr}/мин (21–24 — умеренно-высокий риск)`);
+            }
+            if (values.fio2 !== null && values.spo2 !== null) {
+                const spo2Threshold = values.copd === 'yes' ? 88 : 92;
+                if (values.fio2 >= 40 && values.spo2 <= spo2Threshold) {
+                    highTriggers.push(`Новая потребность в O₂ (FiO₂ ${values.fio2}%) для поддержания SpO₂ >${spo2Threshold}% — высокий риск`);
+                }
+            }
+
+            if (values.sbp !== null) {
+                const dropFromBaseline = (values.sbp_baseline !== null) ? (values.sbp_baseline - values.sbp) : null;
+                if (values.sbp <= 90 || (dropFromBaseline !== null && dropFromBaseline > 40)) {
+                    highTriggers.push(`САД ${values.sbp} мм рт.ст. (≤90 либо снижение >40 от исходного — высокий риск)`);
+                } else if (values.sbp >= 91 && values.sbp <= 100) {
+                    modTriggers.push(`САД ${values.sbp} мм рт.ст. (91–100 — умеренно-высокий риск)`);
+                }
+            }
+
+            if (values.hr !== null) {
+                const modLow = isPregnant ? 100 : 91;
+                if (values.hr > 130) {
+                    highTriggers.push(`ЧСС ${values.hr} уд/мин (>130 — высокий риск)`);
+                } else if (values.hr >= modLow && values.hr <= 130) {
+                    modTriggers.push(`ЧСС ${values.hr} уд/мин (${modLow}–130${isPregnant ? ', порог скорректирован для беременности' : ''} — умеренно-высокий риск)`);
+                }
+            }
+            if (values.new_arrhythmia === 'yes') modTriggers.push('Новая аритмия');
+
+            if (values.catheterized === 'yes') {
+                if (values.urine_output_ml_kg_h !== null) {
+                    if (values.urine_output_ml_kg_h < 0.5) {
+                        highTriggers.push(`Диурез ${values.urine_output_ml_kg_h} мл/кг/ч (<0.5 — высокий риск)`);
+                    } else if (values.urine_output_ml_kg_h >= 0.5 && values.urine_output_ml_kg_h <= 1) {
+                        modTriggers.push(`Диурез ${values.urine_output_ml_kg_h} мл/кг/ч (0.5–1 — умеренно-высокий риск)`);
+                    }
+                }
+            } else {
+                if (values.urine_anuria_hours !== null) {
+                    if (values.urine_anuria_hours >= 18) {
+                        highTriggers.push(`Отсутствие мочеиспускания ${values.urine_anuria_hours} ч (≥18 — высокий риск)`);
+                    } else if (values.urine_anuria_hours >= 12) {
+                        modTriggers.push(`Отсутствие мочеиспускания ${values.urine_anuria_hours} ч (12–18 — умеренно-высокий риск)`);
+                    }
+                }
+            }
+
+            if (values.temp !== null && values.temp < 36) {
+                modTriggers.push(`Температура ${values.temp}°C (<36 — умеренно-высокий риск)`);
+            }
+
+            if (values.skin_signs === 'mottled_cyanosis_petechiae') {
+                highTriggers.push('Мраморность/пепельная окраска, цианоз кожи/губ/языка, не бледнеющая петехиальная/пурпурная сыпь');
+            } else if (values.skin_signs === 'pallor') {
+                modTriggers.push('Бледность кожи, губ или языка');
+            }
+
+            if (values.wound_signs === 'yes') modTriggers.push('Признаки инфекции в области раны/шва (покраснение, отёк, выделения, расхождение швов)');
+
+            let risk, riskClass, interpretation, action, actionClass;
+            const modCount = modTriggers.length;
+
+            if (highTriggers.length > 0) {
+                risk = 'ВЫСОКИЙ РИСК';
+                riskClass = 'high-risk';
+                interpretation = `Выявлен(ы) ${highTriggers.length} критерий(ев) высокого риска по NICE-RST.`;
+                if (values.lactate !== null && values.lactate > 4) {
+                    action = 'Немедленный болюс в/в жидкости (в течение 1 часа) + консультация реаниматолога (лактат >4 ммоль/л).';
+                    actionClass = 'action-high';
+                } else if (values.sbp !== null && values.sbp < 90) {
+                    action = 'Немедленный болюс в/в жидкости (в течение 1 часа) + консультация реаниматолога (САД <90 мм рт.ст.).';
+                    actionClass = 'action-high';
+                } else if (values.lactate !== null && values.lactate >= 2 && values.lactate <= 4) {
+                    action = 'Немедленный болюс в/в жидкости (в течение 1 часа). Лактат 2–4 ммоль/л.';
+                    actionClass = 'action-high';
+                } else if (values.lactate !== null && values.lactate < 2) {
+                    action = 'Рассмотреть болюс в/в жидкости (лактат <2 ммоль/л). Немедленная оценка старшим врачом, антибиотик в течение 1 часа.';
+                    actionClass = 'action-high';
+                } else {
+                    action = 'Немедленная оценка старшим врачом, венозная кровь (газы+лактат, посев, ОАК, СРБ, электролиты, креатинин, печёночные пробы, коагулограмма), антибиотик широкого спектра в максимальной дозе в течение 1 часа.';
+                    actionClass = 'action-high';
+                }
+            } else if (modCount >= 2 || (values.sbp !== null && values.sbp >= 91 && values.sbp <= 100)) {
+                risk = 'Умеренно-высокий риск (≥2 критериев)';
+                riskClass = 'medium-risk';
+                interpretation = `Выявлено ${modCount} критерий(ев) умеренно-высокого риска (или САД 91–100 мм рт.ст.).`;
+                if (values.aki_evidence === 'yes' || (values.lactate !== null && values.lactate > 2)) {
+                    action = 'Лактат >2 ммоль/л или признаки ОПП — тактика приравнивается к высокому риску (антибиотик и оценка старшим врачом в течение 1 часа).';
+                    actionClass = 'action-high';
+                } else {
+                    action = 'Венозная кровь и осмотр клиницистом с оценкой лактата в течение 1 часа. Если лактат ≤2 ммоль/л и нет ОПП: повторная структурированная оценка ежечасно, осмотр старшим врачом в течение 3 часов.';
+                    actionClass = 'action-mod';
+                }
+            } else if (modCount === 1) {
+                risk = 'Умеренно-высокий риск (1 критерий)';
+                riskClass = 'medium-risk';
+                interpretation = 'Выявлен 1 критерий умеренно-высокого риска.';
+                action = 'Осмотр клиницистом в течение 1 часа, анализы крови по показаниям. Если лактат <2 ммоль/л, нет ОПП и диагноз не ясен — повторная оценка ежечасно, осмотр старшим врачом в течение 3 часов.';
+                actionClass = 'action-mod';
+            } else {
+                risk = 'Низкий риск';
+                riskClass = 'low-risk';
+                interpretation = 'Критерии высокого и умеренно-высокого риска по NICE-RST не выявлены.';
+                action = 'Осмотр клиницистом, дальнейшая тактика по клиническому решению.';
+                actionClass = 'action-low';
+            }
+
+            let statusNote = '';
+            if (values.pregnancy_status === 'postpartum') statusNote = ' Статус: послеродовый период (окно до 4 недель после родов).';
+            else if (values.pregnancy_status === 'postabortion') statusNote = ' Статус: после аборта/выкидыша (окно 24 ч, требуется клиническая гибкость при позднем прерывании).';
+            else if (values.pregnancy_status === 'pregnant') statusNote = ' Статус: беременность (порог ЧСС для умеренно-высокого риска скорректирован — 100–130 уд/мин).';
+            interpretation += statusNote;
+
+            return { risk, riskClass, interpretation, triggeredHigh: highTriggers, triggeredMod: modTriggers, action, actionClass };
+        }
+
+        function resetAll() {
+            parameters.forEach(param => {
+                const element = document.getElementById(param.id);
+                if (param.type === 'select') {
+                    element.value = param.options[0].value;
+                } else {
+                    element.value = '';
+                }
+            });
+            updateCalculation();
+        }
+    </script>
+</body>
+</html>

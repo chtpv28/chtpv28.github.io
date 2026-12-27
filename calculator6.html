@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>RCA калькулятор (исправленные формулы)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#2196F3" />
+  <link rel="manifest" href="manifest.json" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    :root {
+      --primary: #2196F3;
+      --primary-dark: #1976D2;
+      --danger: #f44336;
+      --warning: #ff9800;
+      --success: #4CAF50;
+      --gray: #f5f5f5;
+      --border: #ddd;
+      --text: #333;
+      --card-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+
+    body {
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: white;
+      border-radius: 16px;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+    }
+
+    header {
+      background: linear-gradient(to right, var(--primary), var(--primary-dark));
+      color: white;
+      padding: 24px 32px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 28px;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      opacity: 0.9;
+      font-size: 16px;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      padding: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-section, .results-section {
+      background: var(--gray);
+      border-radius: 12px;
+      padding: 24px;
+    }
+
+    h2 {
+      color: var(--primary-dark);
+      margin-bottom: 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--border);
+      font-size: 22px;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    label {
+      margin-bottom: 6px;
+      font-weight: 500;
+      font-size: 14px;
+      color: #555;
+    }
+
+    input, select {
+      padding: 12px 16px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-size: 16px;
+      transition: all 0.3s;
+      background: white;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+    }
+
+    .critical {
+      border-color: var(--danger) !important;
+      background-color: rgba(244, 67, 54, 0.05);
+    }
+
+    .warning {
+      border-color: var(--warning) !important;
+      background-color: rgba(255, 152, 0, 0.05);
+    }
+
+    .normal {
+      border-color: var(--success) !important;
+    }
+
+    .unit {
+      font-size: 12px;
+      color: #777;
+      margin-top: 4px;
+    }
+
+    .scale-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .scale-card {
+      background: white;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: var(--card-shadow);
+      border-top: 4px solid var(--primary);
+      transition: transform 0.3s;
+    }
+
+    .scale-card:hover {
+      transform: translateY(-4px);
+    }
+
+    .scale-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .scale-name {
+      font-weight: 600;
+      font-size: 18px;
+      color: var(--primary-dark);
+    }
+
+    .score-container {
+      text-align: right;
+    }
+
+    .score {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    .params-count {
+      font-size: 12px;
+      color: #666;
+      margin-top: 4px;
+    }
+
+    .risk-indicator {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 8px;
+    }
+
+    .low-risk {
+      background-color: rgba(76, 175, 80, 0.2);
+      color: var(--success);
+    }
+
+    .high-risk {
+      background-color: rgba(244, 67, 54, 0.2);
+      color: var(--danger);
+    }
+
+    .medium-risk {
+      background-color: rgba(255, 152, 0, 0.2);
+      color: var(--warning);
+    }
+
+    .interpretation {
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #555;
+    }
+
+    .pwa-banner {
+      background: var(--primary);
+      color: white;
+      padding: 12px 24px;
+      text-align: center;
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+    }
+
+    .pwa-banner button {
+      background: white;
+      color: var(--primary);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 20px;
+      margin-left: 12px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px;
+      font-size: 14px;
+      color: #666;
+      border-top: 1px solid var(--border);
+    }
+
+    .reset-btn {
+      background: var(--warning);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      margin-top: 20px;
+      width: 100%;
+      transition: background 0.3s;
+    }
+
+    .reset-btn:hover {
+      background: #e68900;
+    }
+
+    /* Обновлённый блок для кнопок назначения */
+    .note-container {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .note-container textarea {
+      width: 100%;
+      margin-bottom: 8px;
+    }
+
+    .note-container button {
+      flex: 0 1 auto;
+      min-width: 140px;
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 14px;
+      margin: 0; /* убираем старые отступы */
+    }
+
+    @media (max-width: 500px) {
+      .note-container {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .note-container button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🧪 Калькулятор регионарной цитратной антикоагуляции</h1>
+      <div class="subtitle">RCA‑CRRT: расчёт стартовых скоростей цитрата и кальция, контроль безопасности</div>
+    </header>
+
+    <div class="main-content">
+      <!-- Левая колонка: ввод данных -->
+      <div class="input-section">
+        <h2>Параметры терапии</h2>
+        <div class="input-grid">
+          <!-- Тип цитрата -->
+          <div class="input-group">
+            <label for="citrateType">Тип цитратного раствора</label>
+            <select id="citrateType">
+              <option value="acda" selected>ACD-A (≈113 ммоль/л)</option>
+              <option value="tsc4">4% TSC (≈136 ммоль/л)</option>
+              <option value="other">Другое</option>
+            </select>
+          </div>
+
+          <!-- Концентрация цитрата -->
+          <div class="input-group">
+            <label for="cCitrate">C<sub>citrate</sub> (ммоль/л)</label>
+            <input id="cCitrate" type="number" min="0" step="1" value="113">
+            <div class="unit" id="ratioHint">≈1.6–2.1 мл/ч / мл/мин</div>
+          </div>
+
+          <!-- Кровоток -->
+          <div class="input-group">
+            <label for="qBlood">Q<sub>blood</sub> (мл/мин)</label>
+            <input id="qBlood" type="number" min="0" step="1" value="150">
+          </div>
+
+          <!-- Целевой цитрат -->
+          <div class="input-group">
+            <label for="cTarget">Целевой цитрат (ммоль/л)</label>
+            <select id="cTarget">
+              <option value="3">3 ммоль/л</option>
+              <option value="4" selected>4 ммоль/л</option>
+            </select>
+          </div>
+
+          <!-- Effluent -->
+          <div class="input-group">
+            <label for="qEffluent">Q<sub>effluent</sub> (мл/ч)</label>
+            <input id="qEffluent" type="number" min="0" step="10" value="2000">
+          </div>
+
+          <!-- Препарат кальция -->
+          <div class="input-group">
+            <label for="caType">Препарат кальция</label>
+            <select id="caType">
+              <option value="200" selected>5% CaCl (коэф. 200)</option>
+              <option value="125">10% Ca-глюконат (коэф. 125)</option>
+            </select>
+            <div class="unit" id="caHint">effluent / 200</div>
+          </div>
+
+          <!-- Целевой системный iCa -->
+          <div class="input-group">
+            <label for="iCaTarget">Цель iCa (ммоль/л)</label>
+            <select id="iCaTarget">
+              <option value="0.9">0.9</option>
+              <option value="1.0" selected>1.0</option>
+              <option value="1.1">1.1</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Кнопка расчёта -->
+        <button id="calcBtn" style="background: var(--primary); color: white; border: none; padding: 14px; border-radius: 8px; font-size: 18px; font-weight: 600; width: 100%; margin-top: 20px; cursor: pointer;">Рассчитать</button>
+        <!-- Кнопка сброса -->
+        <button id="resetBtn" class="reset-btn">Сбросить к стандартным значениям</button>
+      </div>
+
+      <!-- Правая колонка: результаты -->
+      <div class="results-section">
+        <h2>Результаты и безопасность</h2>
+        <div id="resultsContainer">
+          <!-- Карточки будут вставлены динамически -->
+        </div>
+
+        <!-- Блок генерации назначения (исправлено расположение кнопок) -->
+        <div class="note-container">
+          <h3 style="margin-bottom: 12px; width: 100%;">Краткое назначение</h3>
+          <textarea id="noteText" placeholder="Нажмите «Сгенерировать»..." rows="4"></textarea>
+          <button id="generateNoteBtn" class="copy-btn">📋 Сгенерировать</button>
+          <button id="copyNoteBtn" class="copy-btn">📄 Копировать</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      ⚕️ Расчёт не заменяет клиническое решение. Всегда сверяйтесь с локальным протоколом и мониторингом iCa.
+    </footer>
+  </div>
+
+  <!-- PWA баннер (скрыт по умолчанию) -->
+  <div class="pwa-banner" id="pwaBanner">
+    Установите приложение на главный экран для быстрого доступа
+    <button id="installPwa">Установить</button>
+  </div>
+
+  <script>
+    (function() {
+      // --- Данные и константы ---
+      const CITRATE_TYPES = {
+        acda: { cCitrate: 113, ratioHint: '≈1.6–2.1 мл/ч / мл/мин' },
+        tsc4: { cCitrate: 136, ratioHint: '≈1.33–1.73 мл/ч / мл/мин' },
+        other: { cCitrate: '', ratioHint: 'укажите вручную' }
+      };
+
+      // Исправленные лимиты для соотношения (мл/ч цитрата) / (мл/мин кровотока)
+      const BASE_LIMITS = {
+        qBlood: { min: 50, max: 200 },
+        citrateRatio: { min: 1.2, max: 2.3 },   // реальный диапазон для большинства протоколов
+        qCitrateMlmin: { max: 10 }
+      };
+
+      // --- Состояние приложения ---
+      const state = {
+        qBlood: 150,
+        cTarget: 4,
+        cCitrate: 113,
+        qEffluent: 2000,
+        caFactor: 200,
+        iCaTarget: 1.0,
+        qCitrateMlmin: null,
+        qCitrateMlh: null,
+        qCaMlh: null,
+        qCaMlmin: null,
+        citrateRatio: null,
+        warnings: [],
+        hasCritical: false
+      };
+
+      // --- DOM-элементы ---
+      const dom = {
+        citrateType: document.getElementById('citrateType'),
+        cCitrate: document.getElementById('cCitrate'),
+        ratioHint: document.getElementById('ratioHint'),
+        qBlood: document.getElementById('qBlood'),
+        cTarget: document.getElementById('cTarget'),
+        qEffluent: document.getElementById('qEffluent'),
+        caType: document.getElementById('caType'),
+        caHint: document.getElementById('caHint'),
+        iCaTarget: document.getElementById('iCaTarget'),
+        calcBtn: document.getElementById('calcBtn'),
+        resetBtn: document.getElementById('resetBtn'),
+        resultsContainer: document.getElementById('resultsContainer'),
+        noteText: document.getElementById('noteText'),
+        generateNoteBtn: document.getElementById('generateNoteBtn'),
+        copyNoteBtn: document.getElementById('copyNoteBtn')
+      };
+
+      // --- Вспомогательные функции ---
+      function safeParseFloat(value, defaultValue = null) {
+        const parsed = parseFloat(value);
+        return isNaN(parsed) ? defaultValue : parsed;
+      }
+
+      function round(value, digits = 1) {
+        if (value === null || isNaN(value)) return '—';
+        const factor = 10 ** digits;
+        return (Math.round(value * factor) / factor).toFixed(digits);
+      }
+
+      function updateCitrateType() {
+        const type = dom.citrateType.value;
+        const data = CITRATE_TYPES[type] || CITRATE_TYPES.other;
+        dom.cCitrate.value = data.cCitrate;
+        dom.ratioHint.textContent = data.ratioHint;
+      }
+
+      function updateCaHint() {
+        const val = dom.caType.value;
+        dom.caHint.textContent = `effluent / ${val}`;
+      }
+
+      function highlightInputs() {
+        const qBlood = safeParseFloat(dom.qBlood.value);
+        dom.qBlood.classList.remove('critical', 'warning', 'normal');
+        if (qBlood !== null) {
+          if (qBlood < BASE_LIMITS.qBlood.min || qBlood > BASE_LIMITS.qBlood.max) {
+            dom.qBlood.classList.add('warning');
+          } else {
+            dom.qBlood.classList.add('normal');
+          }
+          if (qBlood > 250) dom.qBlood.classList.add('critical');
+        }
+      }
+
+      function renderResults() {
+        const hasCalc = state.qCitrateMlh !== null;
+        let html = '';
+
+        if (!hasCalc) {
+          html = '<p style="text-align: center; color: #777;">Введите параметры и нажмите «Рассчитать».</p>';
+        } else {
+          let citrateRisk = 'low-risk';
+          if (state.hasCritical) citrateRisk = 'high-risk';
+          else if (state.warnings.length > 0) citrateRisk = 'medium-risk';
+
+          html += `
+            <div class="scale-card">
+              <div class="scale-header">
+                <span class="scale-name">Цитрат</span>
+                <span class="risk-indicator ${citrateRisk}">${state.hasCritical ? 'критично' : (state.warnings.length ? 'внимание' : 'норма')}</span>
+              </div>
+              <div class="score-container">
+                <div class="score">${round(state.qCitrateMlh, 1)} <small style="font-size: 14px;">мл/ч</small></div>
+                <div class="params-count">${round(state.qCitrateMlmin, 2)} мл/мин</div>
+              </div>
+              <div class="interpretation">
+                <strong>Соотношение цитрат/кровоток:</strong> ${round(state.citrateRatio, 2)} (мл/ч)/(мл/мин)<br>
+                <strong>Целевой цитрат:</strong> ${state.cTarget} ммоль/л
+              </div>
+            </div>
+          `;
+
+          if (state.qCaMlh !== null) {
+            let caRisk = 'low-risk';
+            if (state.qCaMlh > 300) caRisk = 'high-risk';
+            else if (state.qCaMlh > 250) caRisk = 'medium-risk';
+
+            html += `
+              <div class="scale-card">
+                <div class="scale-header">
+                  <span class="scale-name">Кальций (старт)</span>
+                  <span class="risk-indicator ${caRisk}">${caRisk === 'high-risk' ? 'высокий' : (caRisk === 'medium-risk' ? 'проверьте' : 'норма')}</span>
+                </div>
+                <div class="score-container">
+                  <div class="score">${round(state.qCaMlh, 1)} <small style="font-size: 14px;">мл/ч</small></div>
+                  <div class="params-count">${round(state.qCaMlmin, 2)} мл/мин</div>
+                </div>
+                <div class="interpretation">
+                  <strong>Цель системного iCa:</strong> ${state.iCaTarget} ммоль/л<br>
+                  <strong>Препарат:</strong> ${state.caFactor === 200 ? '5% CaCl' : '10% Ca-глюконат'} (коэф. ${state.caFactor})
+                </div>
+              </div>
+            `;
+          } else {
+            html += `
+              <div class="scale-card">
+                <div class="scale-header">
+                  <span class="scale-name">Кальций</span>
+                </div>
+                <div class="interpretation">
+                  Введите effluent и выберите препарат кальция для расчёта стартовой скорости.
+                </div>
+              </div>
+            `;
+          }
+
+          if (state.warnings.length > 0) {
+            let warningsHtml = '<ul style="margin-left: 20px;">';
+            state.warnings.forEach(w => warningsHtml += `<li>${w}</li>`);
+            warningsHtml += '</ul>';
+            html += `
+              <div class="scale-card" style="border-top-color: var(--warning);">
+                <div class="scale-header">
+                  <span class="scale-name">⚠️ Предупреждения безопасности</span>
+                </div>
+                <div class="interpretation">
+                  ${warningsHtml}
+                </div>
+              </div>
+            `;
+          } else if (hasCalc) {
+            html += `
+              <div class="scale-card" style="border-top-color: var(--success);">
+                <div class="scale-header">
+                  <span class="scale-name">✅ Параметры в пределах нормы</span>
+                </div>
+                <div class="interpretation">
+                  Рекомендуется мониторинг iCa постфильтр и системно.
+                </div>
+              </div>
+            `;
+          }
+        }
+
+        dom.resultsContainer.innerHTML = html;
+      }
+
+      function performCalculation() {
+        const qBlood = safeParseFloat(dom.qBlood.value);
+        const cTarget = safeParseFloat(dom.cTarget.value);
+        const cCitrate = safeParseFloat(dom.cCitrate.value);
+        const qEffluent = safeParseFloat(dom.qEffluent.value);
+        const caFactor = safeParseFloat(dom.caType.value);
+        const iCaTarget = safeParseFloat(dom.iCaTarget.value);
+
+        if (qBlood === null || cTarget === null || cCitrate === null || qBlood <= 0 || cTarget <= 0 || cCitrate <= 0) {
+          alert('Пожалуйста, заполните все обязательные поля положительными числами.');
+          return;
+        }
+
+        const qBloodLh = qBlood * 60 / 1000;
+        const qCitrateLh = qBloodLh * cTarget / cCitrate;
+        const qCitrateMlh = qCitrateLh * 1000;
+        const qCitrateMlmin = qCitrateMlh / 60;
+        const citrateRatio = qCitrateMlh / qBlood;
+
+        let qCaMlh = null, qCaMlmin = null;
+        if (qEffluent !== null && caFactor !== null && caFactor > 0) {
+          qCaMlh = qEffluent / caFactor;
+          qCaMlmin = qCaMlh / 60;
+        }
+
+        const warnings = [];
+        let hasCritical = false;
+
+        if (qBlood < BASE_LIMITS.qBlood.min || qBlood > BASE_LIMITS.qBlood.max) {
+          warnings.push(`Qblood = ${qBlood} мл/мин вне рекомендованного диапазона ${BASE_LIMITS.qBlood.min}–${BASE_LIMITS.qBlood.max} мл/мин.`);
+          if (qBlood > 250) hasCritical = true;
+        }
+
+        if (citrateRatio < BASE_LIMITS.citrateRatio.min || citrateRatio > BASE_LIMITS.citrateRatio.max) {
+          warnings.push(`Соотношение цитрат/кровоток = ${round(citrateRatio,2)} (мл/ч)/(мл/мин) вне рекомендуемого диапазона ${BASE_LIMITS.citrateRatio.min}–${BASE_LIMITS.citrateRatio.max}.`);
+          if (citrateRatio > 3.0) hasCritical = true;
+        }
+
+        if (qCitrateMlmin > BASE_LIMITS.qCitrateMlmin.max) {
+          warnings.push(`Qcitrate = ${round(qCitrateMlmin,2)} мл/мин > ${BASE_LIMITS.qCitrateMlmin.max} мл/мин.`);
+          hasCritical = true;
+        }
+
+        if (qCaMlh !== null) {
+          const maxCa = Math.min(300, (qEffluent / 50) * 2);
+          if (qCaMlh < 0 || qCaMlh > maxCa) {
+            warnings.push(`QCa = ${round(qCaMlh,1)} мл/ч вне ориентира (0–${round(maxCa,0)} мл/ч).`);
+            if (qCaMlh > maxCa * 1.5) hasCritical = true;
+          }
+        }
+
+        Object.assign(state, {
+          qBlood,
+          cTarget,
+          cCitrate,
+          qEffluent,
+          caFactor,
+          iCaTarget,
+          qCitrateMlmin,
+          qCitrateMlh,
+          qCaMlh,
+          qCaMlmin,
+          citrateRatio,
+          warnings,
+          hasCritical
+        });
+
+        highlightInputs();
+        renderResults();
+      }
+
+      function generateNote() {
+        if (state.qCitrateMlh === null) {
+          dom.noteText.value = 'Сначала выполните расчёт (кнопка «Рассчитать»).';
+          return;
+        }
+
+        if (state.hasCritical) {
+          dom.noteText.value = '⚠️ КРИТИЧЕСКИЕ ПАРАМЕТРЫ! Автоматическое назначение невозможно. Проверьте вводимые данные.';
+          return;
+        }
+
+        let note = `Назначена CRRT с регионарной цитратной антикоагуляцией.\n`;
+        note += `• Кровоток: ${round(state.qBlood,0)} мл/мин.\n`;
+        note += `• Цитрат: ${round(state.qCitrateMlmin,2)} мл/мин (${round(state.qCitrateMlh,1)} мл/ч) — титрация по постфильтровому iCa.\n`;
+
+        if (state.qCaMlh !== null) {
+          const caName = state.caFactor === 200 ? '5% CaCl' : '10% Ca-глюконат';
+          note += `• Кальций (${caName}): стартовая скорость ${round(state.qCaMlh,1)} мл/ч, коррекция по системному iCa до ${state.iCaTarget} ммоль/л.\n`;
+        } else {
+          note += `• Кальций: согласно протоколу (цель системного iCa ${state.iCaTarget} ммоль/л).\n`;
+        }
+
+        note += `• Контроль iCa постфильтр и системно по протоколу.`;
+        dom.noteText.value = note;
+      }
+
+      function copyNote() {
+        if (!dom.noteText.value.trim()) {
+          alert('Нет текста для копирования');
+          return;
+        }
+        dom.noteText.select();
+        navigator.clipboard?.writeText(dom.noteText.value).then(() => {
+          alert('Скопировано в буфер обмена!');
+        }).catch(() => {
+          alert('Не удалось скопировать, выделите текст вручную.');
+        });
+      }
+
+      function resetToDefault() {
+        dom.citrateType.value = 'acda';
+        updateCitrateType();
+        dom.qBlood.value = '150';
+        dom.cTarget.value = '4';
+        dom.qEffluent.value = '2000';
+        dom.caType.value = '200';
+        updateCaHint();
+        dom.iCaTarget.value = '1.0';
+
+        state.qCitrateMlh = null;
+        state.warnings = [];
+        state.hasCritical = false;
+        dom.resultsContainer.innerHTML = '<p style="text-align: center; color: #777;">Введите параметры и нажмите «Рассчитать».</p>';
+        dom.noteText.value = '';
+        highlightInputs();
+      }
+
+      function init() {
+        updateCitrateType();
+        updateCaHint();
+
+        dom.citrateType.addEventListener('change', updateCitrateType);
+        dom.caType.addEventListener('change', updateCaHint);
+        dom.calcBtn.addEventListener('click', performCalculation);
+        dom.resetBtn.addEventListener('click', resetToDefault);
+        dom.generateNoteBtn.addEventListener('click', generateNote);
+        dom.copyNoteBtn.addEventListener('click', copyNote);
+
+        dom.qBlood.addEventListener('input', highlightInputs);
+        highlightInputs();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>
